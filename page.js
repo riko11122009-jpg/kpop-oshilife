@@ -14,17 +14,18 @@ export const PAGE_HTML = `<!DOCTYPE html>
   --warn:#b45309; --danger:#e11d63;
 }
 *{box-sizing:border-box}
-html,body{margin:0;padding:0}
+html,body{margin:0;padding:0;overflow-x:hidden}
 body{
   font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
   background:
-    radial-gradient(560px 380px at 100% -5%, rgba(244,114,182,.28), transparent 65%),
-    radial-gradient(640px 440px at -10% 0%, rgba(139,92,246,.26), transparent 65%),
-    radial-gradient(520px 360px at 50% 110%, rgba(255,181,158,.30), transparent 65%),
-    linear-gradient(180deg,#fdfaff,#f7f1ff);
+    radial-gradient(rgba(255,255,255,.55) 1.6px, transparent 1.7px),
+    linear-gradient(180deg,#bfe3f7 0%,#fde7f1 55%,#fff7fb 100%);
+  background-size:14px 14px,100% 100%;
   color:var(--ink); min-height:100dvh; -webkit-font-smoothing:antialiased;
 }
-.wrap{max-width:520px;margin:0 auto;padding:26px 18px 36px}
+.wrap{max-width:560px;margin:0 auto;padding:0 14px 48px;position:relative}
+.deco{position:absolute;pointer-events:none;z-index:5;line-height:1}
+.tape{position:absolute;z-index:6;width:92px;height:24px;background:rgba(255,240,170,.82);border-left:2px dashed rgba(180,150,60,.35);border-right:2px dashed rgba(180,150,60,.35);box-shadow:0 3px 8px rgba(120,90,40,.15);pointer-events:none}
 header{text-align:center;padding:10px 0 4px}
 .logo{font-size:27px;font-weight:800;letter-spacing:.14em;line-height:1.2}
 .logo .pink{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -154,21 +155,138 @@ a{color:#ec4899}
   .feat small{display:block;color:var(--muted);font-size:11.5px;line-height:1.6;margin-top:3px}
   .sec-head{font-size:15px;font-weight:800;margin:24px 4px 4px}
   .sec-head span{color:#db2777}
+
+  /* ===== OSHI LIFE archive layout ===== */
+  .serif{font-family:Georgia,"Times New Roman",serif}
+  .topbar{display:flex;justify-content:space-between;align-items:center;padding:14px 6px 10px;font-size:11px;letter-spacing:.28em;color:#5b4a7a;font-weight:700}
+  .topbar .tb-icons{letter-spacing:.1em;font-size:14px;color:#e77aa2}
+  .gradbar{background:linear-gradient(90deg,#e9b8f5,#a5b4fc 55%,#67e8f9);border-radius:6px 26px 26px 6px;
+    padding:14px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 14px 30px rgba(120,140,220,.25);
+    transform:rotate(-1.2deg);margin:2px -10px 0;position:relative;z-index:4;border:2px solid #fff}
+  .gradbar:after{content:"★";position:absolute;right:8px;top:-16px;font-size:30px;color:#ff8fb8;text-shadow:2px 2px 0 #fff;transform:rotate(18deg)}
+  .gradbar .datepill{background:#fff;border-radius:999px;padding:5px 12px;font-size:10px;letter-spacing:.18em;color:#7c6aa8;flex:none}
+  .gradbar .gb-title{color:#fff;font-family:Georgia,serif;letter-spacing:.22em;font-size:13px;font-weight:700;text-shadow:0 1px 6px rgba(90,70,160,.35)}
+  .cover{position:relative;margin-top:22px;border-radius:28px;overflow:visible;background:#fff;box-shadow:0 22px 44px rgba(90,110,190,.20);transform:rotate(-.6deg)}
+  .cover:before{content:"";position:absolute;z-index:7;left:50%;top:-14px;width:110px;height:26px;transform:translateX(-50%) rotate(-4deg);
+    background:rgba(255,214,232,.85);border-left:2px dashed rgba(220,120,170,.4);border-right:2px dashed rgba(220,120,170,.4)}
+  .cover-img{height:210px;border-radius:28px 28px 0 0;overflow:hidden;transform:scale(1.03) rotate(.4deg);background:linear-gradient(130deg,#fde7f1,#e8e4f5 55%,#d8f3fb);background-size:cover;background-position:center 28%;position:relative}
+  .cover-img:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(255,255,255,.75))}
+  .cover-sticker{position:absolute;z-index:2;background:#fff;border-radius:999px;padding:6px 16px;color:#e77aa2;
+    font-family:Georgia,serif;font-style:italic;font-weight:700;font-size:13px;box-shadow:0 6px 16px rgba(220,120,170,.30)}
+  .cover-sticker.cs1{left:50%;top:16px;transform:translateX(-50%) rotate(-3deg);font-size:15px;border:2px solid #f9d5e5}
+  .cover-sticker.cs2{right:-8px;bottom:64px;transform:rotate(7deg);background:#2b2430;color:#fff;font-family:inherit;font-style:normal;font-size:11px}
+  .cover-sticker.cs3{left:-8px;top:74px;transform:rotate(-9deg);background:#ffe08a;color:#2b2430;font-family:inherit;font-style:normal;font-size:11px;border:1.5px solid #2b2430}
+  .cover-star{position:absolute;z-index:2;color:#ff8fb8;text-shadow:2px 2px 0 #fff}
+  .cover-body{padding:0 18px 18px;position:relative}
+  .prof-row{display:flex;gap:14px;align-items:flex-end;margin-top:-68px;position:relative;z-index:8}
+  .avatar{width:112px;height:112px;border-radius:50%;flex:none;object-fit:cover;background:linear-gradient(135deg,#fbcfe8,#ddd6fe);
+    border:6px dotted #fff;box-shadow:0 0 0 3px #f9a8d4,0 16px 30px rgba(220,120,170,.35);transform:rotate(-4deg);margin-left:-8px}
+  .prof-name{display:inline-block;background:#fff;padding:2px 10px;border-radius:999px;transform:rotate(-1deg);box-shadow:0 6px 14px rgba(220,120,170,.18);font-size:21px;font-weight:800;color:#3d2f52;line-height:1.25}
+  .prof-name small{font-size:12px;color:#a08fc0;font-weight:600}
+  .prof-sub{font-size:11.5px;color:#a08fc0;margin-top:3px}
+  .prof-flowers{color:#f9a8d4;letter-spacing:.5em;font-size:12px;margin-top:5px}
+  .prof-actions{display:flex;gap:8px;margin-top:16px;position:relative;z-index:8}
+  .prof-actions .pa-main{transform:rotate(-1deg)}
+  .prof-actions .pa-sub{transform:rotate(2deg)}
+  .prof-actions .pa-main{flex:1;background:linear-gradient(90deg,#f472b6,#ec4899);color:#fff;border:0;border-radius:12px;
+    padding:12px;font-size:13.5px;font-weight:800;cursor:pointer;box-shadow:0 10px 20px rgba(236,72,153,.30)}
+  .prof-actions .pa-sub{background:#f3f4f6;color:#5b4a7a;border:0;border-radius:12px;padding:12px 16px;font-size:13px;font-weight:700;cursor:pointer}
+  .poster-title{margin:-6px -6px 0;text-align:center;font-weight:900;font-size:clamp(38px,11vw,54px);letter-spacing:.01em;color:#ff7eb0;position:relative;z-index:9;
+    -webkit-text-stroke:2px #2b2430;text-shadow:4px 4px 0 #bfe3f7,8px 8px 0 rgba(43,36,48,.85);transform:rotate(-3deg);line-height:1.05}
+  .poster-title .pt-star{color:#ffe08a;-webkit-text-stroke:1.5px #2b2430;font-size:.55em;vertical-align:top}
+  .poster-sub{position:relative;z-index:9;background:#fff;display:table;margin-left:auto;margin-right:auto;padding:3px 14px;border-radius:999px;transform:rotate(1deg);text-align:center;font-family:Georgia,serif;font-style:italic;color:#7c6aa8;font-size:12.5px;margin-top:8px}
+  .home-tabs{background:rgba(255,255,255,.92);border-radius:18px;padding:6px;box-shadow:0 12px 26px rgba(90,110,190,.16);margin:18px 0 0}
+  .home-tab{background:transparent;border:0;color:#8b7bb8;border-radius:13px}
+  .home-tab.on{background:linear-gradient(90deg,#f9a8d4,#a5b4fc);color:#fff;border:0}
+  .sheet{background:#fff;border-radius:28px;padding:22px 18px;margin-top:22px;box-shadow:0 20px 40px rgba(90,110,190,.15);position:relative;overflow:visible}
+  .sheet:before{content:"";position:absolute;z-index:6;left:26px;top:-12px;width:84px;height:22px;transform:rotate(-5deg);
+    background:rgba(184,241,255,.85);border-left:2px dashed rgba(90,160,190,.4);border-right:2px dashed rgba(90,160,190,.4)}
+  .sheet:nth-of-type(2){transform:rotate(.4deg)}
+  .sheet-head{display:flex;align-items:center;gap:8px;font-family:Georgia,serif;letter-spacing:.24em;font-size:11.5px;color:#8b7bb8;font-weight:700}
+  .sheet-head .dots{color:#a78bfa;letter-spacing:.15em}
+  .sheet-head .sp{flex:1}
+  .sheet-head .hearts{color:#f9a8d4;letter-spacing:.2em}
+  .intro-grid{display:grid;grid-template-columns:1fr 1.35fr;gap:14px;margin-top:14px}
+  .intro-card{background:#fffafd;border:1.5px solid #f9d5e5;border-radius:20px;padding:16px;position:relative;transform:rotate(-1.4deg);z-index:2;box-shadow:6px 8px 0 rgba(249,213,229,.7)}
+  .intro-card h3{margin:0;font-size:16px;color:#3d2f52}
+  .intro-card .star{position:absolute;right:12px;top:10px;color:#f9a8d4;font-size:18px}
+  .intro-line{font-size:12px;color:#8a7f99;line-height:1.9;margin-top:8px}
+  .intro-line b{color:#db2777}
+  .archive-pill{display:block;text-align:center;background:#fbcfe8;color:#fff;border-radius:999px;padding:9px;
+    font-family:Georgia,serif;font-style:italic;font-size:12.5px;margin-top:12px;border:0;width:100%;cursor:pointer}
+  .feed-card{background:#fff;border:1.5px solid #e8e4f5;border-radius:20px;padding:16px;transform:rotate(1deg);margin-left:-8px;box-shadow:-6px 8px 0 rgba(216,243,251,.8)}
+  .feed-card h3{margin:0;font-size:16px;color:#3d2f52}
+  .feed-note{font-family:Georgia,serif;font-style:italic;color:#e77aa2;font-size:12.5px;margin-top:8px;line-height:1.7}
+  .idcard{margin-top:12px;background:linear-gradient(140deg,#fff,#fdf2f8);border:1.5px solid #f9d5e5;border-radius:14px;
+    padding:10px 12px;display:flex;gap:10px;align-items:center;transform:rotate(-4deg) translateX(6px);position:relative;z-index:5;box-shadow:0 10px 20px rgba(220,120,170,.18)}
+  .idcard img{width:44px;height:54px;border-radius:8px;object-fit:cover;background:#f3e8ff}
+  .idcard .id-t{font-size:9px;letter-spacing:.22em;color:#a08fc0;font-weight:800}
+  .idcard .id-n{font-size:13.5px;font-weight:800;color:#3d2f52}
+  .idcard .id-s{font-size:10.5px;color:#a08fc0}
+  .notebook{margin-top:20px;transform:rotate(1.2deg);box-shadow:0 14px 26px rgba(90,110,190,.16);background:repeating-linear-gradient(180deg,#fff 0 26px,#f3e8ff 26px 27px);border:1px solid #eadcf5;
+    border-radius:6px 18px 18px 6px;padding:14px 16px 14px 26px;position:relative;font-size:13px;line-height:27px;color:#5b4a7a}
+  .notebook:before{content:"";position:absolute;left:10px;top:8px;bottom:8px;width:6px;
+    background:radial-gradient(circle,#c4b5fd 2.4px,transparent 2.6px);background-size:6px 22px}
+  .notebook b{color:#db2777}
+  .arch-grid{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:104px;grid-auto-flow:dense;gap:12px;margin-top:18px}
+  .arch{display:flex;flex-direction:column}
+  .arch .ph{flex:1;min-height:0}
+  .arch:nth-child(3n+2){transform:rotate(1.6deg)}
+  .arch:nth-child(3n){transform:rotate(-1.8deg) translateY(6px)}
+  .arch:nth-child(4){grid-row:span 2}
+  .arch:nth-child(7){grid-column:span 2}
+  .arch:nth-child(10){grid-row:span 2}
+  .arch{border:0;padding:0;background:none;cursor:pointer;text-align:left;color:inherit}
+  .arch .ph{position:relative;border-radius:18px;overflow:hidden;border:3px solid #fff;box-shadow:0 12px 24px rgba(90,110,190,.22);background:linear-gradient(160deg,#fde7f1,#e8e4f5)}
+  .arch .ph img{width:100%;height:100%;object-fit:cover;display:block}
+  .arch .ph .heart{position:absolute;right:-4px;bottom:-4px;transform:rotate(10deg);border:2px solid #f9d5e5;background:#fff;border-radius:50%;width:28px;height:28px;
+    display:flex;align-items:center;justify-content:center;color:#a78bfa;font-size:13px;box-shadow:0 6px 14px rgba(90,70,160,.25)}
+  .arch .ph .tag{position:absolute;left:-4px;top:10px;transform:rotate(-6deg);border:1.5px solid #2b2430;background:rgba(255,255,255,.92);border-radius:999px;padding:3px 9px;
+    font-size:9.5px;font-weight:800;letter-spacing:.12em;color:#db2777}
+  .arch b{display:block;font-size:12.5px;margin-top:7px;color:#3d2f52}
+  .arch small{display:block;font-size:10.5px;color:#a08fc0;margin-top:2px;line-height:1.5}
+  .arch.wide{grid-column:span 2;grid-row:span 2;transform:rotate(-1deg)}
+  .sticker-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:18px;position:relative;z-index:6}
+  .sticker{box-shadow:2px 3px 0 rgba(43,36,48,.85)}
+  .sticker{border:1.5px solid #2b2430;border-radius:999px;padding:6px 12px;font-size:11px;font-weight:800;cursor:pointer;color:#2b2430}
+  .bubble{display:inline-block;background:#2b2430;color:#fff;border-radius:999px;padding:5px 13px;font-size:11px;font-weight:700;transform:rotate(-2deg)}
+  .card{border-radius:28px;box-shadow:0 20px 40px rgba(90,110,190,.15)}
+  @media (max-width:400px){ .intro-grid{grid-template-columns:1fr} .poster-title{font-size:29px} }
+
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <div class="logo">K-POP <span class="pink">OSHI LIFE</span></div>
-    <div class="sub">推し活、ぜんぶ入り ✦</div>
-  </header>
+  <div class="topbar"><span>☰&nbsp; OSHI SOCIETY</span><span class="tb-icons">♡ 🔔</span></div>
+  <div class="gradbar"><span class="datepill" id="todayPill">TODAY</span><span class="gb-title">HELLO OSHI, I'M HERE</span></div>
 
-  <div class="hero">
-    <div class="h-sub">✦ FAN-MADE OSHI LIFE ✦</div>
-    <div class="h-title">推しとの毎日を、<br>もっと楽しく。</div>
-    <div class="h-desc">推しページ・相性診断・トレカ交換・カウントダウン。<br>推し活にほしいもの、ぜんぶここに。</div>
-    <button type="button" class="h-btn" id="heroOshiBtn">推しを登録する ✦</button>
+  <div class="cover">
+    <div class="cover-img" id="coverImg">
+      <span class="cover-sticker cs1">cherish oshi ♡</span>
+      <span class="cover-star" style="right:22px;top:52px;font-size:26px">🎀</span>
+      <span class="cover-star" style="left:20px;top:96px;font-size:18px">✦</span>
+      <span class="cover-sticker cs2">推し活ノート ✦</span>
+      <span class="cover-sticker cs3">★ OSHI ★</span>
+      <span class="cover-star" style="right:34px;top:110px;font-size:34px;transform:rotate(16deg)">★</span>
+    </div>
+    <div class="cover-body">
+      <div class="prof-row">
+        <img class="avatar" id="profAvatar" alt="">
+        <div style="flex:1;min-width:0">
+          <div class="prof-name"><span id="profName">oshi life .</span> <small id="profHandle">(k-pop)</small></div>
+          <div class="prof-sub" id="profSub">推し活ぜんぶ入り ✦ ファンメイド</div>
+          <div class="prof-flowers">✿ ✿ ✿ ✿ ✿</div>
+        </div>
+      </div>
+      <div class="prof-actions">
+        <button type="button" class="pa-main" id="heroOshiBtn">＋ 推しを登録</button>
+        <button type="button" class="pa-sub" data-go="life:compat">✎ 相性診断</button>
+      </div>
+    </div>
   </div>
+
+  <div class="poster-title"><span class="pt-star">★</span>OSHI LIFE!<span class="pt-star">♡</span></div>
+  <div class="poster-sub">you're beary special ♡ 推しとの毎日を、もっと楽しく</div>
 
   <div class="home-tabs" id="homeTabs">
     <button type="button" class="home-tab on" id="tabHome">ホーム</button>
@@ -177,21 +295,49 @@ a{color:#ec4899}
   </div>
 
   <section id="homeScreen">
-    <div class="sec-head"><span>✦</span> 推し活メニュー</div>
-    <div class="feat-grid">
-      <button type="button" class="feat" data-go="oshi"><span class="ic">✦</span><b>推しページ</b><small>人気曲・アルバム・MV・スケジュール</small></button>
-      <button type="button" class="feat" data-go="life:compat"><span class="ic">✦</span><b>推し相性診断</b><small>結果はシェアできるよ</small></button>
-      <button type="button" class="feat" data-go="life:count"><span class="ic">✦</span><b>カウントダウン</b><small>誕生日・記念日まであと何日</small></button>
-      <button type="button" class="feat" data-go="life:trade"><span class="ic">✦</span><b>トレカ交換</b><small>譲・求を掲示板で探そう</small></button>
-      <button type="button" class="feat" data-go="life:gacha"><span class="ic">♪</span><b>今日の推し曲</b><small>曲ガチャで運命の1曲</small></button>
-      <button type="button" class="feat" data-go="life:checkin"><span class="ic">✦</span><b>現場チェックイン</b><small>同じ公演の人を探そう</small></button>
-      <button type="button" class="feat" data-go="life:cal"><span class="ic">✦</span><b>推し活カレンダー</b><small>誕生日と自分の予定</small></button>
-      <button type="button" class="feat" data-go="life:goods"><span class="ic">✦</span><b>欲しいもの</b><small>グッズリストを管理</small></button>
-      <button type="button" class="feat" data-go="life:vote"><span class="ic">✦</span><b>投票ランキング</b><small>今週のお題に投票</small></button>
-      <button type="button" class="feat" data-go="life:qbox"><span class="ic">✦</span><b>匿名質問箱</b><small>同担に聞いてみよう</small></button>
-      <button type="button" class="feat" data-go="life:korean"><span class="ic">✦</span><b>韓国語フレーズ</b><small>現場・サイン会の一言</small></button>
-      <button type="button" class="feat" data-go="life:ticket"><span class="ic">✦</span><b>当落報告</b><small>公演ごとの当選率</small></button>
-      <button type="button" class="feat" id="homeMusicBtn"><span class="ic">♪</span><b>曲・MV検索</b><small>試聴とYouTube検索</small></button>
+    <div class="sheet">
+      <span class="deco" style="right:2px;top:-26px;font-size:34px;color:#ff8fb8;transform:rotate(14deg)">🎀</span><div class="sheet-head"><span class="dots">●●</span><span>INTRO</span><span class="sp"></span><span class="hearts">♡ ✿</span></div>
+      <div class="intro-grid">
+        <div class="intro-card">
+          <span class="star">★</span>
+          <h3>Intro</h3>
+          <div class="intro-line" id="introBody">推しを登録すると、ここにあなたの推し情報が表示されるよ ♡</div>
+          <button type="button" class="archive-pill" data-go="oshi">layout's archives ♡</button>
+        </div>
+        <div class="feed-card">
+          <h3>Feed</h3>
+          <div class="feed-note">about my oshi! トレカ交換・質問箱・当落報告は下のアーカイブから ✿</div>
+          <div class="idcard" id="idCard">
+            <img id="idImg" alt="">
+            <div><div class="id-t">OSHI ID CARD</div><div class="id-n" id="idName">まだ未登録</div><div class="id-s" id="idSub">推しを登録してね</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="notebook" id="notebook">✎ <b>今日の推しメモ</b><br><span id="noteBody">次の誕生日をチェック中…</span></div>
+      <div class="sticker-row">
+        <span class="bubble">推し活ノート ✦</span>
+        <button type="button" class="sticker" style="background:#ffe08a;transform:rotate(-2deg)" data-go="life:gacha">♪ 今日の推し曲</button>
+        <button type="button" class="sticker" style="background:#b8f1ff;transform:rotate(2deg)" data-go="life:count">誕生日カウントダウン</button>
+        <button type="button" class="sticker" style="background:#ffc7dd;transform:rotate(-1deg)" id="homeMusicBtn">曲・MV検索</button>
+      </div>
+    </div>
+
+    <div class="sheet">
+      <span class="deco" style="left:-4px;top:-24px;font-size:30px;color:#ffe08a;text-shadow:2px 2px 0 #2b2430;transform:rotate(-14deg)">★</span><span class="bubble" style="position:absolute;right:10px;top:-14px;z-index:6;transform:rotate(4deg)">archive ♡</span><div class="sheet-head"><span class="dots">●●</span><span>OSHI ARCHIVE</span><span class="sp"></span><span class="hearts">♡ 💬 🔖</span></div>
+      <div class="arch-grid" id="archGrid">
+        <button type="button" class="arch wide" data-go="oshi"><span class="ph"><img data-arch-img alt=""><span class="tag">PROFILE</span><span class="heart">♡</span></span><b>推しページ</b><small>人気曲・アルバム・MV・スケジュール</small></button>
+        <button type="button" class="arch" data-go="life:compat"><span class="ph"><img data-arch-img alt=""><span class="tag">DIAGNOSIS</span><span class="heart">♡</span></span><b>推し相性診断</b><small>結果はシェアできるよ</small></button>
+        <button type="button" class="arch" data-go="life:trade"><span class="ph"><img data-arch-img alt=""><span class="tag">TRADE</span><span class="heart">♡</span></span><b>トレカ交換</b><small>譲・求を掲示板で</small></button>
+        <button type="button" class="arch" data-go="life:gacha"><span class="ph"><img data-arch-img alt=""><span class="tag">SONG</span><span class="heart">♡</span></span><b>今日の推し曲</b><small>曲ガチャで運命の1曲</small></button>
+        <button type="button" class="arch" data-go="life:count"><span class="ph"><img data-arch-img alt=""><span class="tag">BIRTHDAY</span><span class="heart">♡</span></span><b>カウントダウン</b><small>誕生日まであと何日</small></button>
+        <button type="button" class="arch" data-go="life:checkin"><span class="ph"><img data-arch-img alt=""><span class="tag">LIVE</span><span class="heart">♡</span></span><b>現場チェックイン</b><small>同じ公演の人を探そう</small></button>
+        <button type="button" class="arch" data-go="life:cal"><span class="ph"><img data-arch-img alt=""><span class="tag">CALENDAR</span><span class="heart">♡</span></span><b>推し活カレンダー</b><small>誕生日と自分の予定</small></button>
+        <button type="button" class="arch" data-go="life:goods"><span class="ph"><img data-arch-img alt=""><span class="tag">GOODS</span><span class="heart">♡</span></span><b>欲しいもの</b><small>グッズリスト管理</small></button>
+        <button type="button" class="arch" data-go="life:vote"><span class="ph"><img data-arch-img alt=""><span class="tag">VOTE</span><span class="heart">♡</span></span><b>投票ランキング</b><small>今週のお題に投票</small></button>
+        <button type="button" class="arch" data-go="life:qbox"><span class="ph"><img data-arch-img alt=""><span class="tag">QUESTION</span><span class="heart">♡</span></span><b>匿名質問箱</b><small>同担に聞いてみよう</small></button>
+        <button type="button" class="arch" data-go="life:korean"><span class="ph"><img data-arch-img alt=""><span class="tag">KOREAN</span><span class="heart">♡</span></span><b>韓国語フレーズ</b><small>現場・サイン会の一言</small></button>
+        <button type="button" class="arch" data-go="life:ticket"><span class="ph"><img data-arch-img alt=""><span class="tag">TICKET</span><span class="heart">♡</span></span><b>当落報告</b><small>公演ごとの当選率</small></button>
+      </div>
     </div>
     <div class="note" style="margin-top:18px">投稿は16歳以上のみ。個人情報（連絡先・SNS ID等）の交換は禁止です。</div>
   </section>
@@ -727,6 +873,53 @@ a{color:#ec4899}
     oshiCurrentId = oshiMainId;
     saveOshi(); renderOshi();
   });
+
+  function renderHome(){
+    var now = new Date();
+    var months = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+    $("todayPill").textContent = months[now.getMonth()] + ", " + now.getDate() + "TH";
+    var main = null;
+    for(var i=0;i<oshiList.length;i++) if(String(oshiList[i].id)===String(oshiMainId)) main = oshiList[i];
+    if(!main) main = oshiList[0] || null;
+    if(main){
+      $("profName").textContent = main.name + " .";
+      $("profHandle").textContent = "(my oshi)";
+      $("profSub").textContent = "メイン推し ♡ 登録中 " + oshiList.length + "組";
+      if(main.picture){
+        $("profAvatar").src = main.picture;
+        $("idImg").src = main.picture;
+        $("coverImg").style.backgroundImage = "url(" + main.picture + ")";
+      }
+      $("idName").textContent = main.name;
+      $("idSub").textContent = "OSHI LIFE 会員証 ✦";
+      $("introBody").innerHTML = "メイン推しは <b></b> ♡<br>登録中の推し " + oshiList.length + "組<br>推しページで人気曲・MVをチェック";
+      $("introBody").querySelector("b").textContent = main.name;
+    }
+    if(typeof BIRTHDAYS !== "undefined" && typeof daysUntil === "function"){
+      var soon = BIRTHDAYS.map(function(b){ return {name:b[0],left:daysUntil(b[1],b[2]),m:b[1],d:b[2]}; })
+        .sort(function(a,b){ return a.left-b.left; }).slice(0,3);
+      $("noteBody").innerHTML = soon.map(function(b){
+        return "♡ " + b.name + "（" + b.m + "/" + b.d + "）まで <b>あと" + b.left + "日</b>";
+      }).join("<br>");
+    }
+    var imgs = document.querySelectorAll("[data-arch-img]");
+    var pool = oshiList.map(function(a){ return a.picture; }).filter(Boolean);
+    function fill(list){
+      if(!list.length) return;
+      for(var j=0;j<imgs.length;j++) imgs[j].src = list[j % list.length];
+    }
+    fill(pool);
+    if(main){
+      fetch("/api/artist?id=" + encodeURIComponent(main.id), { headers: { "Accept": "application/json" } })
+        .then(function(res){ return res.ok ? res.json() : null; })
+        .then(function(data){
+          if(!data) return;
+          var covers = (data.albums || []).map(function(al){ return al.cover; }).filter(Boolean);
+          var jackets = (data.tracks || []).map(function(t){ return t.artworkUrl100; }).filter(Boolean);
+          fill(covers.concat(jackets).concat(pool));
+        }).catch(function(){});
+    }
+  }
   function showHomeTab(tab){
     $("tabHome").classList.toggle("on", tab==="home");
     $("tabOshi").classList.toggle("on", tab==="oshi");
@@ -734,7 +927,8 @@ a{color:#ec4899}
     $("homeScreen").classList.toggle("hidden", tab!=="home");
     $("oshiScreen").classList.toggle("hidden", tab!=="oshi");
     $("lifeScreen").classList.toggle("hidden", tab!=="life");
-    if(tab==="oshi") renderOshi();
+    if(tab==="home") renderHome();
+    else if(tab==="oshi") renderOshi();
     else if(tab==="life" && !lifeCur) openLife("compat");
     window.scrollTo(0,0);
   }
