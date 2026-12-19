@@ -1,8 +1,7 @@
 {
-  "name": "kpop-random-talk",
+  "name": "kpop-oshilife",
   "private": true,
   "type": "module",
   "scripts": { "start": "node server.mjs" },
-  "dependencies": { "ws": "^8.18.0" },
   "engines": { "node": ">=18" }
 }

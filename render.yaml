@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: kpop-random-talk
+    name: kpop-oshilife
     runtime: node
     plan: free
     buildCommand: npm install
