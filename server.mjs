@@ -78,6 +78,7 @@ function containsPersonalInfo(text) {
   return false;
 }
 const boardRateMap = new Map();
+const imgSearchCache = new Map();
 function boardRate(ip){
   const now=Date.now();
   const arr=(boardRateMap.get(ip)||[]).filter((t)=>now-t<60000);
@@ -276,6 +277,50 @@ const server = http.createServer(async (req, res) => {
       for (const a of (alb.data || [])) { const key = String(a.title || "").toLowerCase(); if (seen.has(key)) continue; seen.add(key); albums.push({ id: a.id, title: a.title || "", date: a.release_date || "", cover: a.cover_xl || a.cover_big || a.cover_medium || "" }); if (albums.length >= 18) break; }
       json({ albums, tracks: (top.data || []).filter((r) => r.preview).map((r) => ({ trackName: r.title || "", artistName: (r.artist && r.artist.name) || "", previewUrl: r.preview, artworkUrl100: (r.album && (r.album.cover_xl || r.album.cover_big || r.album.cover_medium)) || "" })) });
     } catch { json({ results: [], albums: [], tracks: [] }, 502); }
+    return;
+  }
+
+  if (url.pathname === "/api/imgsearch") {
+    // トレカ/グッズ画像検索（サムネイル+販売/公式ページへのリンク）
+    const q = (url.searchParams.get("q") || "").trim().slice(0, 60);
+    if (!q || containsPersonalInfo(q)) { json({ results: [] }); return; }
+    const ip = req.socket.remoteAddress || "";
+    if (!boardRate("img:" + ip)) { json({ results: [], error: "rate" }, 429); return; }
+    const cacheKey = q.toLowerCase();
+    const cached = imgSearchCache.get(cacheKey);
+    if (cached && Date.now() - cached.at < 10 * 60 * 1000) { json({ results: cached.results }); return; }
+    try {
+      const res = await fetch("https://www.bing.com/images/search?q=" + encodeURIComponent(q) + "&form=HDRSC2&first=1&count=35", {
+        headers: { "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1", "Accept-Language": "ja,en;q=0.8" },
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!res.ok) { json({ results: [] }, 502); return; }
+      const htmlText = await res.text();
+      const shopDomains = ["mercari.com","rakuten.co.jp","amazon.co.jp","amazon.com","weverseshop.io","weverse.io","universal-music.co.jp","tower.jp","hmv.co.jp","qoo10.jp","fril.jp","shopping.yahoo.co.jp","store.line.me","linefriends","bts-official.jp","smglobalshop.com","ygselect.com","jyp.shop","kpopmart","ktown4u.com","yes24.com","aladin.co.kr","suruga-ya.jp","animate-onlineshop.jp","amiami.jp","ebay.com","buyee.jp"];
+      const seen = new Set(); const results = [];
+      const re = /class="iusc"[^>]*\sm="([^"]+)"/g;
+      let m;
+      while ((m = re.exec(htmlText)) && results.length < 60) {
+        try {
+          const d = JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/&#39;/g, "'"));
+          const title = String(d.t || "").slice(0, 120);
+          const link = String(d.purl || "");
+          const thumb = String(d.turl || "");
+          if (!title || !/^https:\/\//.test(link) || !/^https:\/\//.test(thumb)) continue;
+          if (containsPersonalInfo(title)) continue;
+          const host = new URL(link).hostname;
+          if (seen.has(thumb)) continue;
+          seen.add(thumb);
+          const shop = shopDomains.some((dom) => host === dom || host.endsWith("." + dom) || host.includes(dom)) ? 0 : 1;
+          results.push({ title, link, thumb, host, shop });
+        } catch {}
+      }
+      results.sort((a, b) => a.shop - b.shop);
+      const out = results.slice(0, 24).map(({ title, link, thumb, host }) => ({ title, link, thumb, host }));
+      imgSearchCache.set(cacheKey, { at: Date.now(), results: out });
+      if (imgSearchCache.size > 200) imgSearchCache.delete(imgSearchCache.keys().next().value);
+      json({ results: out });
+    } catch { json({ results: [] }, 502); }
     return;
   }
   if (url.pathname === "/api/album") {
