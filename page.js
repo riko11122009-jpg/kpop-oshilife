@@ -5352,16 +5352,72 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         :"<div class='music-empty'>この推しの世界観マップはまだないよ</div>");
   }
   var MONEY_CATS=["チケット","FC・会員","アルバム・CD","トレカ・グッズ","遠征・交通","ホテル","現場ごはん","その他"];
+  // 公式価格（2026-12-20確認・税込）。[FC名,入会金,年会費,モバイル月額,モバイル12か月]
+  var MONEY_FC={
+    bts:["ARMY MEMBERSHIP (JP)",0,6500,0,0],
+    aespa:["MY-J MEMBERSHIP (JP)",0,6700,0,0],
+    seventeen:["CARAT Japan official fanclub",0,6500,0,0],
+    blackpink:["BLINK MEMBERSHIP (JP)",0,6600,0,0],
+    twice:["ONCE JAPAN",1100,5500,550,6050],
+    straykids:["STAY JAPAN",1100,5500,550,6050],
+    ive:["DIVE JAPAN",1100,5500,0,0],
+    enhypen:["ENGENE Membership (JP)",0,6500,0,0],
+    txt:["MOA MEMBERSHIP (JP)",0,6500,0,0],
+    newjeans:["Bunnies MEMBERSHIP (JP)",0,6500,0,0],
+    lesserafim:["FEARNOT MEMBERSHIP (JP)",0,6500,0,0],
+    illit:["GLLIT MEMBERSHIP (JP)",0,6500,0,0],
+    riize:["BRIIZE JAPAN MEMBERSHIP (JP)",0,6700,0,0],
+    redvelvet:["ReVeluv MEMBERSHIP (GLOBAL)",0,3136,0,0],
+    itzy:["MIDZY JAPAN",880,5280,440,5280],
+    gidle:["NEVERLAND JAPAN",1100,5500,0,0],
+    zerobaseone:["ZEROSE JAPAN 年額コース",880,6600,550,6600],
+    ateez:["ATINY (JP) 年間コース",0,6600,550,6600],
+    nct:["NCTzen 127-JAPAN MEMBERSHIP (JP)",0,6700,0,0],
+    exo:["EXO-L-JAPAN MEMBERSHIP (JP)",0,6700,0,0],
+    andteam:["LUNÉ MEMBERSHIP (JP)",0,6500,0,0]
+  };
+  function moneyPresets(){
+    var tk=curThemeKey(), name=oshiName(), list=[], fc=tk&&MONEY_FC[tk];
+    if(fc){
+      if(fc[1]) list.push([name+" FC初年度（入会金＋年会費）","FC・会員",fc[1]+fc[2],fc[0]+" 公式価格"]);
+      list.push([name+" FC年会費","FC・会員",fc[2],fc[0]+" 公式価格・税込"]);
+      if(fc[3]) list.push([name+" FCモバイル月額","FC・会員",fc[3],"公式価格・税込／月"]);
+      if(fc[4]) list.push([name+" FCモバイル12か月","FC・会員",fc[4],"公式価格・税込"]);
+    }
+    if(tk==="bts"){
+      list.push(["BTS ARIRANG 東京・札幌 VVIP席","チケット",65000,"公式価格・税込（手数料別）"]);
+      list.push(["BTS ARIRANG 東京・札幌 VIP席","チケット",45000,"公式価格・税込（手数料別）"]);
+      list.push(["BTS ARIRANG 東京・札幌 SS席","チケット",35000,"公式価格・税込（手数料別）"]);
+      list.push(["BTS ARIRANG 東京・札幌 S席","チケット",25000,"公式価格・税込（手数料別）"]);
+      list.push(["BTS ARIRANG 東京 A席","チケット",20000,"公式価格・税込・東京のみ（手数料別）"]);
+      list.push(["BTS ARIRANG CD（Rooted in Korea/Music Ver.）","アルバム・CD",3410,"CD購入者先行対象・公式価格"]);
+      list.push(["BTS ARIRANG CD（Living Legend Ver.）","アルバム・CD",4180,"CD購入者先行対象・公式価格"]);
+      list.push(["BTS ARIRANG CD 2形態セット","アルバム・CD",6820,"CD購入者先行対象・公式価格"]);
+      list.push(["BTS ARIRANG CD 3形態セット","アルバム・CD",11000,"CD購入者先行対象・公式価格"]);
+      list.push(["BTS OFFICIAL LIGHT STICK VER.4","トレカ・グッズ",6500,"Weverse Shop公式価格・税込"]);
+    }else{
+      list.push([name+" 日本公演チケット（指定席）","チケット",15500,"近年の日本公演の目安・公演で変わるよ"]);
+      list.push([name+" アップグレード追加分","チケット",11000,"近年の追加抽選の目安"]);
+    }
+    list.push([name+" 日本シングル通常盤","アルバム・CD",1870,"近年の日本盤の目安"]);
+    list.push([name+" 日本シングル初回限定盤","アルバム・CD",3080,"近年の日本盤の目安"]);
+    list.push([name+" 韓国アルバム（Photobook Ver.）","アルバム・CD",3190,"Weverse Shop日本価格の目安"]);
+    list.push([name+" 公式ペンライト","トレカ・グッズ",6500,"公式ストア価格の目安"]);
+    list.push(["遠征の交通費（新幹線・往復）","遠征・交通",20000,"目安・区間で変わるよ"]);
+    list.push(["ホテル1泊","ホテル",12000,"目安・時期で変わるよ"]);
+    return list;
+  }
   function yen(n){ return "¥"+Number(n||0).toLocaleString("ja-JP"); }
   function lifeMoney(){
     var data=loadJSON("krt_money",{goal:50000,saved:0,blur:false,items:[]});
     if(!data.items) data.items=[];
+    var presets=moneyPresets();
     var total=data.items.reduce(function(s,x){ return s+(+x.amount||0); },0);
     var pct=data.goal?Math.min(100,Math.round((+data.saved||0)/data.goal*100)):0;
     function amt(n){ return data.blur?"¥●●●●":yen(n); }
     var byCat=MONEY_CATS.map(function(c){ return [c,data.items.filter(function(x){ return x.cat===c; }).reduce(function(s,x){ return s+(+x.amount||0); },0)]; });
     var maxCat=Math.max.apply(null,byCat.map(function(x){ return x[1]; }).concat([1]));
-    $ ("lifeBody").innerHTML=lifeTitle("推し活家計簿・積立メーター","カテゴリと目標バーは最初から入れてあるよ。金額はぼかせるよ")
+    $ ("lifeBody").innerHTML=lifeTitle(oshiName()+" 推し活家計簿・積立メーター","FC年会費やチケットの公式価格を最初から入れてあるよ。ワンタップで追加できて、金額はぼかせるよ（2026-12-20確認）")
       +"<div class='life-item'><b>積立メーター</b><span class='fx-left'>"+pct+"%</span>"
       +"<div class='life-bar' style='margin:10px 0'><i style='width:"+pct+"%'></i></div>"
       +"<span class='life-meta'>積立 "+amt(data.saved)+" ／ 目標 "+amt(data.goal)+"</span>"
@@ -5370,20 +5426,23 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       +"<button type='button' class='chip' id='moneyBlur'>金額を"+(data.blur?"表示する":"ぼかす")+"</button></div>"
       +"<div class='life-item'><b>使った合計 "+amt(total)+"</b>"
       +byCat.map(function(c){ return "<div style='margin-top:8px'><span class='fx-tag'>"+c[0]+"</span><span class='life-meta'>"+amt(c[1])+"</span><div class='life-bar'><i style='width:"+Math.round(c[1]/maxCat*100)+"%'></i></div></div>"; }).join("")+"</div>"
-      +(data.items.length?data.items.map(function(x,i){ return "<div class='life-item'><span class='fx-tag'>"+esc(x.cat)+"</span><b>"+esc(x.title)+"</b><span class='fx-left'>"+amt(x.amount)+"</span><br><span class='life-meta'>"+esc(x.date||"")+"</span> <button type='button' class='life-del' data-moneydel='"+i+"'>削除</button></div>"; }).join(""):"<div class='music-empty'>まだ記録がないよ。下のテンプレから金額だけ入れて追加してね</div>")
-      +"<div class='oshi-sec-title'>テンプレから追加</div>"
-      +"<div class='fx-chips'>"+[["FC年会費","FC・会員"],["チケット代","チケット"],["アルバム","アルバム・CD"],["トレカ","トレカ・グッズ"],["遠征の交通費","遠征・交通"],["ホテル","ホテル"]].map(function(t,i){ return "<button type='button' class='fx-chip' data-moneytpl='"+i+"'>"+t[0]+"</button>"; }).join("")+"</div>"
+      +"<div class='oshi-sec-title'>公式価格からワンタップ追加 ✦</div>"
+      +presets.map(function(t,i){ return "<div class='life-item'><span class='fx-tag'>"+esc(t[1])+"</span><b>"+esc(t[0])+"</b><span class='fx-left'>"+amt(t[2])+"</span><br><span class='life-meta'>"+esc(t[3])+"</span> <button type='button' class='chip' data-moneypreset='"+i+"'>＋追加</button> <button type='button' class='life-del' data-moneyfill='"+i+"'>金額を直して追加</button></div>"; }).join("")
+      +"<div class='note'>FC・BTSチケット等は公式価格（税込・手数料別）。「目安」は公演・形態で変わるから、申込・購入前に公式案内で確認してね</div>"
+      +(data.items.length?"<div class='oshi-sec-title'>記録</div>"+data.items.map(function(x,i){ return "<div class='life-item'><span class='fx-tag'>"+esc(x.cat)+"</span><b>"+esc(x.title)+"</b><span class='fx-left'>"+amt(x.amount)+"</span><br><span class='life-meta'>"+esc(x.date||"")+"</span> <button type='button' class='life-del' data-moneydel='"+i+"'>削除</button></div>"; }).join(""):"<div class='music-empty'>まだ記録がないよ。上の公式価格からワンタップで追加してね</div>")
+      +"<div class='oshi-sec-title'>自分で入力して追加</div>"
       +"<div class='fx-form'><input id='moneyTitle' type='text' maxlength='60' placeholder='内容（例：FC年会費）'>"
       +"<div class='fx-row'><select class='fx-sel' id='moneyCat'>"+MONEY_CATS.map(function(c){ return "<option>"+c+"</option>"; }).join("")+"</select>"
       +"<input id='moneyAmount' type='number' inputmode='numeric' placeholder='金額'></div>"
       +"<input id='moneyDate' type='date'>"
       +"<button type='button' class='btn' id='moneyAdd'>家計簿に追加</button></div>";
     function save(){ saveJSON("krt_money",data); }
+    function today(){ var d=new Date(); return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2); }
     $("moneySaveGoal").addEventListener("click",function(){ data.goal=+$("moneyGoal").value||0; data.saved=+$("moneySaved").value||0; save(); lifeMoney(); });
     $("moneyBlur").addEventListener("click",function(){ data.blur=!data.blur; save(); lifeMoney(); });
     Array.prototype.forEach.call(document.querySelectorAll("[data-moneydel]"),function(b){ b.addEventListener("click",function(){ data.items.splice(+b.getAttribute("data-moneydel"),1); save(); lifeMoney(); }); });
-    var tpls=[["FC年会費","FC・会員"],["チケット代","チケット"],["アルバム","アルバム・CD"],["トレカ","トレカ・グッズ"],["遠征の交通費","遠征・交通"],["ホテル","ホテル"]];
-    Array.prototype.forEach.call(document.querySelectorAll("[data-moneytpl]"),function(b){ b.addEventListener("click",function(){ var t=tpls[+b.getAttribute("data-moneytpl")]; $("moneyTitle").value=t[0]; $("moneyCat").value=t[1]; $("moneyAmount").focus(); }); });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-moneypreset]"),function(b){ b.addEventListener("click",function(){ var t=presets[+b.getAttribute("data-moneypreset")]; data.items.unshift({title:t[0],cat:t[1],amount:t[2],date:today()}); save(); lifeMoney(); }); });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-moneyfill]"),function(b){ b.addEventListener("click",function(){ var t=presets[+b.getAttribute("data-moneyfill")]; $("moneyTitle").value=t[0]; $("moneyCat").value=t[1]; $("moneyAmount").value=t[2]; $("moneyDate").value=today(); $("moneyAmount").focus(); $("moneyAmount").scrollIntoView({behavior:"smooth",block:"center"}); }); });
     $("moneyAdd").addEventListener("click",function(){
       if(!$("moneyTitle").value.trim()||!$("moneyAmount").value){ alert("内容と金額を入れてね"); return; }
       data.items.unshift({title:$("moneyTitle").value.trim(),cat:$("moneyCat").value,amount:+$("moneyAmount").value||0,date:$("moneyDate").value});
