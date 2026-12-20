@@ -97,6 +97,7 @@ function containsBlockedTradeInfo(text) {
 }
 const boardRateMap = new Map();
 const imgSearchCache = new Map();
+const imgSearchInflight = new Map(); // 同じ検索の同時実行を1つにまとめる
 const gachaCache = new Map(); // artistId -> {at, pool, albums}
 function boardRate(ip, limit = 10){
   const now=Date.now();
@@ -609,13 +610,21 @@ const server = http.createServer(async (req, res) => {
     const isJungkookCandid = kind === "candid" && /jungkook|jung kook/i.test(q);
     const cached = imgSearchCache.get(cacheKey);
     // キャッシュがあればレート制限に数えず即返す（写真枠を空にしない）
-    if (cached && Date.now() - cached.at < 10 * 60 * 1000) { json({ results: cached.results }); return; }
+    if (cached && Date.now() - cached.at < 60 * 60 * 1000) { json({ results: cached.results }); return; }
     // メンバー写真は1画面で人数分（最大13）+救済検索を引くので緩めに。
     // 制限に当たっても古いキャッシュがあれば空ではなくそれを返す
+    // 同じクエリが実行中なら、その結果を待って返す（上流を二重に叩かない）
+    if (imgSearchInflight.has(cacheKey)) {
+      await imgSearchInflight.get(cacheKey).catch(() => {});
+      const done = imgSearchCache.get(cacheKey);
+      if (done && done.results && done.results.length) { json({ results: done.results }); return; }
+    }
     if (!boardRate("img:" + ip, 180)) {
       if (cached && cached.results && cached.results.length) { json({ results: cached.results }); return; }
       json({ results: [], error: "rate" }, 429); return;
     }
+    let inflightDone;
+    imgSearchInflight.set(cacheKey, new Promise((resolve) => { inflightDone = resolve; }));
     const shopDomains = ["mercari.com","rakuten.co.jp","amazon.co.jp","amazon.com","weverseshop.io","weverse.io","universal-music.co.jp","tower.jp","hmv.co.jp","qoo10.jp","fril.jp","shopping.yahoo.co.jp","store.line.me","linefriends","bts-official.jp","smglobalshop.com","ygselect.com","jyp.shop","kpopmart","ktown4u.com","yes24.com","aladin.co.kr","suruga-ya.jp","animate-onlineshop.jp","amiami.jp","ebay.com","buyee.jp"];
     const results = []; const seen = new Set();
     let addLimit = Infinity; // クエリごとの追加上限（profileの複数クエリで候補を均等に集める）
@@ -852,6 +861,9 @@ const server = http.createServer(async (req, res) => {
         if (!officialHost && r.shop === 0) s -= 30;
         if (/deezer/.test(r.host)) s -= 20;
         s += Math.min(r.w||0,1600)/80; if (r.w && r.w < 600) s -= 60; if (r.w >= 1000) s += 15;
+        if (r.w && r.h) { const pr2 = r.w / r.h;
+          if (pr2 >= 0.55 && pr2 <= 1.3) s += 22; else if (pr2 > 1.9 || pr2 < 0.4) s -= 45;
+          if (Math.min(r.w, r.h) >= 700) s += 24; else if (Math.min(r.w, r.h) < 420) s -= 40; }
         if (isJungkookProfile) { if (r.w && r.w < 900) s -= 120; if (r.w >= 1200) s += 45; if (r.w >= 1600) s += 35; }
         return s; };
       results.sort((a, b) => profileScore(b) - profileScore(a));
@@ -870,7 +882,12 @@ const server = http.createServer(async (req, res) => {
         if (/pinterest|koreaboo|allkpop|soompi|idntimes|dbkpop/.test(r.host)) s += 10;
         if (/wallpaper|profile|teaser|album|concept photo|photo ?card|trading|slogan|merch|poster|fanart|drawing|edit|news|dispatch|press|street|fashion/.test(t)) s -= 45;
         if (isJungkookCandid && /facebook|rollingstone|billboard|pinkvilla|allkpop|soompi|koreaboo|dispatch|teenvogue|bazaar|vogue|elle|gq|cosmopolitan/.test(r.host)) s -= 120;
-        if (r.shop === 0) s -= 40; s += Math.min(r.w||0,2000)/25; if (r.w && r.w < 600) s -= 80; else if (r.w && r.w < 900) s -= 25; if (r.w >= 1200) s += 30; return s; };
+        if (r.shop === 0) s -= 40; s += Math.min(r.w||0,2000)/25; if (r.w && r.w < 600) s -= 80; else if (r.w && r.w < 900) s -= 25; if (r.w >= 1200) s += 30;
+        // 高画質・顔が枠に収まる比率（縦長〜正方形寄り）を優先し、極端な横長/縦長は下げる
+        if (r.w && r.h) { const rr = r.w / r.h;
+          if (rr >= 0.6 && rr <= 1.45) s += 26; else if (rr > 2.0 || rr < 0.42) s -= 55;
+          if (Math.min(r.w, r.h) >= 800) s += 30; else if (Math.min(r.w, r.h) < 450) s -= 45; }
+        return s; };
       results.sort((a, b) => faceScore(b) - faceScore(a));
     } else if (kind === "photocard") {
       const SERIES = [
@@ -939,6 +956,8 @@ const server = http.createServer(async (req, res) => {
     const out = pool.slice(0, (kind === "profile" || kind === "candid") ? 80 : 40).map(({ title, link, thumb, img, host, w, h, series }) => ({ title, link, thumb, img, host, w, h, series: series || "" }));
     if (out.length) imgSearchCache.set(cacheKey, { at: Date.now(), results: out });
     if (imgSearchCache.size > 200) imgSearchCache.delete(imgSearchCache.keys().next().value);
+    imgSearchInflight.delete(cacheKey);
+    if (inflightDone) inflightDone();
     json({ results: out });
     return;
   }

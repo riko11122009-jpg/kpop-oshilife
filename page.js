@@ -1346,6 +1346,20 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
   "use strict";
   function storeGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
   function storeSet(k,v){ try { localStorage.setItem(k,v); return true; } catch(e){ return false; } }
+  // 画像選び直し（2026-12-20）: 固定写真を一度だけ全部消して、
+  // 高画質・顔が枠に収まる写真で全グループ選び直す。選び直した後は
+  // また固定されて変わらない（マーカーがある端末では二度と消さない）。
+  try {
+    if(!storeGet("krt_photo_reselect_20261220e")){
+      var __delKeys = [];
+      for(var __i = 0; __i < localStorage.length; __i++){
+        var __k = localStorage.key(__i);
+        if(__k && (__k.indexOf("krt_photo_fixed_") === 0 || __k.indexOf("krt_photo_good_") === 0)) __delKeys.push(__k);
+      }
+      __delKeys.forEach(function(k){ try { localStorage.removeItem(k); } catch(e){} });
+      storeSet("krt_photo_reselect_20261220e", "1");
+    }
+  } catch(e){}
   var audio = new Audio();
   audio.preload = "none";
   var playingKey = "";
@@ -1442,9 +1456,14 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     var keys = photoKeys(u);
     if(!keys.length) return false;
     var fixedOwner = fixedOwnerOf(u);
+    if(fixedOwner && fixedOwner !== owner && fixedOwner.isConnected === false){
+      keys.forEach(function(k){ if(__fixedPhotoOwners[k] === fixedOwner) delete __fixedPhotoOwners[k]; });
+      fixedOwner = null;
+    }
     if(fixedOwner) return fixedOwner !== owner;
     for(var i=0;i<keys.length;i++){
       var o = __photoOwners[keys[i]];
+      if(o && o !== owner && o.isConnected === false){ releasePhoto(o); continue; }
       if(o && o !== owner) return true;
     }
     if(typeof document !== "undefined" && document.querySelectorAll){
@@ -1535,23 +1554,47 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     }
     return pickFrom(__goodPhotosAll);
   }
+  // 顔見切れ防止: 画像と枠の比率から表示位置を決める（枠いっぱいcoverのまま）。
+  // 縦長画像を横長枠に入れると上下が切れるので顔のある上寄りを見せ、
+  // 横長画像（集合写真）を縦・正方形枠に入れると左右が切れるので中央寄せで
+  // 端のメンバーを残す。比率が近い時は顔が少し上に来る位置にする。
+  function facePosition(nw, nh, cw, ch){
+    if(!nw || !nh) return "50% 20%";
+    var ir = nw / nh;
+    var fr = (cw && ch) ? cw / ch : 1;
+    if(ir < fr * 0.8) return "50% 16%";       // 縦長→横枠: 上（顔）優先
+    if(ir > fr * 1.35) return "50% 32%";      // 横長→縦枠: 中央で端を残す
+    if(ir < 0.75) return "50% 18%";           // 縦長ポートレート
+    return "50% 24%";
+  }
+  function fitPersonImg(el){
+    if(!el || !el.naturalWidth) return;
+    try {
+      el.style.setProperty("object-fit", "cover", "important");
+      el.style.setProperty("object-position",
+        facePosition(el.naturalWidth, el.naturalHeight, el.clientWidth, el.clientHeight), "important");
+    } catch(e){}
+  }
   function paintPhotoDirect(el, u){
     if(!el || !u) return false;
     if(!claimPhoto(el, u)) return false;
     el.classList.remove("person-placeholder");
     el.classList.remove("img-placeholder");
-    el.style.objectFit = "cover";
-    el.style.objectPosition = "50% 20%";
+    el.style.setProperty("object-fit", "cover", "important");
+    el.style.setProperty("object-position", "50% 20%", "important");
+    el.onload = function(){ fitPersonImg(el); };
     el.onerror = function(){
       if(el.getAttribute("src") === u){ releasePhoto(el); el.removeAttribute("src"); }
     };
     if(el.getAttribute("src") !== u) el.src = u;
+    if(el.complete && el.naturalWidth) fitPersonImg(el);
     return true;
   }
   // 検索で写真を探して枠を埋める（候補が尽きた枠・読込失敗枠の最終救済）
   function rescuePhotoImg(el, seq, name, themeKey, failed, onSuccess){
     if(!el || el.__rescuing) return;
-    var stale = function(){ return seq !== undefined && seq !== homePhotoSeq; };
+    if(el.isConnected === false){ releasePhoto(el); return; }
+    var stale = function(){ return (seq !== undefined && seq !== homePhotoSeq) || el.isConnected === false; };
     if(stale()) return;
     el.__rescuing = true;
     var group = "";
@@ -1604,11 +1647,15 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       if(stale()){ el.__rescuing = false; return; }
       if(qi >= queries.length){ finish(); return; }
       var q = queries[qi++];
-      fetchImgSearch("candid", q).then(function(results){
-        if(stale()){ el.__rescuing = false; return; }
+      fetchImgSearch("candid", q, seq, 1).then(function(results){
+        if(stale()){ el.__rescuing = false; releasePhoto(el); return; }
         var cands = [];
+        var orderedRes = (results || []).slice().sort(function(a, b){
+          var qa = Math.min((a && a.w) || 0, 1600), qb = Math.min((b && b.w) || 0, 1600);
+          return qb - qa;
+        });
         var collectCands = function(strict){
-          (results || []).forEach(function(r){
+          orderedRes.forEach(function(r){
             if(strict && typeof titleIdentityOk === "function"
               && !titleIdentityOk(r, themeKey, memberName)) return;
             var u = hiRes(r && (r.img || r.thumb));
@@ -1683,7 +1730,8 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     if(name) el.__personName = name;
     if(themeKey) el.__personTheme = themeKey;
     var token = el.__imgToken = (el.__imgToken || 0) + 1;
-    var stale = function(){ return token !== el.__imgToken || (seq !== undefined && seq !== homePhotoSeq); };
+    var stale = function(){ return token !== el.__imgToken || (seq !== undefined && seq !== homePhotoSeq)
+      || el.isConnected === false; };
     var urls = [];
     (Array.isArray(u) ? u : [u]).forEach(function(x){
       var pic = hiRes(x);
@@ -1719,6 +1767,9 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       var apply = function(){
         if(done || stale()) return;
         if(!pre.naturalWidth){ fail(); return; }
+        // 低画質は、他に候補がある時だけ飛ばして高画質を優先する
+        // （候補が尽きたら低画質でも写真を出す。文字・空枠にはしない）
+        if(pre.naturalWidth < 480 && idx < urls.length){ failed.push(pic); tryNext(); return; }
         if(!paintPhotoDirect(el, pic)){ failed.push(pic); tryNext(); return; }
         done = true;
         rememberPhoto(pic, themeKey || el.__personTheme || "");
@@ -1731,9 +1782,9 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         };
         el.onload = function(){
           if(stale()) return;
-          el.style.objectFit = "cover";
-          el.style.objectPosition = "50% 20%";
+          fitPersonImg(el);
         };
+        if(el.complete && el.naturalWidth) fitPersonImg(el);
         if(onLoad) onLoad(el, pic);
       };
       if(pre.complete){ if(pre.naturalWidth) apply(); else fail(); }
@@ -1756,10 +1807,10 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       if(pic && urls.indexOf(pic) === -1) urls.push(pic);
     });
     var stale = function(){ return seq !== undefined && seq !== homePhotoSeq; };
-    var paintCover = function(pic){
+    var paintCover = function(pic, nw, nh){
       if(!claimPhoto(el, pic)) return false;
       el.style.backgroundSize = "cover";
-      el.style.backgroundPosition = "50% 20%";
+      el.style.backgroundPosition = facePosition(nw, nh, el.clientWidth, el.clientHeight);
       el.style.backgroundImage = 'url("' + String(pic).replace(/"/g, "") + '")';
       return true;
     };
@@ -1788,7 +1839,7 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         else if(onFail) onFail(failed);
         return;
       }
-      fetchImgSearch("candid", q).then(function(results){
+      fetchImgSearch("candid", q, seq, 1).then(function(results){
         if(stale()) return;
         var cands = [];
         (results || []).forEach(function(r){
@@ -1824,7 +1875,8 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       var apply = function(){
         if(done || stale()) return;
         if(!pre.naturalWidth){ fail(); return; }
-        if(!paintCover(pic)){ failed.push(pic); tryNext(); return; }
+        if(pre.naturalWidth < 640 && idx < urls.length){ failed.push(pic); tryNext(); return; }
+        if(!paintCover(pic, pre.naturalWidth, pre.naturalHeight)){ failed.push(pic); tryNext(); return; }
         done = true;
         rememberPhoto(pic, themeKey || "");
         if(onLoad) onLoad(pic);
@@ -1909,33 +1961,44 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     return groupHit;
   }
   var __imgSearchCache = {};
-  // 画像検索を一斉に投げすぎると上流が詰まって全部遅くなるので同時実行を絞る
+  // 画像検索を一斉に投げすぎると上流が詰まって全部遅くなるので同時実行を絞る。
+  // ただしアーティスト切替で古くなった待ち検索は実行せず捨てる
+  // （前のグループの検索が詰まって他グループの画像が出ない原因になる）。
+  // コラージュ等のプール検索を優先し、メンバー検索は後回しにする。
   var __imgSearchActive = 0;
   var __imgSearchQueue = [];
-  function imgSearchSlot(task){
+  function imgSearchSlot(task, seq, priority){
     return new Promise(function(resolve, reject){
-      var run = function(){
+      var entry = { priority: priority || 0, run: function(){
+        if(seq !== undefined && seq !== homePhotoSeq){
+          resolve([]);
+          var nextStale = __imgSearchQueue.shift();
+          if(nextStale) nextStale.run();
+          return;
+        }
         __imgSearchActive++;
-        task().then(function(v){
+        var done = function(){
           __imgSearchActive--;
           var next = __imgSearchQueue.shift();
-          if(next) next();
-          resolve(v);
-        }, function(e){
-          __imgSearchActive--;
-          var next = __imgSearchQueue.shift();
-          if(next) next();
-          reject(e);
-        });
-      };
-      if(__imgSearchActive < 4) run();
-      else __imgSearchQueue.push(run);
+          if(next) next.run();
+        };
+        task().then(function(v){ done(); resolve(v); }, function(e){ done(); reject(e); });
+      } };
+      if(__imgSearchActive < 6) entry.run();
+      else if(entry.priority){
+        var at = 0;
+        while(at < __imgSearchQueue.length && __imgSearchQueue[at].priority) at++;
+        __imgSearchQueue.splice(at, 0, entry);
+      } else __imgSearchQueue.push(entry);
     });
   }
-  function fetchImgSearch(kind, q){
+  function fetchImgSearch(kind, q, seq, priority){
     var key = kind + ":" + q;
-    if(__imgSearchCache[key]) return __imgSearchCache[key];
+    var hit = __imgSearchCache[key];
+    if(hit && !(hit.seq !== undefined && hit.seq !== homePhotoSeq
+      && seq !== undefined && seq === homePhotoSeq)) return hit.promise;
     var attempt = function(n){
+      if(seq !== undefined && seq !== homePhotoSeq) return Promise.resolve([]);
       var status = 0;
       return fetch("/api/imgsearch?kind=" + encodeURIComponent(kind) + "&q=" + encodeURIComponent(q),
         { headers: { "Accept": "application/json" } })
@@ -1945,16 +2008,19 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         .then(function(results){
           if(results.length) return results;
           // レート制限・一時エラーだけ少し待って再試行。空結果はキャッシュに残さない
-          if((status === 429 || status >= 500 || status === -1) && n < 2){
+          if((status === 429 || status >= 500 || status === -1) && n < 2
+            && !(seq !== undefined && seq !== homePhotoSeq)){
             return new Promise(function(resolve){ setTimeout(resolve, 1300 * (n + 1)); })
               .then(function(){ return attempt(n + 1); });
           }
-          delete __imgSearchCache[key];
+          if(__imgSearchCache[key] && __imgSearchCache[key].promise === promise)
+            delete __imgSearchCache[key];
           return results;
         });
     };
-    __imgSearchCache[key] = imgSearchSlot(function(){ return attempt(0); });
-    return __imgSearchCache[key];
+    var promise = imgSearchSlot(function(){ return attempt(0); }, seq, priority);
+    __imgSearchCache[key] = { promise: promise, seq: seq };
+    return promise;
   }
   // 候補を複数取る（1枚目が読込失敗しても次候補で写真にできるように）。
   // relaxed=true の時は本人判定を緩めて、検索クエリに合った候補も使う。
@@ -1978,8 +2044,21 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       if(titleKey) used[titleKey] = 1;
       out.push(u);
     };
-    (results || []).forEach(function(r){ take(r, true); });
-    if(relaxed && out.length < limit) (results || []).forEach(function(r){ take(r, false); });
+    // 高画質を先に取る（同画質帯の中ではサーバーの関連順を維持）。
+    // 候補が足りなければ低画質・サイズ不明も使うので空枠にはならない。
+    var tier = function(r){
+      var w = (r && r.w) || 0, h = (r && r.h) || 0;
+      if(w >= 1000 && h >= 650) return 0;
+      if(w >= 800 && h >= 500) return 1;
+      if(w >= 600) return 2;
+      if(!w) return 3;
+      return 4;
+    };
+    var ordered = (results || []).map(function(r, i){ return { r: r, i: i, t: tier(r) }; })
+      .sort(function(a, b){ return (a.t - b.t) || (a.i - b.i); })
+      .map(function(x){ return x.r; });
+    ordered.forEach(function(r){ take(r, true); });
+    if(relaxed && out.length < limit) ordered.forEach(function(r){ take(r, false); });
     return out;
   }
   function pickPhoto(results, used, themeKey, mname, banned){
@@ -2000,10 +2079,10 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
   }
   // アー写が保存されていない推し（登録時にpictureが無い場合）は検索APIから補う
   var __artistPicCache = {};
-  function fetchArtistPicture(artist){
+  function fetchArtistPicture(artist, seq){
     if(!artist) return Promise.resolve("");
     if(hiRes(artist.picture)) return Promise.resolve(hiRes(artist.picture));
-    var key = String(artist.id) + ":" + String(artist.name || "");
+    var key = String(artist.id) + ":" + String(artist.name || "") + ":" + (seq === undefined ? "" : seq);
     if(__artistPicCache[key]) return __artistPicCache[key];
     var savePic = function(pic){
       pic = hiRes(pic);
@@ -2027,7 +2106,7 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         // Deezerに写真が無い/落ちている時は画像検索で写真を補う（文字にしない）
         var tk = themeFor(artist.name);
         var group = (typeof GROUP_SEARCH !== "undefined" && GROUP_SEARCH[tk]) || artist.name;
-        return fetchImgSearch("candid", group + " photo").then(function(results){
+        return fetchImgSearch("candid", group + " photo", seq, 1).then(function(results){
           var used = {};
           var cands = pickPhotos(results, used, tk, "", null, 1, true);
           return savePic(cands[0] || "");
@@ -2245,7 +2324,7 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     };
     extras.forEach(function(x){ if(x.assigned) paintExtra(x, [x.assigned]); });
     if(!avatarExtra.assigned && !hiRes(main.picture)){
-      fetchArtistPicture(main).then(function(pic){
+      fetchArtistPicture(main, photoSeq).then(function(pic){
         if(stale() || avatarExtra.assigned || !pic || isUsed(pic)) return;
         avatarExtra.assigned = pic;
         mark(pic);
@@ -2297,7 +2376,7 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
             return;
           }
           var query = queries[qi++];
-          fetchImgSearch(query.kind, query.q).then(function(results){
+          fetchImgSearch(query.kind, query.q, photoSeq, 0).then(function(results){
             if(stale()) return;
             var cands = pickPhotos(results, used, themeKey, mname, banned, 4, relaxedPass);
             if(!cands.length){ next(); return; }
@@ -2411,17 +2490,16 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
 
     var pools = [];
     var fetchPools = function(list){
-      var chain = Promise.resolve();
-      list.forEach(function(query){
-        chain = chain.then(function(){
-          if(stale()) return null;
-          if(!missingIdx().length && !missingExtras().length) return null;
-          return fetchImgSearch(query.kind, query.q).then(function(results){
-            pools.push({ results: results, mname: query.mname || "" });
-          });
+      // 直列だと他グループ（固定なし）で何十秒も空枠になるので並行に取り、
+      // 届いたプールから順に枠を埋める
+      return Promise.all(list.map(function(query){
+        if(stale()) return null;
+        return fetchImgSearch(query.kind, query.q, photoSeq, 1).then(function(results){
+          if(stale()) return;
+          pools.push({ results: results, mname: query.mname || "" });
+          fillOnce();
         });
-      });
-      return chain;
+      }));
     };
     var collect = function(slotLike, relaxed){
       var order = slotLike.group && !soloMember ? pools : pools.slice().reverse();
@@ -3013,23 +3091,23 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       var img = document.createElement("img"); img.decoding = "async"; img.alt = a.name;
       img.__photoCacheKey = "krt_photo_fixed_switch_" + String(a.id);
       var switchFixed = readFixedPhotos([img.__photoCacheKey]);
+      btn.appendChild(img);
+      btn.appendChild(document.createTextNode(a.name));
+      box.appendChild(btn);
       applyPersonImgEl(img, switchFixed[0] || a.picture, a.name, themeFor(a.name),
         ((typeof GROUP_SEARCH !== "undefined" && GROUP_SEARCH[themeFor(a.name)]) || a.name) + " photo");
       if(!hiRes(a.picture)) (function(artist, imgEl){
-        fetchArtistPicture(artist).then(function(pic){
-          if(pic) applyPersonImgEl(imgEl, pic, artist.name, themeFor(artist.name),
+        fetchArtistPicture(artist, homePhotoSeq).then(function(pic){
+          if(pic && imgEl.isConnected) applyPersonImgEl(imgEl, pic, artist.name, themeFor(artist.name),
             ((typeof GROUP_SEARCH !== "undefined" && GROUP_SEARCH[themeFor(artist.name)]) || artist.name) + " photo");
         });
       })(a, img);
-      btn.appendChild(img);
-      btn.appendChild(document.createTextNode(a.name));
       if(String(a.id)===String(oshiCurrentId) || String(a.id)===String(oshiMainId)){
         var sm = document.createElement("small");
         sm.textContent = String(a.id)===String(oshiCurrentId) ? "選択中" : "メイン推し";
         btn.appendChild(sm);
       }
       btn.addEventListener("click", function(){ oshiCurrentId = String(a.id); saveOshi(); renderHome(); renderOshi(); });
-      box.appendChild(btn);
     });
     var add = document.createElement("button");
     add.type = "button"; add.className = "oshi-sw";
@@ -3058,7 +3136,7 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       }
     }, null, a.name, themeFor(a.name));
     if(!hiRes(a.picture)) (function(artist){
-      fetchArtistPicture(artist).then(function(pic){
+      fetchArtistPicture(artist, homePhotoSeq).then(function(pic){
         if(pic && currentOshi() && String(currentOshi().id) === String(artist.id)){
           setImgWhenReady($("oshiImg"), pic, homePhotoSeq, null, null, artist.name, themeFor(artist.name));
         }
@@ -3383,7 +3461,7 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     fetch("/api/artistsearch?q=" + encodeURIComponent(q), { headers: { "Accept": "application/json" } })
       .then(function(res){ return res.ok ? res.json() : fetch("/api/artistsearch?q=" + encodeURIComponent(q)).then(function(r2){ return r2.ok ? r2.json() : null; }); })
       .then(function(data){
-        box.innerHTML = "";
+        releasePhotosIn(box); box.innerHTML = "";
         var results = data && data.results ? data.results : [];
         if(!results.length){ box.textContent = "見つかりませんでした。英語名でも試してみてね。"; return; }
         results.forEach(function(r){
@@ -3391,18 +3469,18 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
           var img = document.createElement("img"); img.alt = r.name;
           img.__photoCacheKey = "krt_photo_fixed_search_" + String(r.id);
           var searchFixed = readFixedPhotos([img.__photoCacheKey]);
+          btn.appendChild(img); btn.appendChild(document.createTextNode(r.name));
+          box.appendChild(btn);
           applyPersonImgEl(img, searchFixed[0] || r.picture, r.name, themeFor(r.name),
             ((typeof GROUP_SEARCH !== "undefined" && GROUP_SEARCH[themeFor(r.name)]) || r.name) + " photo");
-          btn.appendChild(img); btn.appendChild(document.createTextNode(r.name));
           btn.addEventListener("click", function(){
             var exists = oshiList.some(function(x){ return String(x.id)===String(r.id); });
             if(!exists) oshiList.push({ id:r.id, name:r.name, picture:hiRes(r.picture) });
             if(!oshiMainId) oshiMainId = String(r.id);
             oshiCurrentId = String(r.id);
-            saveOshi(); box.innerHTML = ""; $("artistQuery").value = "";
+            saveOshi(); releasePhotosIn(box); box.innerHTML = ""; $("artistQuery").value = "";
             renderHome(); renderOshi();
           });
-          box.appendChild(btn);
         });
       }).catch(function(){ box.textContent = "検索できませんでした。"; });
   }
