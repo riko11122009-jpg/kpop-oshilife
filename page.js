@@ -1341,12 +1341,12 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     try {
       var tk = (typeof themeFor === "function") ? themeFor(a.name) : "";
       var norm = function(x){ return String(x || "").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9]/g, ""); };
-      var candid = JSON.parse(storeGet(candidCacheKeyFor(a, tk)) || "null");
+      var candid = readFixedCandid(a, tk);
       if(candid && candid.pics) candid.pics.slice(0, 24).forEach(function(pic){ if(pic) preloadImg(pic.i, pri || "low"); });
       var soloPre = (typeof soloMemberFor === "function") ? soloMemberFor(a.name, tk) : "";
       var members = soloPre ? [soloPre] : ((typeof MEMBERS !== "undefined" && tk && MEMBERS[tk]) || []);
       members.forEach(function(mn){
-        var c = JSON.parse(storeGet((tk === "bts" && mn === "JUNGKOOK" ? "krt_member_profile8_jungkook_cool_" : "krt_member_profile7_latest_official_") + tk + "_" + norm(mn)) || "null");
+        var c = readFixedMember(tk, mn);
         if(c && c.i) preloadImg(c.i, pri || "low");
       });
     } catch(e){}
@@ -1618,6 +1618,87 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     // ソロはグループ用キャッシュ（他メンバー・集合写真入り）を絶対に再利用しない
     if(solo) return (tk === "bts" && solo === "JUNGKOOK" ? "krt_candid13_jungkook_cool_" : "krt_candid12_solo_") + tk + "_" + normArtistName(solo);
     return "krt_candid11_groupfirst_" + (tk || normArtistName(a.name));
+  }
+  // ===== 写真の固定保存 =====
+  // 一度決まった写真は再検索で変えない。固定キーは版数なしで今後も変えず、
+  // 旧キャッシュは消さずに固定キーへ移行（コピー）してそのまま使い続ける。
+  function fixedMemberKey(tk, mn){ return "krt_photo_fixed_member_" + tk + "_" + normArtistName(mn); }
+  function fixedCandidKey(a, tk){
+    var solo = a ? soloMemberFor(a.name, tk) : "";
+    if(solo) return "krt_photo_fixed_candid_solo_" + tk + "_" + normArtistName(solo);
+    return "krt_photo_fixed_candid_" + (tk || normArtistName(a ? a.name : ""));
+  }
+  function isJungkookMember(tk, mn){ return tk === "bts" && mn === "JUNGKOOK"; }
+  // グクの嫌な写真（紫背景イベントの顔アップ）だけを除外判定する。他メンバーには適用しない
+  function isBannedJungkookPic(pic){
+    var u = String((pic && pic.i) || "") + " " + String((pic && pic.t) || "");
+    u = u.toLowerCase();
+    var words = ["purple-background","purple_background","purplebackdrop","purple-backdrop","photocall","photo-call","backdrop","step-and-repeat","step_and_repeat"];
+    for(var i=0;i<words.length;i++){ if(u.indexOf(words[i]) !== -1) return true; }
+    return false;
+  }
+  function readFixedMember(tk, mn){
+    var key = fixedMemberKey(tk, mn);
+    try {
+      var fixed = JSON.parse(storeGet(key) || "null");
+      if(fixed && fixed.i){
+        if(isJungkookMember(tk, mn) && isBannedJungkookPic(fixed)){
+          try { localStorage.removeItem(key); } catch(e){}
+        } else return fixed;
+      }
+    } catch(e){}
+    // 旧キャッシュから移行。グクだけは嫌な写真が入っている旧キーを使わず、
+    // 除外済みの新しい選び直し（profile9）だけを引き継ぐ。他は現状の写真をそのまま固定する
+    var suffix = tk + "_" + normArtistName(mn);
+    var legacy = isJungkookMember(tk, mn)
+      ? ["krt_member_profile9_jungkook_official_upper_" + suffix]
+      : ["krt_member_profile7_latest_official_" + suffix,
+         "krt_member_profile6_btsreselect_" + suffix,
+         "krt_member_profile5_" + suffix];
+    for(var i=0;i<legacy.length;i++){
+      try {
+        var c = JSON.parse(storeGet(legacy[i]) || "null");
+        if(c && c.i && !(isJungkookMember(tk, mn) && isBannedJungkookPic(c))){
+          storeSet(key, JSON.stringify(c));
+          return c;
+        }
+      } catch(e){}
+    }
+    return null;
+  }
+  function saveFixedMember(tk, mn, pic){
+    var key = fixedMemberKey(tk, mn);
+    try {
+      var fixed = JSON.parse(storeGet(key) || "null");
+      if(fixed && fixed.i) return fixed; // 既に決まっている写真は上書きしない
+    } catch(e){}
+    storeSet(key, JSON.stringify(pic));
+    return pic;
+  }
+  function readFixedCandid(a, tk){
+    var key = fixedCandidKey(a, tk);
+    try {
+      var fixed = JSON.parse(storeGet(key) || "null");
+      if(fixed && fixed.pics && fixed.pics.length) return fixed;
+    } catch(e){}
+    try {
+      var legacy = JSON.parse(storeGet(candidCacheKeyFor(a, tk)) || "null");
+      if(legacy && legacy.pics && legacy.pics.length){
+        storeSet(key, JSON.stringify(legacy)); // 旧キャッシュは消さずコピーして固定
+        return legacy;
+      }
+    } catch(e){}
+    return null;
+  }
+  function saveFixedCandid(a, tk, pics){
+    var key = fixedCandidKey(a, tk);
+    try {
+      var fixed = JSON.parse(storeGet(key) || "null");
+      if(fixed && fixed.pics && fixed.pics.length) return fixed; // 既に決まった写真は上書きしない
+    } catch(e){}
+    var data = { at: Date.now(), pics: pics };
+    storeSet(key, JSON.stringify(data));
+    return data;
   }
   // タイトルにそのメンバー名（別名含む）があるか。短い名前は単語一致で誤判定を避ける
   function titleHasMember(title, themeKey, mn){
@@ -2152,6 +2233,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         var words = title.split(/[^a-z0-9]+/).filter(Boolean);
         var normTitle = normName(title);
         var score = 0;
+        var isJungkookProfile = (themeKey === "bts" && mname === "JUNGKOOK");
         var mWords = mname.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter(Boolean);
         var allWords = mWords.length && mWords.every(function(w){ return words.indexOf(w) !== -1; });
         var memberMatch = allWords || (normName(mname).length >= 3 && normTitle.indexOf(normName(mname)) !== -1);
@@ -2160,6 +2242,8 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         var gWords = groupSearch.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
         if(gWords.some(function(w){ return words.indexOf(w) !== -1; }) || normTitle.indexOf(normName(groupSearch)) !== -1) score += 30;
         if(/airport|incheon|gimpo|departure|arrival|street style|fashion week|press conference|red carpet|back view|from behind|rear view|back of|turned away|face hidden|hidden face|covered face|face covered|masked|silhouette|far away|distant|wide shot|long shot|full body|crowd|audience/.test(title) || /空港|後ろ姿|顔隠|マスク|遠景/.test(title)) return -999;
+        // グク: 紫背景のイベント顔アップ写真自体を不採用（表示位置では直さない）
+        if(isJungkookProfile && /purple (background|backdrop|wall)|photocall|photo ?call|press|awards?|ceremony|event|backdrop|step and repeat|media day|interview|close ?up|closeup|face close|zoom/.test(title)) return -999;
         var host = String(r.host || "").toLowerCase();
         var link = String(r.link || "").toLowerCase();
         var officialHost = /ibighit|hybecorp|bts-official|weverse|smtown|smglobal|jyp|ygfamily|ygselect|pledis|starship|cubeent|ador|belift|sourcemusic|kqent|wakeone|fncent|rbw|woollim|fantagio|ist-ent|theblacklabel/.test(host + " " + link);
@@ -2174,7 +2258,21 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         if(!officialHost && !/dbkpop|kprofiles|kpopping|reddit/.test(host)) score -= 30;
         if(/map of the soul|love yourself|wings|persona|dark & wild|fri\\(end\\)s/.test(title)) score -= 100;
         if(!officialHost && !/dbkpop|kprofiles|kpopping/.test(host) && !/official|profile|concept|teaser|photoshoot|photo ?shoot|pictorial|photo-?folio/.test(title)) score -= 120;
-        if(/close ?up|portrait|face|looking at camera|eye contact|smile|smiling/.test(title)) score += 20;
+        if(isJungkookProfile){
+          // 顔全体に余白のある公式アー写（上半身・縦長・高解像度）を優先
+          if(/upper body|half body|waist up|medium shot|bust/.test(title)) score += 70;
+          if(/official (profile|artist)|artist photo|profile photo|concept photo/.test(title)) score += 45;
+          if(r.w && r.h){ var pr = r.h / r.w; if(pr >= 1.1 && pr <= 1.7) score += 55; else if(pr < 0.95) score -= 70; }
+          if(r.w && r.w < 900) score -= 120;
+          if(r.w && r.w >= 1200) score += 45;
+          if(r.w && r.w >= 1600) score += 35;
+          var urlText = String(r.img || "") + " " + String(r.link || "");
+          if(/arirang[^ ]*concept|concept[^ ]*arirang/i.test(urlText)) score += 130;
+          else if(/concept[_-]?photo/i.test(urlText)) score += 60;
+          if(/outtake|sketch/.test(title)) score -= 70;
+          if(/\bseven\b|golden/.test(title)) score -= 85;
+          if(/reddit|facebook/.test(host)) score -= 55;
+        } else if(/close ?up|portrait|face|looking at camera|eye contact|smile|smiling/.test(title)) score += 20;
         var yrAll = title.match(/20(1[3-9]|2[0-9])/g);
         if(yrAll){
           var yv = Math.max.apply(null, yrAll.map(Number));
@@ -2211,12 +2309,8 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         else im.style.display = "none";
         d.appendChild(im); d.appendChild(initial); d.appendChild(document.createTextNode(mname));
         mrow.appendChild(d);
-        // v7: 最新公式アー写用。全グループ旧キャッシュ（古い宣材含む）を使わず選び直す
-        var cacheKey = (themeKey === "bts" && mname === "JUNGKOOK" ? "krt_member_profile8_jungkook_cool_" : "krt_member_profile7_latest_official_") + themeKey + "_" + normName(mname);
-        try {
-          localStorage.removeItem("krt_member_profile5_" + themeKey + "_" + normName(mname));
-          localStorage.removeItem("krt_member_profile6_btsreselect_" + themeKey + "_" + normName(mname));
-        } catch(e){}
+        // 写真は固定保存。一度決まったら再検索しない（旧キャッシュも消さない）
+        var fixedPic = readFixedMember(themeKey, mname);
         var usePic = function(pic, thumb){
           if(!pic || photoSeq !== homePhotoSeq || memberSeq !== window.__memberSeq) return;
           im.style.display = ""; initial.style.display = "none";
@@ -2226,23 +2320,15 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
             else fallback();
           });
         };
-        var cached = storeGet(cacheKey);
-        if(cached){
-          try {
-            var c = JSON.parse(cached);
-            if(c && c.i){
-              var cKeys = imgKeysOf(c.i, "").concat(imgKeysOf(c.t, ""));
-              if(!cKeys.some(function(k){ return window.__imgUsed && window.__imgUsed[k]; })){
-                cKeys.forEach(function(k){ if(window.__imgUsed) window.__imgUsed[k] = 1; });
-                usePic(c.i, c.t); return;
-              }
-              // 他の枠と重複するキャッシュは使わず、次候補を探し直す
-            }
-          } catch(e){}
+        if(fixedPic && fixedPic.i){
+          // 固定済みの写真は他の枠と重複していても変えず、そのまま使う
+          var cKeys = imgKeysOf(fixedPic.i, "").concat(imgKeysOf(fixedPic.t, ""));
+          cKeys.forEach(function(k){ if(window.__imgUsed) window.__imgUsed[k] = 1; });
+          usePic(fixedPic.i, fixedPic.t); return;
         }
         // グループ名+メンバー名+official profile photo（サーバー側で2026/2025公式アー写に展開。
         // V/RM等の短い名前でも本人に当てる）
-        fetch("/api/imgsearch?kind=profile&q=" + encodeURIComponent(groupSearch + " " + mname + " official profile photo"), { headers: { "Accept": "application/json" } })
+        fetch("/api/imgsearch?kind=profile&q=" + encodeURIComponent((themeKey === "bts" && mname === "JUNGKOOK") ? "BTS JUNGKOOK official artist photo upper body" : groupSearch + " " + mname + " official profile photo"), { headers: { "Accept": "application/json" } })
           .then(function(res){ return res.ok ? res.json() : null; })
           .then(function(data){
             if(memberSeq !== window.__memberSeq || photoSeq !== homePhotoSeq) return;
@@ -2259,7 +2345,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
               var pKeys = imgKeysOf(pic, best.title).concat(imgKeysOf(best.thumb, ""));
               if(pKeys.some(function(k){ return window.__imgUsed && window.__imgUsed[k]; })) continue;
               pKeys.forEach(function(k){ if(window.__imgUsed) window.__imgUsed[k] = 1; });
-              storeSet(cacheKey, JSON.stringify({ i: pic, t: best.thumb || "" }));
+              saveFixedMember(themeKey, mname, { i: pic, t: best.thumb || "" });
               usePic(pic, best.thumb);
               break;
             }
@@ -2379,18 +2465,14 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
           pre.src = coverPic.i;
         }
       };
-      var candidCacheKey = candidCacheKeyFor(main, themeKey);
-      var cachedCandid = null;
-      try { cachedCandid = JSON.parse(storeGet(candidCacheKey) || "null"); } catch(e){}
-      var candidFresh = false;
+      var cachedCandid = readFixedCandid(main, themeKey);
       var candidApplied = false;
       if(cachedCandid && cachedCandid.pics && cachedCandid.pics.length){
-        // キャッシュ優先: 足りなくてもまず即表示し、不足分だけ裏で取得する
+        // 固定済みの写真は期限切れにせず、そのまま表示して再検索しない
         applyCandid(cachedCandid.pics);
-        candidApplied = cachedCandid.pics.length >= needPics;
-        candidFresh = candidApplied && Date.now() - (cachedCandid.at || 0) < 6 * 60 * 60 * 1000;
+        candidApplied = true;
       }
-      if(!candidFresh){
+      if(!candidApplied){
         var candidScore = function(r){
           var title = String(r.title || "").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "");
           var words = title.split(/[^a-z0-9]+/).filter(Boolean);
@@ -2571,19 +2653,23 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         var nextBatch = function(){
           if(candidSeq !== window.__candidSeq || photoSeq !== homePhotoSeq) return;
           var pics = dedupePics();
-          // 枠が埋まる分集まったら即表示（全検索の完了を待たない）。以降はキャッシュ更新のみで再差替しない
+          // 枠が埋まる分集まったら即表示し、その写真セットを固定する。以降の検索結果で上書きしない
           if(!candidApplied && pics.length >= needPics){
             candidApplied = true;
-            applyCandid(pics.slice(0, targetPics));
+            var fixedSet = pics.slice(0, targetPics);
+            saveFixedCandid(main, themeKey, fixedSet);
+            applyCandid(fixedSet);
+            return;
           }
           // セルカ＋マスター両方から選べるよう、メンバー別2周分は最低限検索する
           var minQueries = soloCandid ? Math.min(queries.length, 8) : Math.min(queries.length, cMembers.length * 2 + 4);
           if((pics.length >= targetPics && qi >= minQueries) || qi >= queries.length){
             pics = pics.slice(0, targetPics);
-            if(pics.length){
-              storeSet(candidCacheKey, JSON.stringify({ at:Date.now(), pics:pics }));
+            if(pics.length && !candidApplied){
+              candidApplied = true;
+              saveFixedCandid(main, themeKey, pics);
               pics.forEach(function(pic){ preloadImg(pic.i, "low"); });
-              if(!candidApplied){ candidApplied = true; applyCandid(pics); }
+              applyCandid(pics);
             }
             return;
           }
@@ -3906,6 +3992,264 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       a.push(C(178,"stadium to jump","shout","BTS!","ビーティーエス！","青：叫ぶ"));a.push(C(184,"all the fun","shout","BTS!","ビーティーエス！","青：叫ぶ"));
       a.push(C(192,"アウトロ","shout","（歓声）","歓声","アミボムを振って大きく歓声"));
       D["Body to Body"]={dur:"3:10",cards:a};})();
+    // ARIRANG残り13曲（Weverse公式応援法 34592配下の各曲案内）。
+    // 青=shout: 名前/BTSコール・括弧の叫び・歓声指示。赤=sing: フック/サビの合唱・エコー。
+    // 公式開始秒がある曲はその秒数、無い曲の時刻は音源の目安。名前コールが無い曲には入れない。
+    var CHEER="（歓声）",CHEERK="アミボムを振って大きく歓声";
+    // Hooligan (公式: 7秒から名前コール)
+    (function(){var a=[C(7,"From 7 seconds","shout",NAME,NAMEK,"公式指定の開始秒")];
+      function ref(sec){a.push(C(sec,"Watch this","sing","Watch this, watch this beat goin' hooligan!","ウォッチ ディス ウォッチ ディス ビート ゴーイン フーリガン！","赤：一緒に歌う"));
+        a.push(C(sec+5,"fool again","shout","Ha-ha-ha-ha-ha-ha-ha-ha-ha-ha! Hooligan!","ハハハハハハハハハハ！フーリガン！","青：笑い声を叫ぶ"));
+        a.push(C(sec+9,"Watch this","sing","Watch this, watch this beat goin' hooligan!","ウォッチ ディス ウォッチ ディス ビート ゴーイン フーリガン！","赤：一緒に歌う"));}
+      function cho(sec){a.push(C(sec,"bassline","sing","Why this bassline slappin' so rude!","ワイ ディス ベースライン スラッピン ソー ルード！","赤：一緒に歌う"));
+        a.push(C(sec+4,"chopped and screwed","sing","Drop it lower than chopped and screwed!","ドロップ イット ローワー ザン チョップト アンド スクリュード！","赤：一緒に歌う"));
+        a.push(C(sec+8,"screwed","shout","Ha-ha-ha-ha-ha-ha-ha-ha-ha-ha! Hooligan!","ハハハハハハハハハハ！フーリガン！","青：笑い声を叫ぶ"));
+        a.push(C(sec+12,"Watch this","sing","Watch this, watch this beat goin' hooligan!","ウォッチ ディス ウォッチ ディス ビート ゴーイン フーリガン！","赤：一緒に歌う"));}
+      ref(14);cho(28);
+      a.push(C(46,"Me everywhere","shout","얼쑤!","オルッス！","青：叫ぶ"));
+      a.push(C(50,"Somebody move","sing","Somebody move! Somebody move!","サムバディ ムーヴ！サムバディ ムーヴ！","赤：一緒に歌う"));
+      a.push(C(56,"Beat drop","sing","Beat drop, 우린 dancin'!","ビート ドロップ ウリン ダンシン！","赤：一緒に歌う"));
+      ref(62);cho(76);
+      a.push(C(94,"cuckoo crazy loco","sing","Hooligan, like hooligan!","フーリガン ライク フーリガン！","赤：一緒に歌う"));
+      a.push(C(100,"때려 부숴","sing","like hooligan!","ライク フーリガン！","赤：一緒に歌う"));
+      a.push(C(106,"All clear","sing","Take you out! Take you out!","テイク ユー アウト！テイク ユー アウト！","赤：一緒に歌う"));
+      a.push(C(112,"international","sing","This is international! Make it unforgettable!","ディス イズ インターナショナル！メイク イット アンフォゲッタブル！","赤：一緒に歌う"));
+      ref(118);
+      a.push(C(132,"mop here","shout","mop here!","モップ ヒア！","青：エコーを叫ぶ"));
+      a.push(C(136,"pop here","shout","pop here!","ポップ ヒア！","青：エコーを叫ぶ"));
+      a.push(C(140,"round the clock","sing","Round the clock, clock, clock, clock!","ラウンド ザ クロック クロック クロック クロック！","赤：一緒に歌う"));
+      cho(146);cho(162);
+      a.push(C(178,"アウトロ","shout",CHEER,CHEERK,"公式指示：歓声"));
+      D["Hooligan"]={dur:"3:02",cards:a};})();
+    // Aliens (公式: 名前コールなし。最後にB! T! S!)
+    (function(){var a=[];
+      a.push(C(6,"jam of the year","sing","seven aliens!","セブン エイリアンズ！","赤：一緒に歌う"));
+      a.push(C(12,"stadium","sing","stadium으로 집합!","スタジアムロ チパプ！","赤：一緒に歌う"));
+      a.push(C(16,"고민해?","sing","도대체 뭘 더 고민해?","トデチェ ムォル ト コミネ？","赤：一緒に歌う"));
+      function pre(sec){a.push(C(sec,"Hello this your","sing","Hello this your, hello this your new honey!","ハロー ディス ヨー ハロー ディス ヨー ニューハニー！","赤：一緒に歌う"));
+        a.push(C(sec+5,"박수쳐","clap","박수쳐, 흔들어, 중모리!","パクスチョ フンドゥロ チュンモリ！","拍手して揺れて"));
+        a.push(C(sec+10,"funny?","sing","just move for me! Yeah, move for me!","ジャスト ムーヴ フォー ミー！イェー ムーヴ フォー ミー！","赤：一緒に歌う"));}
+      function cho(sec){a.push(C(sec,"가나 to the 하","sing","Yeah we aliens!","イェー ウィ エイリアンズ！","赤：一緒に歌う"));
+        a.push(C(sec+5,"hit my house","sing","신발은 벗어놔!","シンバルン ボソノァ！","靴は脱いで"));
+        a.push(C(sec+9,"벗어놔","sing","Yeah we aliens!","イェー ウィ エイリアンズ！","赤：一緒に歌う"));
+        a.push(C(sec+13,"shameless","sing","예의를 차려, we aliens!","イェイルル チャリョ ウィ エイリアンズ！","礼儀をわきまえて"));
+        a.push(C(sec+17,"risin'","sing","Aliens, aliens!","エイリアンズ エイリアンズ！","赤：一緒に歌う"));}
+      function post(sec){rep(a,2,function(i){a.push(C(sec+i*10,"Aliens, aliens","sing","Every night, every day!","エブリ ナイト エブリ デイ！","赤：一緒に歌う"));
+          a.push(C(sec+5+i*10,"빠르게","sing","Yeah we livin' that!","イェー ウィ リヴィン ザット！","赤：一緒に歌う"));});
+        a.push(C(sec+20,"livin' that","sing","Aliens, aliens!","エイリアンズ エイリアンズ！","赤：一緒に歌う"));}
+      pre(20);cho(36);post(56);
+      a.push(C(82,"for real?","sing","Are they for real? For real?","アー ゼイ フォー リアル？フォー リアル？","赤：一緒に歌う"));
+      pre(88);cho(104);post(124);
+      rep(a,2,function(i){var s=146+i*9;
+        a.push(C(s,"land on it","shout","헛 둘!","ホッ トゥル！","青：掛け声を叫ぶ"));
+        a.push(C(s+2,"stand on it","shout","헛 둘!","ホッ トゥル！","青：掛け声を叫ぶ"));
+        a.push(C(s+4,"stamp on it","shout","헛 둘! 찍어!","ホッ トゥル！チゴ！","青：掛け声を叫ぶ"));
+        a.push(C(s+6,"Put that stamp","sing","Stamp on it, stamp on it!","スタンプ オン イット スタンプ オン イット！","赤：一緒に歌う"));});
+      a.push(C(164,"アウトロ","shout","B! T! S!","ビー！ティー！エス！","青：叫ぶ"));
+      a.push(C(166,"アウトロ","shout",CHEER,CHEERK,"公式指示：歓声"));
+      D["Aliens"]={dur:"2:47",cards:a};})();
+    // FYA (公式: 7秒から名前コール)
+    (function(){var a=[C(7,"From 7 seconds","shout",NAME,NAMEK,"公式指定の開始秒")];
+      function cho(sec,dont){["lit","big","lit","big","dance on","gas"].forEach(function(t,i){
+          a.push(C(sec+i*3,"it's fire","shout","fire!","ファイア！","青：エコーを叫ぶ"));});
+        if(dont)a.push(C(sec+18,"too close","sing","Don't stand too close, too close to fire!","ドント スタンド トゥー クロース トゥー クロース トゥ ファイア！","赤：一緒に歌う"));}
+      cho(14,false);cho(32,true);
+      rep(a,3,function(i){a.push(C(54+i*3,"Gimmie that","sing","Gimmie that!","ギミ ザット！","赤：一緒に歌う"));});
+      a.push(C(64,"Club go psycho","sing","Club go psycho! Might take you viral!","クラブ ゴー サイコ！マイト テイク ユー バイラル！","赤：一緒に歌う"));
+      a.push(C(70,"Club go crazy","sing","Club go crazy! Like Britney, baby!","クラブ ゴー クレイジー！ライク ブリトニー ベイビー！","赤：一緒に歌う"));
+      cho(76,true);
+      a.push(C(98,"뜨거워","sing","뜨거워 뜨거워!","トゥゴウォ トゥゴウォ！","熱い熱い"));
+      a.push(C(106,"뛰어들어","shout","We go right now!","ウィ ゴー ライト ナウ！","青：叫ぶ"));
+      a.push(C(110,"Club go psycho","sing","Club go psycho! Might take you viral!","クラブ ゴー サイコ！マイト テイク ユー バイラル！","赤：一緒に歌う"));
+      a.push(C(116,"Club go crazy","sing","Club go crazy! Like Britney, baby!","クラブ ゴー クレイジー！ライク ブリトニー ベイビー！","赤：一緒に歌う"));
+      cho(122,true);cho(144,true);
+      a.push(C(176,"アウトロ","shout",CHEER,CHEERK,"公式指示：歓声"));
+      D["FYA"]={dur:"3:00",cards:a};})();
+    // 2.0 (公式: 名前コールなし。最後にBTS! BTS! BTS!)
+    (function(){var a=[];
+      function pre(sec){a.push(C(sec,"Stop","shout","Stop, ride!","ストップ ライド！","青：叫ぶ"));
+        a.push(C(sec+6,"knock knock","sing","knock knock knock knock, yeah!","ノック ノック ノック ノック イェー！","赤：一緒に歌う"));
+        a.push(C(sec+11,"fun, fella?","sing","Pop pop pop pop, yeah!","ポップ ポップ ポップ ポップ イェー！","赤：一緒に歌う"));
+        a.push(C(sec+15,"don't","shout","Stop, ride!","ストップ ライド！","青：叫ぶ"));}
+      function cho(sec,bts){a.push(C(sec,"You know how I do","sing","You know how I do do do do do do!","ユー ノウ ハウ アイ ドゥ ドゥ ドゥ ドゥ ドゥ ドゥ！","赤：一緒に歌う"));
+        if(bts)a.push(C(sec+3,"do do do","shout","BTS! BTS! BTS!","ビーティーエス！ビーティーエス！ビーティーエス！","青：叫ぶ"));
+        a.push(C(sec+5,"You know how I do","sing","You know how I do do do do do!","ユー ノウ ハウ アイ ドゥ ドゥ ドゥ ドゥ ドゥ！","赤：一緒に歌う"));
+        if(bts)a.push(C(sec+8,"do do do","shout","BTS! BTS! BTS!","ビーティーエス！ビーティーエス！ビーティーエス！","青：叫ぶ"));
+        a.push(C(sec+10,"brand new","sing","불을 붙여 brand new!","ブルル プチョ ブランド ニュー！","火をつけて"));
+        a.push(C(sec+13,"brand new","sing","붙여 brand new!","プチョ ブランド ニュー！","赤：一緒に歌う"));
+        a.push(C(sec+16,"on that brand new","sing","Yeah we on that brand new!","イェー ウィ オン ザット ブランド ニュー！","赤：一緒に歌う"));
+        a.push(C(sec+19,"You know how we do","sing","You know how we do!","ユー ノウ ハウ ウィ ドゥ！","赤：一緒に歌う"));}
+      pre(12);cho(29,false);
+      a.push(C(50,"brand new","shout","Ay ay ay!","エイ エイ エイ！","青：叫ぶ"));
+      a.push(C(60,"10 out of 10","sing","10 out of 10, 10!","テン アウト オブ テン テン！","赤：一緒に歌う"));
+      pre(68);cho(84,false);
+      a.push(C(104,"Pop pop","sing","Pop pop pop pop pop pop!","ポップ ポップ ポップ ポップ ポップ ポップ！","赤：一緒に歌う"));
+      a.push(C(108,"too lit","sing","rah rah rah rah rah rah!","ラー ラー ラー ラー ラー ラー！","赤：一緒に歌う"));
+      a.push(C(112,"like pop","shout","pop!","ポップ！","青：エコーを叫ぶ"));
+      a.push(C(115,"like rah","shout","rah!","ラー！","青：エコーを叫ぶ"));
+      a.push(C(118,"in a split","shout","Stop, ride!","ストップ ライド！","青：叫ぶ"));
+      pre(122);cho(140,true);
+      a.push(C(165,"アウトロ","shout",CHEER,CHEERK,"公式指示：歓声"));
+      D["2.0"]={dur:"2:49",cards:a};})();
+    // No. 29 (公式: 3秒から名前を1音ずつ。これ以外の掛け声・歓声指示なし)
+    (function(){var a=[
+      C(3,"From 3 seconds","shout","김! 남! 준! 김! 석! 진! 민! 윤! 기! 정! 호! 석!","キム！ナム！ジュン！キム！ソク！ジン！ミン！ユン！ギ！チョン！ホ！ソク！","公式指定の開始秒・1音ずつ"),
+      C(12,"名前コール後半","shout","박! 지! 민! 김! 태! 형! 전! 정! 국! B! T! S!","パク！ジ！ミン！キム！テ！ヒョン！チョン！ジョン！グク！ビー！ティー！エス！","1音ずつ")];
+      D["No. 29"]={dur:"1:38",cards:a};})();
+    // SWIM (公式: 名前コールなし。イントロにB! T! S!)
+    (function(){var a=[];
+      function cho(sec,bts,begin){rep(a,4,function(i){a.push(C(sec+i*4,"Swim, swim","sing","Swim, swim!","スイム スイム！","赤：一緒に歌う"));});
+        if(bts)a.push(C(sec+15,"Swim, swim","shout","B! T! S!","ビー！ティー！エス！","青：叫ぶ"));
+        a.push(C(sec+17,begin||"all begins","sing","I just wanna dive!","アイ ジャスト ワナ ダイブ！","赤：一緒に歌う"));
+        a.push(C(sec+20,"dive","sing","I just wanna dive!","アイ ジャスト ワナ ダイブ！","赤：一緒に歌う"));}
+      cho(2,true);
+      a.push(C(24,"Bad world","sing","Bad world!","バッド ワールド！","赤：一緒に歌う"));
+      a.push(C(38,"So easy","sing","So easy! Don't make it so hard!","ソー イージー！ドント メイク イット ソー ハード！","赤：一緒に歌う"));
+      cho(48,false);
+      a.push(C(70,"Water so deep","sing","Water water so deep! Water so deep!","ウォーター ウォーター ソー ディープ！ウォーター ソー ディープ！","赤：一緒に歌う"));
+      a.push(C(78,"you know me","sing","Yeah, you know me! Yeah, you know me!","イェー ユー ノウ ミー！イェー ユー ノウ ミー！","赤：一緒に歌う"));
+      a.push(C(84,"waves comin'","sing","comin'!","カミン！","赤：エコーを一緒に歌う"));
+      a.push(C(88,"run in","sing","run in!","ラン イン！","赤：エコーを一緒に歌う"));
+      cho(94,false);
+      a.push(C(116,"Splash, drift","shout","Splash! drift!","スプラッシュ！ドリフト！","青：エコーを叫ぶ"));
+      a.push(C(121,"Splash, drip","shout","Splash! drip!","スプラッシュ！ドリップ！","青：エコーを叫ぶ"));
+      a.push(C(128,"dive","sing","I just wanna dive! I just wanna dive!","アイ ジャスト ワナ ダイブ！アイ ジャスト ワナ ダイブ！","赤：一緒に歌う"));
+      cho(132,false,"Let it all begin");
+      a.push(C(156,"アウトロ","shout",CHEER,CHEERK,"公式指示：歓声"));
+      D["SWIM"]={dur:"2:39",cards:a};})();
+    // Merry Go Round (公式: 名前コールなし)
+    (function(){var a=[];
+      function cho(sec){a.push(C(sec,"tell you","sing","I wish that I could tell you that it's over!","アイ ウィッシュ ザット アイ クッド テル ユー ザット イッツ オーバー！","赤：一緒に歌う"));
+        a.push(C(sec+6,"walk away","sing","I wish that I could walk away from pain!","アイ ウィッシュ ザット アイ クッド ウォーク アウェイ フロム ペイン！","赤：一緒に歌う"));
+        a.push(C(sec+12,"roller coaster","sing","My life is like a broken roller coaster!","マイ ライフ イズ ライク ア ブロークン ローラーコースター！","赤：一緒に歌う"));
+        a.push(C(sec+18,"merry go round","sing","I can't get off, this merry go round!","アイ キャント ゲット オフ ディス メリーゴーラウンド！","赤：一緒に歌う"));
+        a.push(C(sec+24,"spins me around","sing","It spins me around!","イット スピンズ ミー アラウンド！","赤：一緒に歌う"));
+        a.push(C(sec+28,"can't slow down","sing","I do my best, but I can't slow down!","アイ ドゥ マイ ベスト バット アイ キャント スロー ダウン！","赤：一緒に歌う"));
+        a.push(C(sec+34,"merry go round","sing","This merry go round!","ディス メリーゴーラウンド！","赤：一緒に歌う"));
+        rep(a,3,function(i){a.push(C(sec+38+i*5,"this ride","sing","I can't get off of this ride!","アイ キャント ゲット オフ オブ ディス ライド！","赤：一緒に歌う"));});}
+      cho(4);cho(86);
+      a.push(C(142,"Spinnin'","sing","Spinnin' up down! Just round 'n' round!","スピニン アップ ダウン！ジャスト ラウンドン ラウンド！","赤：一緒に歌う"));
+      a.push(C(150,"fallin' apart","sing","I'm fallin' apart! Still bound to ground!","アイム フォーリン アパート！スティル バウンド トゥ グラウンド！","赤：一緒に歌う"));
+      a.push(C(166,"take me out","sing","Please take me out, ma!","プリーズ テイク ミー アウト マー！","赤：一緒に歌う"));
+      a.push(C(200,"빙글","sing","빙글 또 빙글!","ピングル ット ピングル！","くるくるまたくるくる"));
+      a.push(C(214,"アウトロ","shout",CHEER,CHEERK,"公式指示：歓声"));
+      D["Merry Go Round"]={dur:"3:50",cards:a};})();
+    // NORMAL (公式: 1秒から名前コール)
+    (function(){var a=[C(1,"From 1 seconds","shout",NAME,NAMEK,"公式指定の開始秒")];
+      function cho(sec){a.push(C(sec,"Kerosene","sing","Kerosene, dopamine, chemical induced!","ケロシン ドーパミン ケミカル インデュースド！","赤：一緒に歌う"));
+        a.push(C(sec+5,"Fantasy and fame","sing","Fantasy and fame, yeah the things we choose!","ファンタジー アンド フェイム イェー ザ シングス ウィ チューズ！","赤：一緒に歌う"));
+        a.push(C(sec+10,"Show me hate","sing","Show me hate, show me love, make me bulletproof!","ショー ミー ヘイト ショー ミー ラブ メイク ミー ブレットプルーフ！","赤：一緒に歌う"));
+        a.push(C(sec+15,"call this","sing","Yeah, we call this shit normal!","イェー ウィ コール ディス シット ノーマル！","赤：一緒に歌う"));
+        a.push(C(sec+20,"Run away","sing","Run away, out of sight, don't know what I want!","ラン アウェイ アウト オブ サイト ドント ノウ ワット アイ ウォント！","赤：一緒に歌う"));
+        a.push(C(sec+25,"turn me off","sing","Wish I had a minute just to turn me off!","ウィッシュ アイ ハド ア ミニット ジャスト トゥ ターン ミー オフ！","赤：一緒に歌う"));
+        a.push(C(sec+30,"Kerosene","sing","Kerosene, dopamine, what I gotta do?","ケロシン ドーパミン ワット アイ ガッタ ドゥ？","赤：一緒に歌う"));
+        a.push(C(sec+35,"call this","sing","Yeah, we call this shit normal!","イェー ウィ コール ディス シット ノーマル！","赤：一緒に歌う"));}
+      cho(8);
+      a.push(C(50,"color me red?","sing","Will you color me red?","ウィル ユー カラー ミー レッド？","赤：一緒に歌う"));
+      a.push(C(54,"color me blue?","sing","Will you color me blue?","ウィル ユー カラー ミー ブルー？","赤：一緒に歌う"));
+      a.push(C(60,"different for me?","sing","Is it different for me? Is it different for you?","イズ イット ディファレント フォー ミー？イズ イット ディファレント フォー ユー？","赤：一緒に歌う"));
+      cho(68);
+      a.push(C(112,"unusual","sing","Got me feelin' things unusual!","ガット ミー フィーリン シングス アンユージュアル！","赤：一緒に歌う"));
+      a.push(C(118,"on this wall","sing","Got me and my feelings up on this wall!","ガット ミー アンド マイ フィーリングス アップ オン ディス ウォール！","赤：一緒に歌う"));
+      cho(126);
+      rep(a,3,function(i){a.push(C(168+i*4,"No we","sing","No we, no we, no we call this shit normal!","ノー ウィ ノー ウィ ノー ウィ コール ディス シット ノーマル！","赤：一緒に歌う"));});
+      a.push(C(180,"アウトロ","shout",CHEER,CHEERK,"公式指示：歓声"));
+      D["NORMAL"]={dur:"3:02",cards:a};})();
+    // Like Animals (公式: 名前コールなし)
+    (function(){var a=[];
+      function pre(sec){rep(a,3,function(i){a.push(C(sec+i*4,"all night","sing","We can go all night!","ウィ キャン ゴー オール ナイト！","赤：一緒に歌う"));});
+        a.push(C(sec+12,"All night","sing","All night!","オール ナイト！","赤：一緒に歌う"));}
+      function cho(sec,echo){a.push(C(sec,"be animals","sing","If you wanna be animals!","イフ ユー ワナ ビー アニマルズ！","赤：一緒に歌う"));
+        a.push(C(sec+5,"be animals","sing","Baby we can be animals!","ベイビー ウィ キャン ビー アニマルズ！","赤：一緒に歌う"));
+        a.push(C(sec+10,"heart is full","sing","Eat this life 'til your heart is full!","イート ディス ライフ ティル ヨー ハート イズ フル！","赤：一緒に歌う"));
+        if(echo)a.push(C(sec+14,"heart is full","shout","Heart untameable!","ハート アンテイマブル！","青：エコーを叫ぶ"));
+        a.push(C(sec+16,"have it all","sing","If you want, you can have it all!","イフ ユー ウォント ユー キャン ハヴ イット オール！","赤：一緒に歌う"));
+        if(echo)a.push(C(sec+20,"have it all","shout","Go and take it all!","ゴー アンド テイク イット オール！","青：エコーを叫ぶ"));}
+      pre(20);cho(38,false);pre(70);cho(88,false);
+      a.push(C(120,"tameable","sing","None of us are tameable!","ナン オブ アス アー テイマブル！","赤：一緒に歌う"));
+      a.push(C(126,"tameable","sing","None of us are tameable!","ナン オブ アス アー テイマブル！","赤：一緒に歌う"));
+      a.push(C(132,"untameable","sing","Heart untameable!","ハート アンテイマブル！","赤：一緒に歌う"));
+      a.push(C(136,"take it all","sing","Go and take it all!","ゴー アンド テイク イット オール！","赤：一緒に歌う"));
+      cho(142,true);
+      a.push(C(182,"アウトロ","shout",CHEER,CHEERK,"公式指示：歓声"));
+      D["Like Animals"]={dur:"3:09",cards:a};})();
+    // they don't know 'bout us (公式: 名前コールなし)
+    (function(){var a=[];
+      a.push(C(2,"show you love","sing","I can show you love, I can show you!","アイ キャン ショー ユー ラブ アイ キャン ショー ユー！","赤：一緒に歌う"));
+      a.push(C(22,"기세지","shout","just shut up, just shut up!","ジャスト シャット アップ ジャスト シャット アップ！","青：叫ぶ"));
+      function title(sec,n){rep(a,n,function(i){a.push(C(sec+i*3,"They don't know","sing","They don't know 'bout us!","ゼイ ドント ノウ バウト アス！","赤：一緒に歌う"));});}
+      function damn(sec,n){rep(a,n,function(i){a.push(C(sec+i*3,"damn right","sing","Yeah damn ooo damn right ooo damn right!","イェー ダム ウー ダム ライト ウー ダム ライト！","赤：一緒に歌う"));});}
+      title(38,8);damn(62,8);
+      a.push(C(88,"show you love","sing","I can show you love, I can show you!","アイ キャン ショー ユー ラブ アイ キャン ショー ユー！","赤：一緒に歌う"));
+      a.push(C(112,"changed?","sing","We feel the same!","ウィ フィール ザ セイム！","赤：一緒に歌う"));
+      title(118,8);
+      a.push(C(142,"'bout us","shout","Even we don't know 'bout us!","イーブン ウィ ドント ノウ バウト アス！","青：エコーを叫ぶ"));
+      rep(a,4,function(i){a.push(C(145+i*4,"damn right","sing","Yeah damn ooo damn right ooo damn right!","イェー ダム ウー ダム ライト ウー ダム ライト！","赤：一緒に歌う"));
+        a.push(C(147+i*4,"damn right","shout","They don't know about us!","ゼイ ドント ノウ アバウト アス！","青：エコーを叫ぶ"));});
+      a.push(C(162,"アウトロ","shout",CHEER,CHEERK,"公式指示：歓声"));
+      D["they don't know 'bout us"]={dur:"2:44",cards:a};})();
+    // One More Night (公式: 名前コールなし)
+    (function(){var a=[];
+      function cho(sec){a.push(C(sec,"24 hours","sing","24 hours in the tub!","トゥエンティフォー アワーズ イン ザ タブ！","赤：一緒に歌う"));
+        a.push(C(sec+4,"24 hours","sing","24 hours of your thought!","トゥエンティフォー アワーズ オブ ヨー ソート！","赤：一緒に歌う"));
+        a.push(C(sec+8,"don't wake me up","sing","Z Z Z don't wake me up!","ゼット ゼット ゼット ドント ウェイク ミー アップ！","赤：一緒に歌う"));
+        rep(a,4,function(i){a.push(C(sec+13+i*4,"Fantasy","sing","Fantasy!","ファンタジー！","赤：エコーを一緒に歌う"));});
+        a.push(C(sec+29,"repeat it","sing","One more night!","ワン モア ナイト！","赤：一緒に歌う"));
+        a.push(C(sec+33,"One more night","sing","Give me one more night!","ギヴ ミー ワン モア ナイト！","赤：一緒に歌う"));
+        a.push(C(sec+37,"one more night","sing","Give me one more!","ギヴ ミー ワン モア！","赤：一緒に歌う"));
+        a.push(C(sec+40,"Fantasy, fantasy","sing","Fantasy, fantasy!","ファンタジー ファンタジー！","赤：一緒に歌う"));}
+      cho(10);cho(52);
+      a.push(C(94,"Fallin'","shout","One more night!","ワン モア ナイト！","青：エコーを叫ぶ"));
+      a.push(C(100,"Rollin'","shout","One more night!","ワン モア ナイト！","青：エコーを叫ぶ"));
+      a.push(C(108,"Hit it","shout","Hit it!","ヒット イット！","青：叫ぶ"));
+      a.push(C(110,"Get it","shout","Get it!","ゲット イット！","青：叫ぶ"));
+      a.push(C(112,"Do it again","shout","Do it again!","ドゥ イット アゲイン！","青：叫ぶ"));
+      cho(114);
+      a.push(C(156,"Baby I","sing","Baby I, baby I!","ベイビー アイ ベイビー アイ！","赤：一緒に歌う"));
+      a.push(C(160,"fantasy","sing","Every night is our fantasy!","エブリ ナイト イズ アワー ファンタジー！","赤：一緒に歌う"));
+      a.push(C(165,"アウトロ","shout",CHEER,CHEERK,"公式指示：歓声"));
+      D["One More Night"]={dur:"2:48",cards:a};})();
+    // Please (公式: 名前コールなし)
+    (function(){var a=[];
+      function wanna(sec,n){rep(a,n,function(i){a.push(C(sec+i*4,"If you wanna","sing","If you wanna, if you wanna!","イフ ユー ワナ イフ ユー ワナ！","赤：一緒に歌う"));});}
+      function cho(sec){a.push(C(sec,"Baby, oh please","sing","Baby, oh please!","ベイビー オー プリーズ！","赤：一緒に歌う"));
+        a.push(C(sec+6,"Baby, oh please","sing","Baby, oh please!","ベイビー オー プリーズ！","赤：一緒に歌う"));
+        a.push(C(sec+12,"on my knees","sing","I'm on my knees!","アイム オン マイ ニーズ！","赤：一緒に歌う"));
+        a.push(C(sec+16,"worst day","sing","함께해줘 나의 worst day!","ハムッケヘジョ ナエ ワースト デイ！","一緒にいて"));
+        a.push(C(sec+18,"Even hell","sing","Even hell, I'm down! All I want is you!","イーブン ヘル アイム ダウン！オール アイ ウォント イズ ユー！","赤：一緒に歌う"));}
+      function pre(sec){a.push(C(sec,"all day, all night","sing","You and me just all day, all night!","ユー アンド ミー ジャスト オール デイ オール ナイト！","赤：一緒に歌う"));
+        a.push(C(sec+5,"left, right","sing","Hug me from the front, back, left, right!","ハグ ミー フロム ザ フロント バック レフト ライト！","赤：一緒に歌う"));
+        a.push(C(sec+10,"oh me, oh my","sing","I need you like oh me, oh my!","アイ ニード ユー ライク オー ミー オー マイ！","赤：一緒に歌う"));
+        a.push(C(sec+15,"got me like","sing","Oh you got me! Oh you got me like!","オー ユー ガット ミー！オー ユー ガット ミー ライク！","赤：一緒に歌う"));}
+      wanna(1,2);cho(8);pre(30);cho(46);wanna(66,4);
+      a.push(C(84,"Baby, baby, please","sing","Baby, baby, please!","ベイビー ベイビー プリーズ！","赤：一緒に歌う"));
+      pre(88);cho(104);wanna(124,3);cho(136);
+      a.push(C(166,"アウトロ","shout",CHEER,CHEERK,"公式指示：歓声"));
+      D["Please"]={dur:"2:53",cards:a};})();
+    // Into the Sun (公式: 名前コールなし)
+    (function(){var a=[];
+      function pre(sec){[["You call","ユー コール"],["I run","アイ ラン"],["Dark days","ダーク デイズ"],["find the sun","ファインド ザ サン"],["I don't care","アイ ドント ケア"],["How far","ハウ ファー"],["Just wait","ジャスト ウェイト"],["Dawn","ドーン"]].forEach(function(x,i){
+          a.push(C(sec+i*3,x[0],"sing",x[0]+"!",""+x[1]+"！","赤：一緒に歌う"));});}
+      a.push(C(6,"someone like you","sing","I want someone like you!","アイ ウォント サムワン ライク ユー！","赤：一緒に歌う"));
+      a.push(C(14,"someone like you","sing","I want someone like you!","アイ ウォント サムワン ライク ユー！","赤：一緒に歌う"));
+      a.push(C(22,"No one like you","sing","No one like you!","ノー ワン ライク ユー！","赤：一緒に歌う"));
+      pre(30);
+      a.push(C(62,"what you want","sing","Baby, what you want! Baby, what you need!","ベイビー ワット ユー ウォント！ベイビー ワット ユー ニード！","赤：一緒に歌う"));
+      a.push(C(82,"into the sun","sing","into the sun!","イントゥ ザ サン！","赤：一緒に歌う"));
+      a.push(C(90,"24/7","sing","24, 24/7 feel like 24!","トゥエンティフォー トゥエンティフォーセブン フィール ライク トゥエンティフォー！","赤：一緒に歌う"));
+      a.push(C(100,"Don't be afraid","sing","Don't be afraid!","ドント ビー アフレイド！","赤：一緒に歌う"));
+      a.push(C(112,"into the sun","sing","into the sun!","イントゥ ザ サン！","赤：一緒に歌う"));
+      pre(118);
+      a.push(C(150,"run out of time","sing","And if we run out of time!","アンド イフ ウィ ラン アウト オブ タイム！","赤：一緒に歌う"));
+      a.push(C(155,"chase the feeling","sing","I'll chase the feeling!","アイル チェイス ザ フィーリング！","赤：一緒に歌う"));
+      [["You call","ユー コール"],["I run","アイ ラン"],["Dark days","ダーク デイズ"],["find the sun","ファインド ザ サン"],["How far","ハウ ファー"]].forEach(function(x,i){
+        a.push(C(162+i*4,x[0],"sing",x[0]+"!",""+x[1]+"！","赤：一緒に歌う"));
+        if(i>=1&&i<=3)a.push(C(164+i*4,x[0],"sing","Never behind!","ネバー ビハインド！","赤：エコーを一緒に歌う"));});
+      rep(a,3,function(i){var s=184+i*12;
+        a.push(C(s,"follow you","sing","I'll follow you!","アイル フォロー ユー！","赤：一緒に歌う"));
+        rep(a,3,function(j){a.push(C(s+3+j*3,"Into the sun","sing","Into the sun!","イントゥ ザ サン！","赤：一緒に歌う"));});});
+      a.push(C(220,"アウトロ","shout",CHEER,CHEERK,"公式指示：歓声"));
+      D["Into the Sun"]={dur:"3:48",cards:a};})();
     CHANT_CARDS.bts=Object.assign({},CHANT_CARDS.bts,D);
     // 曲チップに無い公式曲を追加（詳細カードと対応させる）
     if(CHANTS.bts){Object.keys(D).forEach(function(t){if(!CHANTS.bts.songs.some(function(s){return s[0]===t;}))CHANTS.bts.songs.push([t,"公式応援法カード |  | 青は叫ぶ・赤は一緒に歌う | "+t]);});}

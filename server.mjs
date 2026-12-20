@@ -369,7 +369,8 @@ const server = http.createServer(async (req, res) => {
     const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "?").split(",")[0];
     // メンバー写真は1画面で人数分（最大13）引くので緩めに
     if (!boardRate("img:" + ip, 90)) { json({ results: [], error: "rate" }, 429); return; }
-    const cacheKey = (kind === "profile" ? "v8-jungkook-cool-profile:" : "v8-jungkook-cool-face:") + kind + ":" + q.toLowerCase();
+    const cacheKey = "imgsearch:" + kind + ":" + q.toLowerCase(); // 版数で全消ししない安定キー
+    const isJungkookProfile = kind === "profile" && /jungkook|jung kook/i.test(q);
     const cached = imgSearchCache.get(cacheKey);
     if (cached && Date.now() - cached.at < 10 * 60 * 1000) { json({ results: cached.results }); return; }
     const shopDomains = ["mercari.com","rakuten.co.jp","amazon.co.jp","amazon.com","weverseshop.io","weverse.io","universal-music.co.jp","tower.jp","hmv.co.jp","qoo10.jp","fril.jp","shopping.yahoo.co.jp","store.line.me","linefriends","bts-official.jp","smglobalshop.com","ygselect.com","jyp.shop","kpopmart","ktown4u.com","yes24.com","aladin.co.kr","suruga-ya.jp","animate-onlineshop.jp","amiami.jp","ebay.com","buyee.jp"];
@@ -402,6 +403,8 @@ const server = http.createServer(async (req, res) => {
       if (containsPersonalInfo(title)) return;
       // 空港ファッション・報道系は完全除外（グッズ検索以外）
       if (kind !== "goods" && /airport|incheon|gimpo|departure|arrival|street[ -]?style|fashion[ -]?week|press[ -]?conference|red[ -]?carpet|空港/i.test(title + " " + link)) return;
+      // グクメンバー一覧: 紫背景イベントの顔アップ写真自体を候補から外す
+      if (isJungkookProfile && /purple (background|backdrop|wall)|photocall|photo ?call|press|awards?|ceremony|event|backdrop|step and repeat|media day|interview|close ?up|closeup|face close|zoom/i.test(title + " " + link)) return;
       // 顔が見えない写真は除外（後ろ姿・顔隠れ・マスク・遠い写真）
       if ((kind === "candid" || kind === "profile") && /wallpaper|stock photo|free stock/i.test(title + " " + link)) return;
       if ((kind === "candid" || kind === "profile") && /back view|from behind|rear view|back of|turned away|face hidden|hidden face|covered face|face covered|masked|silhouette|far away|distant|wide shot|long shot|full body|crowd|audience|後ろ姿|顔隠|マスク|遠景/i.test(title + " " + link)) return;
@@ -500,8 +503,14 @@ const server = http.createServer(async (req, res) => {
     if (kind === "profile") {
       // メンバー紹介は今公式が使っている最新アー写。2026→2025の公式プロフィールを先に集め、
       // 古い宣材だけが候補に残らないよう複数クエリを均等に拾う
-      const base = q.replace(/official profile photo|official artist photo|concept photo|profile photo|artist photo|official|20(23|24|25|26)/gi, " ").replace(/\s+/g, " ").trim() || q;
-      const queries = [
+      const base = q.replace(/official profile photo|official artist photo|concept photo|profile photo|artist photo|official|upper body|20(23|24|25|26)/gi, " ").replace(/\s+/g, " ").trim() || q;
+      const queries = isJungkookProfile ? [
+        "BTS Jungkook official artist photo upper body",
+        "Jung Kook official profile photo HYBE upper body",
+        "BTS Jungkook 2025 official profile photo",
+        "BTS Jungkook concept photo official upper body",
+        "BTS Jungkook kpopping dbkpop profile",
+      ] : [
         base + " 2026 official profile photo",
         base + " profile photos official",
         base + " kpopping dbkpop profile",
@@ -585,7 +594,17 @@ const server = http.createServer(async (req, res) => {
         if (!officialHost && !/dbkpop|kprofiles|kpopping|reddit/.test(r.host)) s -= 30;
         if (/map of the soul|love yourself|wings|persona|dark & wild|fri\(end\)s/.test(t)) s -= 100;
         if (!officialHost && !/dbkpop|kprofiles|kpopping/.test(r.host) && !/official|profile|concept|teaser|photoshoot|photo ?shoot|pictorial|photo-?folio/.test(t)) s -= 120;
-        if (/close ?up|portrait|face|looking at camera|eye contact|smile|smiling/.test(t)) s += 20;
+        if (isJungkookProfile) {
+          if (/upper body|half body|waist up|medium shot|bust/.test(t)) s += 70;
+          if (/official (profile|artist)|artist photo|profile photo|concept photo/.test(t)) s += 45;
+          if (r.w && r.h) { const pr = r.h / r.w; if (pr >= 1.1 && pr <= 1.7) s += 55; else if (pr < 0.95) s -= 70; }
+          const urlText = String(r.img || "") + " " + String(r.link || "");
+          if (/arirang[^ ]*concept|concept[^ ]*arirang/i.test(urlText)) s += 130;
+          else if (/concept[_-]?photo/i.test(urlText)) s += 60;
+          if (/outtake|sketch/.test(t)) s -= 70;
+          if (/\bseven\b|golden/.test(t)) s -= 85;
+          if (/reddit|facebook/.test(r.host)) s -= 55;
+        } else if (/close ?up|portrait|face|looking at camera|eye contact|smile|smiling/.test(t)) s += 20;
         const years = t.match(/20(1[3-9]|2[0-9])/g);
         if (years) { const y = Math.max(...years.map(Number)); s += y >= 2026 ? 95 : y === 2025 ? 80 : y === 2024 ? 18 : y === 2023 ? -110 : -170; }
         else if (!officialHost) s -= 15;
@@ -594,7 +613,9 @@ const server = http.createServer(async (req, res) => {
         if (/wallpaper|photo ?card|trading|slogan|merch|poster|album cover/.test(t)) s -= 25;
         if (!officialHost && r.shop === 0) s -= 30;
         if (/deezer/.test(r.host)) s -= 20;
-        s += Math.min(r.w||0,1600)/80; if (r.w && r.w < 600) s -= 60; if (r.w >= 1000) s += 15; return s; };
+        s += Math.min(r.w||0,1600)/80; if (r.w && r.w < 600) s -= 60; if (r.w >= 1000) s += 15;
+        if (isJungkookProfile) { if (r.w && r.w < 900) s -= 120; if (r.w >= 1200) s += 45; if (r.w >= 1600) s += 35; }
+        return s; };
       results.sort((a, b) => profileScore(b) - profileScore(a));
     } else if (kind === "candid") {
       const faceScore = (r) => { const t = r.title.toLowerCase(); let s = 0;
