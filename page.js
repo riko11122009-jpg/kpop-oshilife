@@ -1525,6 +1525,9 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
   }
   // 文字（イニシャル）プレースホルダーは使わない。
   // 読み込めた写真を覚えておき、失敗した枠は別の写真・救済検索で必ず写真にする。
+  var __badPhotoKeys = {};
+  function markBadPhoto(u){ photoKeys(u).forEach(function(k){ __badPhotoKeys[k] = 1; }); }
+  function isBadPhoto(u){ return photoKeys(u).some(function(k){ return !!__badPhotoKeys[k]; }); }
   var __goodPhotos = {};
   var __goodPhotosAll = [];
   // ソロ時はそのメンバー専用の「覚えた写真」だけを使う。
@@ -1560,7 +1563,7 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       if(!list) return "";
       for(var i = list.length - 1; i >= 0; i--){
         var u = hiRes(list[i]);
-        if(u && !bad[u] && !photoKeys(u).some(function(k){ return bad[k]; })
+        if(u && !bad[u] && !isBadPhoto(u) && !photoKeys(u).some(function(k){ return bad[k]; })
           && !photoInUse(u, owner)) return u;
       }
       return "";
@@ -1611,8 +1614,9 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     el.style.setProperty("object-fit", "cover", "important");
     el.style.setProperty("object-position", "50% 20%", "important");
     el.onload = function(){ fitPersonImg(el); };
+    try { el.referrerPolicy = "no-referrer"; } catch(e){}
     el.onerror = function(){
-      if(el.getAttribute("src") === u){ releasePhoto(el); el.removeAttribute("src"); }
+      if(el.getAttribute("src") === u){ markBadPhoto(u); releasePhoto(el); el.removeAttribute("src"); }
     };
     if(el.getAttribute("src") !== u) el.src = u;
     if(el.complete && el.naturalWidth) fitPersonImg(el);
@@ -1633,7 +1637,7 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     el.classList.remove("img-placeholder");
     el.style.setProperty("object-fit", "cover", "important");
     el.style.setProperty("object-position", "50% 20%", "important");
-    try { el.fetchPriority = "high"; } catch(e){}
+    try { el.fetchPriority = "high"; el.referrerPolicy = "no-referrer"; } catch(e){}
     el.onload = function(){ if(el.__artistIconUrl === pic) fitPersonImg(el); };
     el.onerror = function(){
       if(el.__artistIconUrl !== pic) return;
@@ -1690,6 +1694,14 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       if(group) addQ(group + " " + soloMember + " selfie portrait");
       addQ(soloMember + " selfie portrait");
     }
+    // V / RM / K 等の短い名前は本名・別名のクエリの方が候補が集まる
+    var rescueAlias = (memberName && typeof longAliasFor === "function")
+      ? longAliasFor(themeKey, memberName) : "";
+    if(rescueAlias){
+      addQ((group ? group + " " : "") + rescueAlias + " photo");
+      addQ((group ? group + " " : "") + rescueAlias + " selfie portrait");
+      addQ(rescueAlias + " profile photo");
+    }
     var succeed = function(url){
       el.__rescuing = false;
       el.__rescueAttempts = 0;
@@ -1735,7 +1747,7 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
             if(strict && typeof titleIdentityOk === "function"
               && !titleIdentityOk(r, themeKey, memberName, soloMember)) return;
             var u = hiRes(r && (r.img || r.thumb));
-            if(!u || bad[u] || photoKeys(u).some(function(k){ return bad[k]; })) return;
+            if(!u || bad[u] || isBadPhoto(u) || photoKeys(u).some(function(k){ return bad[k]; })) return;
             if(photoInUse(u, el)) return;
             if(cands.indexOf(u) === -1) cands.push(u);
           });
@@ -1791,6 +1803,7 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     if(__preloadedImgs[u]) return __preloadedImgs[u];
     var im = new Image();
     im.decoding = "async";
+    try { im.referrerPolicy = "no-referrer"; } catch(e){}
     try { im.fetchPriority = pri || "low"; } catch(e){}
     im.onerror = function(){ delete __preloadedImgs[u]; };
     im.src = u;
@@ -1837,6 +1850,7 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       var done = false;
       var fail = function(){
         if(done || stale()) return; done = true;
+        markBadPhoto(pic);
         failed.push(pic);
         tryNext();
       };
@@ -2039,43 +2053,62 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
   // ソロ本人判定: タイトルにそのメンバーの名前（別名含む）があり、
   // 他メンバーの名前や集合写真をうたう語が無い候補だけを使う。
   // グループ名だけ・他メンバー名のタイトルは、その人の写真とはみなさない。
+  // 別名ヒット判定: 長い別名は正規化タイトルへの包含、短い名前（V/RM/K/HAN等）は
+  // 単語として出た時だけ。ドット入り（I.N / D.O.）はその表記そのものだけを見る
+  // （"in" / "do" のような英単語で誤判定しない）。1文字の非ASCII別名（진/뷔）は
+  // 単独トークンの時だけ（사진 の中の 진 で別メンバー扱いしない）。
+  function memberAliasHit(raw, t, alias){
+    var a = String(alias || "").toLowerCase();
+    if(!a) return "";
+    var na = normTitle(a);
+    var nonAscii = false;
+    for(var ci = 0; ci < a.length; ci++){ if(a.charCodeAt(ci) > 127) nonAscii = true; }
+    if(nonAscii){
+      if(a.length >= 2) return raw.indexOf(a) !== -1 ? a : "";
+      var ntoks = raw.split(/[\\s,;:|()\\[\\]{}<>"']+/);
+      return ntoks.indexOf(a) !== -1 ? a : "";
+    }
+    if(na.length >= 4) return t.indexOf(na) !== -1 ? na : "";
+    var tokens = raw.split(/[^a-z0-9.]+/);
+    if(tokens.indexOf(a) !== -1) return na || a;
+    if(a.indexOf(".") === -1 && na && tokens.indexOf(na) !== -1) return na;
+    return "";
+  }
+  function memberAliasesOf(themeKey, mn){
+    return [mn].concat((typeof SOLO_ALIASES !== "undefined"
+      && SOLO_ALIASES[themeKey] && SOLO_ALIASES[themeKey][mn]) || []);
+  }
+  // 検索クエリ用の長い別名（V -> kim taehyung 等）。短い名前の候補不足対策。
+  function longAliasFor(themeKey, mn){
+    var best = "";
+    memberAliasesOf(themeKey, mn).forEach(function(al){
+      var a = String(al || "");
+      var na = normTitle(a);
+      var ascii = true;
+      for(var ci = 0; ci < a.length; ci++){ if(a.charCodeAt(ci) > 127) ascii = false; }
+      if(ascii && na.length >= 5 && na.length > normTitle(best).length) best = a;
+    });
+    return best;
+  }
   function soloIdentityOk(result, themeKey, soloMember){
     var title = String((result && result.title) || "");
-    if(/ photo \\d+$/.test(title)) return false;
+    if(/ photo [0-9]+$/.test(title)) return false;
     if(typeof MEMBERS === "undefined" || !MEMBERS[themeKey]) return false;
     var raw = (title + " " + String((result && result.host) || "")).toLowerCase();
     if(/group photo|all members|full group|ot7|集合写真|全員集合/.test(raw)) return false;
     var t = normTitle(raw);
-    var aliasHit = function(alias){
-      var a = String(alias || "").toLowerCase();
-      if(!a) return "";
-      var na = normTitle(a);
-      if(na.length >= 3) return t.indexOf(na) !== -1 ? na : "";
-      // V / RM / K / I.N 等の短い名前は単語として出た時だけ本人とみなす
-      var tokens = raw.split(/[^a-z0-9.]+/);
-      if(tokens.indexOf(a) !== -1 || (na && tokens.indexOf(na) !== -1)) return na || a;
-      // 日本語別名（テテ等）はそのまま含まれるかで見る
-      var nonAscii = false;
-      for(var ci = 0; ci < a.length; ci++){ if(a.charCodeAt(ci) > 127) nonAscii = true; }
-      if(nonAscii && raw.indexOf(a) !== -1) return a;
-      return "";
-    };
-    var aliasesOf = function(mn){
-      return [mn].concat((typeof SOLO_ALIASES !== "undefined"
-        && SOLO_ALIASES[themeKey] && SOLO_ALIASES[themeKey][mn]) || []);
-    };
     var soloHits = [];
-    aliasesOf(soloMember).forEach(function(al){
-      var hit = aliasHit(al);
+    memberAliasesOf(themeKey, soloMember).forEach(function(al){
+      var hit = memberAliasHit(raw, t, al);
       if(hit && soloHits.indexOf(hit) === -1) soloHits.push(hit);
     });
     if(!soloHits.length) return false;
     var otherHit = false;
     MEMBERS[themeKey].forEach(function(mn){
       if(mn === soloMember || otherHit) return;
-      aliasesOf(mn).forEach(function(al){
+      memberAliasesOf(themeKey, mn).forEach(function(al){
         if(otherHit) return;
-        var hit = aliasHit(al);
+        var hit = memberAliasHit(raw, t, al);
         if(!hit) return;
         // 本人の長い別名に含まれる短い他者別名（例: TAKAYAMA RIKI の RIKI）は無視
         var contained = soloHits.some(function(sh){
@@ -2089,11 +2122,31 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
   function titleIdentityOk(result, themeKey, mname, soloMember){
     if(soloMember) return soloIdentityOk(result, themeKey, soloMember);
     var title = String((result && result.title) || "");
-    if(/ photo \\d+$/.test(title)) return false;
-    var t = normTitle(title + " " + ((result && result.host) || ""));
+    if(/ photo [0-9]+$/.test(title)) return false;
+    var raw = (title + " " + ((result && result.host) || "")).toLowerCase();
+    var t = normTitle(raw);
     var tokens = GROUP_TITLE_TOKENS[themeKey] || [normTitle(themeKey)];
     var groupHit = tokens.some(function(tok){ return tok && tok.length >= 3 && t.indexOf(tok) !== -1; });
     if(!mname) return groupHit || !themeKey;
+    // メンバー指定時は本人の別名ヒットを優先し、他メンバーの写真は弾く。
+    // 別名が無くてもグループ名だけの候補は従来どおり使える（空枠防止）。
+    if(typeof MEMBERS !== "undefined" && MEMBERS[themeKey]
+      && MEMBERS[themeKey].indexOf(mname) !== -1){
+      var ownHit = memberAliasesOf(themeKey, mname).some(function(al){
+        return !!memberAliasHit(raw, t, al);
+      });
+      if(ownHit) return true;
+      var otherHit = MEMBERS[themeKey].some(function(mn){
+        if(mn === mname) return false;
+        return memberAliasesOf(themeKey, mn).some(function(al){
+          var hit = memberAliasHit(raw, t, al);
+          // 短い他者名の偶然ヒットで候補を落としすぎないよう長い別名だけ見る
+          return !!hit && hit.length >= 4;
+        });
+      });
+      if(otherHit) return false;
+      return groupHit;
+    }
     var mn = normTitle(mname);
     if(mn.length >= 4) return groupHit || t.indexOf(mn) !== -1;
     return groupHit;
@@ -2164,22 +2217,30 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
   // relaxed=true の時は本人判定を緩めて、検索クエリに合った候補も使う。
   function pickPhotos(results, used, themeKey, mname, banned, limit, relaxed, soloMember){
     var out = [];
+    var localSeen = {};
     var take = function(r, strict){
       if(out.length >= limit) return;
       if(strict && !titleIdentityOk(r, themeKey, mname, soloMember)) return;
       var u = hiRes(r && (r.img || r.thumb));
-      if(!u) return;
+      if(!u || isBadPhoto(u)) return;
       var keys = photoKeys(u);
       var titleKey = "";
       if(typeof normTitle === "function"){
         var nt = normTitle((r && r.title) || "");
         if(nt.length >= 12 && !/photo\d+$/.test(nt)) titleKey = "title:" + nt;
       }
-      if(keys.some(function(k){ return used[k] || (banned && banned[k]); })) return;
-      if(titleKey && used[titleKey]) return;
+      if(keys.some(function(k){ return used[k] || localSeen[k] || (banned && banned[k]); })) return;
+      if(titleKey && (used[titleKey] || localSeen[titleKey])) return;
       if(photoInUse(u, null)) return;
-      keys.forEach(function(k){ used[k] = 1; });
-      if(titleKey) used[titleKey] = 1;
+      keys.forEach(function(k){ localSeen[k] = 1; });
+      if(titleKey) localSeen[titleKey] = 1;
+      // 予約するのは実際に表示する1枚目だけ。予備候補まで予約すると
+      // 30枠+メンバー分で候補が枯れて一部が空枠になる（V等）。
+      // 予備が他枠で使われた場合は表示時の重複判定で弾かれて次候補へ進む。
+      if(out.length === 0){
+        keys.forEach(function(k){ used[k] = 1; });
+        if(titleKey) used[titleKey] = 1;
+      }
       out.push(u);
     };
     // 高画質を先に取る（同画質帯の中ではサーバーの関連順を維持）。
@@ -2485,6 +2546,7 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       if(stale() || !x.el) return;
       var save = function(url){
         x.assigned = url;
+        if(url) mark(url);
         if(x.el) reserveFixedPhoto(x.el, url);
         // 固定済みがある時は救済写真で上書きしない（その時の写真を守る）
         if(!x.hadFixed){
@@ -2565,7 +2627,9 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       im.__photoCacheOverwrite = !memberFixed[mi] && !!memberFixedRaw[mi];
       if(memberFixed[mi]) paintPhotoDirect(im, memberFixed[mi]);
       var banned = bannedKeysFor(themeKey, mname);
+      var memberBad = {};
       var searchMember = function(){
+        var aliasQ = longAliasFor(themeKey, mname);
         var queries = [
           { kind: "profile", q: groupSearch + " " + mname },
           { kind: "profile", q: mname + " " + groupSearch },
@@ -2574,6 +2638,12 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
           { kind: "candid", q: groupSearch + " " + mname + " stage portrait" },
           { kind: "candid", q: mname + " " + groupSearch + " instagram photo" }
         ];
+        if(aliasQ){
+          queries.splice(2, 0,
+            { kind: "profile", q: groupSearch + " " + aliasQ },
+            { kind: "candid", q: groupSearch + " " + aliasQ + " selfie portrait" },
+            { kind: "candid", q: aliasQ + " " + groupSearch + " photo" });
+        }
         var qi = 0;
         var relaxedPass = false;
         var next = function(){
@@ -2601,12 +2671,21 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
           var query = queries[qi++];
           fetchImgSearch(query.kind, query.q, photoSeq, 0).then(function(results){
             if(stale()) return;
-            var cands = pickPhotos(results, used, themeKey, mname, banned, 4, relaxedPass, soloMember);
+            var banAll = {};
+            Object.keys(banned).forEach(function(k){ banAll[k] = 1; });
+            Object.keys(memberBad).forEach(function(k){ banAll[k] = 1; });
+            var cands = pickPhotos(results, used, themeKey, mname, banAll, 4, relaxedPass, soloMember);
             if(!cands.length){ next(); return; }
             setImgWhenReady(im, cands, photoSeq, function(el, url){
+              if(url) mark(url);
               reserveFixedPhoto(im, url);
               if(!memberFixed[mi]) storeSet(memberFixedKeys(themeKey, mname, soloMember)[0], JSON.stringify([url]));
-            }, function(){ next(); }, mname, themeKey);
+            }, function(failed){
+              (failed || []).forEach(function(u){
+                photoKeys(u).forEach(function(k){ memberBad[k] = 1; });
+              });
+              next();
+            }, mname, themeKey);
           }).catch(function(){ next(); });
         };
         next();
@@ -2676,6 +2755,7 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       var slot = slots[i];
       if(cands && cands[0]) paintPhotoDirect(slot.el, cands[0]);
       setImgWhenReady(slot.el, cands, photoSeq, function(el, url){
+        if(url) mark(url);
         loadedUrl[i] = url;
         assigned[i] = url;
         settled[i] = true;
@@ -2772,6 +2852,16 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         q("candid", soloMember + " " + groupSearch + " portrait", soloMember),
         q("candid", subject + " music show photo", soloMember)
       ]);
+      var soloAlias = longAliasFor(themeKey, soloMember);
+      if(soloAlias){
+        var aliasSubject = groupSearch + " " + soloAlias;
+        rounds.push([
+          q("candid", aliasSubject + " selfie portrait", soloMember),
+          q("candid", aliasSubject + " photo", soloMember),
+          q("profile", aliasSubject, soloMember),
+          q("candid", soloAlias + " instagram selfie", soloMember)
+        ]);
+      }
     } else {
       var firstRound = [
         q("candid", groupSearch + " group photo selfie"),
@@ -7076,13 +7166,17 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
           null, null);
       }
       var imgs = document.querySelectorAll(
-        "[data-arch-img],[data-strip-img],#collageImg,#idImg,.member img");
+        "[data-arch-img],[data-strip-img],#collageImg,#idImg,#profAvatar,.member img");
       Array.prototype.forEach.call(imgs, function(img){
         if(!img.isConnected || !img.__personTheme) return;
         var src = img.getAttribute("src");
         var broken = src && img.complete && !img.naturalWidth;
         if(src && !broken) return;
         if(img.__rescuing && Date.now() - (img.__rescueStartedAt || 0) < 20000) return;
+        // 再試行を使い切った枠も、間隔を空ければ救済を再開する（空枠で終わらせない）
+        if((img.__rescueAttempts || 0) >= 4
+          && Date.now() - (img.__rescueStartedAt || 0) < 60000) return;
+        img.__rescueAttempts = 0;
         rescuePhotoImg(img, homePhotoSeq, img.__personName || img.alt || "",
           img.__personTheme, src ? [src] : []);
       });

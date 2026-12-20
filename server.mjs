@@ -605,7 +605,7 @@ const server = http.createServer(async (req, res) => {
     // profile=メンバー一覧のソロ宣材 / candid=セルカ・マスター等の非宣材 / photocard=トレカ図鑑（販売画面除外） / member=旧互換(candid扱い)
     const kind = kindParam === "profile" ? "profile" : (kindParam === "candid" || kindParam === "member") ? "candid" : kindParam === "photocard" ? "photocard" : "goods";
     const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "?").split(",")[0];
-    const cacheKey = "imgsearch2:" + kind + ":" + q.toLowerCase(); // 本人判定強化前の結果を残さない
+    const cacheKey = "imgsearch3:" + kind + ":" + q.toLowerCase(); // 候補不足対策前の結果を残さない
     const isJungkookProfile = kind === "profile" && /jungkook|jung kook/i.test(q);
     const isJungkookCandid = kind === "candid" && /jungkook|jung kook/i.test(q);
     const cached = imgSearchCache.get(cacheKey);
@@ -795,6 +795,14 @@ const server = http.createServer(async (req, res) => {
         await Promise.all([fetchBing(query, 64), fetchYahoo(query)]);
       });
       if (results.length < 12) await fetchDDG(queries[0]);
+      // V / RM / K 等の短い名前で候補が少ない時は別名寄りクエリでも集める
+      if (results.length < 24) {
+        addLimit = 80;
+        await runQueries([base + " portrait photo", base + " selfie portrait", base + " official photo"], async (query) => {
+          if (results.length >= 48) return;
+          await Promise.all([fetchBing(query, 80), fetchYahoo(query)]);
+        });
+      }
       addLimit = Infinity;
     } else if (kind === "photocard") {
       // メンバー名だけでも当たるよう日本語ニックネーム→グループ+英名に寄せる
@@ -827,6 +835,17 @@ const server = http.createServer(async (req, res) => {
     } else {
       await Promise.all([fetchBing(q, 64), fetchYahoo(q)]);
       if (results.length < 48) await fetchDDG(q);
+      // 候補が少ないクエリ（短いメンバー名等）は関連クエリでも集めて空枠を防ぐ
+      if (kind === "candid" && results.length < 24) {
+        const extra = [q + " selfie", q + " portrait", q + " instagram"]
+          .filter((x) => !q.toLowerCase().includes(x.split(" ").pop()));
+        addLimit = 80;
+        await runQueries(extra, async (query) => {
+          if (results.length >= 48) return;
+          await Promise.all([fetchBing(query, 80), fetchYahoo(query)]);
+        });
+        addLimit = Infinity;
+      }
     }
     if (kind === "profile") {
       const profileScore = (r) => { const t = r.title.toLowerCase(); let s = 0;
