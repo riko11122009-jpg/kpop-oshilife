@@ -1219,6 +1219,89 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     if(t.length >= 12 && !/photo\\d+$/.test(t)) keys.push("title:" + t);
     return keys;
   }
+  // アーティスト切替の写真ラグ対策: プリロード済みを即表示し、未読込でも前アーティストを残さない
+  var __preloadedImgs = {};
+  var homePhotoSeq = 0;
+  var homeRenderedFor = "__none__";
+  var __preloadKey = "";
+  function preloadImg(u, pri){
+    if(!u) return null;
+    u = String(u);
+    if(__preloadedImgs[u]) return __preloadedImgs[u];
+    var im = new Image();
+    im.decoding = "async";
+    try { im.fetchPriority = pri || "low"; } catch(e){}
+    im.onerror = function(){ delete __preloadedImgs[u]; };
+    im.src = u;
+    __preloadedImgs[u] = im;
+    return im;
+  }
+  function clearImgEl(el){
+    if(!el) return;
+    el.__imgToken = (el.__imgToken || 0) + 1;
+    el.__candidSet = false;
+    el.onload = null; el.onerror = null;
+    el.removeAttribute("src");
+  }
+  function setImgWhenReady(el, u, seq, onLoad, onFail){
+    if(!el) return;
+    var token = el.__imgToken = (el.__imgToken || 0) + 1;
+    var stale = function(){ return token !== el.__imgToken || (seq !== undefined && seq !== homePhotoSeq); };
+    if(!u){ clearImgEl(el); if(onFail && (seq === undefined || seq === homePhotoSeq)) onFail(); return; }
+    var pre = preloadImg(u, "high");
+    var done = false;
+    var fail = function(){ if(done || stale()) return; done = true; if(onFail) onFail(); };
+    var apply = function(){
+      if(done || stale()) return; done = true;
+      el.onerror = function(){ if(stale()) return; clearImgEl(el); if(onFail) onFail(); };
+      el.onload = function(){ if(!stale() && onLoad) onLoad(el); };
+      el.src = u;
+      if(el.complete && el.naturalWidth && onLoad) onLoad(el);
+    };
+    if(pre.complete){ if(pre.naturalWidth) apply(); else fail(); }
+    else {
+      pre.addEventListener("load", apply);
+      pre.addEventListener("error", fail);
+    }
+  }
+  function setCoverWhenReady(u, seq){
+    var el = $("coverImg"); if(!el) return;
+    el.style.backgroundImage = "";
+    if(!u) return;
+    var pre = preloadImg(u, "high");
+    var apply = function(){ if(seq === homePhotoSeq) el.style.backgroundImage = 'url("' + String(u).replace(/"/g, "") + '")'; };
+    if(pre.complete){ if(pre.naturalWidth) apply(); }
+    else pre.addEventListener("load", apply);
+  }
+  function preloadArtistCache(a, pri){
+    if(!a) return;
+    preloadImg(hiRes(a.picture), pri || "low");
+    try {
+      var tk = (typeof themeFor === "function") ? themeFor(a.name) : "";
+      var norm = function(x){ return String(x || "").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9]/g, ""); };
+      var candid = JSON.parse(storeGet("krt_candid11_groupfirst_" + (tk || norm(a.name))) || "null");
+      if(candid && candid.pics) candid.pics.slice(0, 24).forEach(function(pic){ if(pic) preloadImg(pic.i, pri || "low"); });
+      var members = (typeof MEMBERS !== "undefined" && tk && MEMBERS[tk]) || [];
+      members.forEach(function(mn){
+        var c = JSON.parse(storeGet("krt_member_profile7_latest_official_" + tk + "_" + norm(mn)) || "null");
+        if(c && c.i) preloadImg(c.i, pri || "low");
+      });
+    } catch(e){}
+  }
+  function preloadOshiPhotos(){
+    try {
+      var cur = (typeof currentOshi === "function") ? currentOshi() : null;
+      if(cur) preloadArtistCache(cur, "high");
+      var key = oshiList.map(function(a){ return String(a.id); }).join(",");
+      if(__preloadKey === key) return;
+      __preloadKey = key;
+      var rest = function(){
+        oshiList.forEach(function(a){ if(!cur || String(a.id) !== String(cur.id)) preloadArtistCache(a, "low"); });
+      };
+      if(window.requestIdleCallback) window.requestIdleCallback(rest, { timeout: 2000 });
+      else setTimeout(rest, 600);
+    } catch(e){}
+  }
   function stopAudio(){
     try { audio.pause(); } catch(e){}
     if(playingBtn){ playingBtn.classList.remove("playing"); playingBtn.textContent = playingBtn.getAttribute("data-label") || "再生"; }
@@ -1473,7 +1556,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       var btn = document.createElement("button");
       btn.type = "button";
       btn.className = "oshi-sw" + (String(a.id)===String(oshiMainId) ? " main" : "") + (String(a.id)===String(oshiCurrentId) ? " sel" : "");
-      var img = document.createElement("img"); img.src = hiRes(a.picture) || ""; img.alt = "";
+      var img = document.createElement("img"); img.decoding = "async"; preloadImg(hiRes(a.picture), "low"); img.src = hiRes(a.picture) || ""; img.alt = "";
       btn.appendChild(img);
       btn.appendChild(document.createTextNode(a.name));
       if(String(a.id)===String(oshiCurrentId) || String(a.id)===String(oshiMainId)){
@@ -1481,7 +1564,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         sm.textContent = String(a.id)===String(oshiCurrentId) ? "選択中" : "メイン推し";
         btn.appendChild(sm);
       }
-      btn.addEventListener("click", function(){ oshiCurrentId = String(a.id); saveOshi(); renderOshi(); });
+      btn.addEventListener("click", function(){ oshiCurrentId = String(a.id); saveOshi(); renderHome(); renderOshi(); });
       box.appendChild(btn);
     });
     var add = document.createElement("button");
@@ -1499,7 +1582,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     $("oshiDetail").classList.toggle("hidden", !a);
     if(!a) return;
     oshiCurrentId = String(a.id);
-    $("oshiImg").src = hiRes(a.picture) || "";
+    clearImgEl($("oshiImg")); setImgWhenReady($("oshiImg"), hiRes(a.picture), homePhotoSeq);
     $("oshiName").textContent = a.name;
     $("oshiMeta").textContent = String(a.id)===String(oshiMainId) ? "メイン推し" : "登録中の推し";
     $("oshiMainBtn").style.display = String(a.id)===String(oshiMainId) ? "none" : "";
@@ -1815,7 +1898,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
             if(!oshiMainId) oshiMainId = String(r.id);
             oshiCurrentId = String(r.id);
             saveOshi(); box.innerHTML = ""; $("artistQuery").value = "";
-            renderOshi();
+            renderHome(); renderOshi();
           });
           box.appendChild(btn);
         });
@@ -1825,22 +1908,32 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
   $("artistQuery").addEventListener("keydown", function(e){ if(e.key === "Enter") searchArtist(); });
   $("oshiMainBtn").addEventListener("click", function(){
     var a = currentOshi(); if(!a) return;
-    oshiMainId = String(a.id); oshiCurrentId = String(a.id); saveOshi(); renderOshi();
+    oshiMainId = String(a.id); oshiCurrentId = String(a.id); saveOshi(); renderHome(); renderOshi();
   });
   $("oshiRemoveBtn").addEventListener("click", function(){
     var a = currentOshi(); if(!a) return;
     oshiList = oshiList.filter(function(x){ return String(x.id)!==String(a.id); });
     if(String(oshiMainId)===String(a.id)) oshiMainId = oshiList[0] ? String(oshiList[0].id) : "";
     oshiCurrentId = oshiMainId;
-    saveOshi(); renderOshi();
+    saveOshi(); renderHome(); renderOshi();
   });
 
   function renderHome(){
+    var photoSeq = ++homePhotoSeq;
+    window.__memberSeq = (window.__memberSeq || 0) + 1;
+    window.__candidSeq = (window.__candidSeq || 0) + 1;
+    // 前アーティストの写真を即消去（読込待ちの間も残さない）
+    $("coverImg").style.backgroundImage = "";
+    ["profAvatar","idImg","collageImg"].forEach(function(id){ clearImgEl($(id)); });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-arch-img],[data-strip-img]"), clearImgEl);
+    $("memberRow").innerHTML = ""; $("badgeRow").innerHTML = "";
     var now = new Date();
     var months = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
     $("todayPill").textContent = months[now.getMonth()] + ", " + now.getDate() + "TH";
     normalizeOshi();
     var main = selectedOshi();
+    homeRenderedFor = main ? String(main.id) : "";
+    preloadOshiPhotos();
     document.body.classList.toggle("no-oshi", !main);
     if(main){
       $("profName").textContent = main.name + " .";
@@ -1850,32 +1943,17 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       // （セルカ・マスター等）で、同じ画像は1枠まで（使用済みキーを全枠で共有）
       window.__imgUsed = {};
       var coverArtist = hiRes(main.picture);
-      if(coverArtist){
-        imgKeysOf(coverArtist, "").forEach(function(k){ window.__imgUsed[k] = 1; });
-        $("coverImg").style.backgroundImage = 'url("' + String(coverArtist).replace(/"/g, "") + '")';
-      } else {
-        $("coverImg").style.backgroundImage = "";
-      }
+      if(coverArtist) imgKeysOf(coverArtist, "").forEach(function(k){ window.__imgUsed[k] = 1; });
+      setCoverWhenReady(coverArtist, photoSeq);
       // アイコンはアーティスト公式写真。他の枠も取得待ちの間アー写を即表示（空枠なし）
-      if(coverArtist){
-        $("profAvatar").src = coverArtist;
-        $("idImg").src = coverArtist;
-        $("collageImg").src = coverArtist;
-      } else {
-        $("profAvatar").removeAttribute("src");
-        $("idImg").removeAttribute("src");
-        $("collageImg").removeAttribute("src");
-      }
+      ["profAvatar","idImg","collageImg"].forEach(function(id){ setImgWhenReady($(id), coverArtist, photoSeq); });
       $("idName").textContent = main.name;
       $("idSub").textContent = "OSHI LIFE 会員証 ✦";
     } else {
       $("profName").textContent = "oshi life .";
       $("profHandle").textContent = "(k-pop)";
       $("profSub").textContent = "推し活ぜんぶ入り ✦ ファンメイド";
-      $("profAvatar").removeAttribute("src");
-      $("idImg").removeAttribute("src");
-      $("collageImg").removeAttribute("src");
-      $("coverImg").style.backgroundImage = "";
+      // 写真は冒頭で消去済み
       $("idName").textContent = "まだ未登録";
       $("idSub").textContent = "推しを登録してね";
       $("badgeRow").innerHTML = "";
@@ -1965,11 +2043,11 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         initial.textContent = mname.charAt(0);
         // フォールバックはイニシャルのみ。アルバム写真にも別人にも落とさない
         var fallback = function(){
-          if(coverArtist && im.src !== coverArtist){ im.onerror = null; im.src = coverArtist; im.style.display = ""; initial.style.display = "none"; }
+          if(photoSeq !== homePhotoSeq || memberSeq !== window.__memberSeq) return;
+          if(coverArtist){ im.style.display = ""; initial.style.display = "none"; setImgWhenReady(im, coverArtist, photoSeq, null, function(){ im.style.display = "none"; initial.style.display = "flex"; }); }
           else { im.style.display = "none"; initial.style.display = "flex"; }
         };
-        im.onerror = fallback;
-        if(coverArtist){ im.src = coverArtist; initial.style.display = "none"; }
+        if(coverArtist){ initial.style.display = "none"; setImgWhenReady(im, coverArtist, photoSeq, null, fallback); }
         else im.style.display = "none";
         d.appendChild(im); d.appendChild(initial); d.appendChild(document.createTextNode(mname));
         mrow.appendChild(d);
@@ -1980,13 +2058,13 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
           localStorage.removeItem("krt_member_profile6_btsreselect_" + themeKey + "_" + normName(mname));
         } catch(e){}
         var usePic = function(pic, thumb){
-          if(!pic) return;
+          if(!pic || photoSeq !== homePhotoSeq || memberSeq !== window.__memberSeq) return;
           im.style.display = ""; initial.style.display = "none";
-          im.onerror = function(){
-            if(thumb && im.src !== thumbHi(thumb)){ im.onerror = fallback; im.src = thumbHi(thumb); }
+          // 読込完了までは新アーティストのアー写を表示したまま、完了したら即差替
+          setImgWhenReady(im, pic, photoSeq, null, function(){
+            if(thumb) setImgWhenReady(im, thumbHi(thumb), photoSeq, null, fallback);
             else fallback();
-          };
-          im.src = pic;
+          });
         };
         var cached = storeGet(cacheKey);
         if(cached){
@@ -2007,7 +2085,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         fetch("/api/imgsearch?kind=profile&q=" + encodeURIComponent(groupSearch + " " + mname + " official profile photo"), { headers: { "Accept": "application/json" } })
           .then(function(res){ return res.ok ? res.json() : null; })
           .then(function(data){
-            if(memberSeq !== window.__memberSeq) return;
+            if(memberSeq !== window.__memberSeq || photoSeq !== homePhotoSeq) return;
             var results = (data && data.results) || [];
             var ranked = results.filter(function(r){ return r.img || r.thumb; })
               .map(function(r){ return { r:r, s:memberScore(r, mname) }; })
@@ -2062,8 +2140,8 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       else if(ir > sr * 1.5) el.style.objectPosition = "50% 22%";
       else el.style.objectPosition = "50% 16%";
     };
-    Array.prototype.forEach.call(archImgs, function(el){ el.onload = function(){ fitFace(el); }; if(placeholder) el.src = placeholder; else el.removeAttribute("src"); });
-    Array.prototype.forEach.call(stripImgs, function(el){ el.onload = function(){ fitFace(el); }; if(placeholder) el.src = placeholder; else el.removeAttribute("src"); });
+    Array.prototype.forEach.call(archImgs, function(el){ setImgWhenReady(el, placeholder, photoSeq, fitFace); });
+    Array.prototype.forEach.call(stripImgs, function(el){ setImgWhenReady(el, placeholder, photoSeq, fitFace); });
     if(main){
       var candidSeq = (window.__candidSeq = (window.__candidSeq || 0) + 1);
       var normKey = function(x){ return String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, ""); };
@@ -2078,7 +2156,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       var needPics = slotEls.length; // カバーはアーティスト写真なので除く
       var sparePics = [];
       var applyCandid = function(pics){
-        if(!pics || !pics.length || candidSeq !== window.__candidSeq) return;
+        if(!pics || !pics.length || candidSeq !== window.__candidSeq || photoSeq !== homePhotoSeq) return;
         // 使用済み（カバー・メンバー一覧・他枠）と重複するものは使わない
         var fresh = [];
         pics.forEach(function(pic){
@@ -2106,29 +2184,26 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
           else queue.push(mQueue.shift());
         }
         var setEl = function(el){
-          if(!el) return;
+          if(!el || candidSeq !== window.__candidSeq || photoSeq !== homePhotoSeq) return;
           var pic = queue.shift();
           if(!pic){
-            // 1枚目などグループ写真が無い枠はプレースホルダー（アーティスト写真）のまま
-            if(placeholder && el.src !== placeholder){ el.onload = function(){ fitFace(el); }; el.src = placeholder; }
+            // 1枚目などグループ写真が無い枠はプレースホルダー（アーティスト写真）のまま。
+            // 部分キャッシュで既に写真が入った枠は上書きしない
+            if(!el.__candidSet) setImgWhenReady(el, placeholder, photoSeq, fitFace);
             sparePics = queue; return;
           }
-          el.onload = function(){ fitFace(el); };
-          var triedThumb = false;
-          el.onerror = function(){
-            if(pic.t && !triedThumb && el.src !== thumbHi2(pic.t)){
-              triedThumb = true;
-              el.src = thumbHi2(pic.t);
-            } else if(queue.length){
-              // 読み込み失敗したら次の候補に自動差替（空枠にしない）
-              setEl(el);
-            } else if(placeholder && el.src !== placeholder) {
-              el.onerror = null; el.src = placeholder;
-            } else {
-              el.onerror = null;
-            }
-          };
-          el.src = pic.i;
+          el.__candidSet = true;
+          // 読込完了までは新アーティストのアー写のまま、完了したら即差替（旧写真・空白を出さない）
+          setImgWhenReady(el, pic.i, photoSeq, fitFace, function(){
+            if(candidSeq !== window.__candidSeq || photoSeq !== homePhotoSeq) return;
+            if(pic.t) setImgWhenReady(el, thumbHi2(pic.t), photoSeq, fitFace, function(){
+              if(candidSeq !== window.__candidSeq || photoSeq !== homePhotoSeq) return;
+              if(queue.length) setEl(el);
+              else setImgWhenReady(el, placeholder, photoSeq, fitFace);
+            });
+            else if(queue.length) setEl(el);
+            else setImgWhenReady(el, placeholder, photoSeq, fitFace);
+          });
           sparePics = queue;
         };
         slotEls.forEach(setEl);
@@ -2137,7 +2212,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         if(!main.picture && sparePics.length){
           var coverPic = sparePics.shift();
           var pre = new Image();
-          pre.onload = function(){ if(candidSeq === window.__candidSeq) $("coverImg").style.backgroundImage = 'url("' + coverPic.i.replace(/"/g, "") + '")'; };
+          pre.onload = function(){ if(candidSeq === window.__candidSeq && photoSeq === homePhotoSeq) $("coverImg").style.backgroundImage = 'url("' + coverPic.i.replace(/"/g, "") + '")'; };
           pre.onerror = function(){ if(coverPic.t && pre.src !== thumbHi2(coverPic.t)) pre.src = thumbHi2(coverPic.t); };
           pre.src = coverPic.i;
         }
@@ -2146,9 +2221,12 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       var cachedCandid = null;
       try { cachedCandid = JSON.parse(storeGet(candidCacheKey) || "null"); } catch(e){}
       var candidFresh = false;
-      if(cachedCandid && cachedCandid.pics && cachedCandid.pics.length >= needPics){
+      var candidApplied = false;
+      if(cachedCandid && cachedCandid.pics && cachedCandid.pics.length){
+        // キャッシュ優先: 足りなくてもまず即表示し、不足分だけ裏で取得する
         applyCandid(cachedCandid.pics);
-        candidFresh = Date.now() - (cachedCandid.at || 0) < 6 * 60 * 60 * 1000;
+        candidApplied = cachedCandid.pics.length >= needPics;
+        candidFresh = candidApplied && Date.now() - (cachedCandid.at || 0) < 6 * 60 * 60 * 1000;
       }
       if(!candidFresh){
         var candidScore = function(r){
@@ -2304,15 +2382,21 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         };
         var qi = 0;
         var nextBatch = function(){
-          if(candidSeq !== window.__candidSeq) return;
+          if(candidSeq !== window.__candidSeq || photoSeq !== homePhotoSeq) return;
           var pics = dedupePics();
+          // 枠が埋まる分集まったら即表示（全検索の完了を待たない）。以降はキャッシュ更新のみで再差替しない
+          if(!candidApplied && pics.length >= needPics){
+            candidApplied = true;
+            applyCandid(pics.slice(0, targetPics));
+          }
           // セルカ＋マスター両方から選べるよう、メンバー別2周分は最低限検索する
           var minQueries = Math.min(queries.length, cMembers.length * 2 + 4);
           if((pics.length >= targetPics && qi >= minQueries) || qi >= queries.length){
             pics = pics.slice(0, targetPics);
             if(pics.length){
               storeSet(candidCacheKey, JSON.stringify({ at:Date.now(), pics:pics }));
-              applyCandid(pics);
+              pics.forEach(function(pic){ preloadImg(pic.i, "low"); });
+              if(!candidApplied){ candidApplied = true; applyCandid(pics); }
             }
             return;
           }
@@ -2331,7 +2415,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     $("homeScreen").classList.toggle("hidden", tab!=="home");
     $("oshiScreen").classList.toggle("hidden", tab!=="oshi");
     $("lifeScreen").classList.toggle("hidden", tab!=="life");
-    if(tab==="home") renderHome();
+    if(tab==="home"){ var curHome = currentOshi(); if(homeRenderedFor !== (curHome ? String(curHome.id) : "")) renderHome(); }
     else if(tab==="oshi"){ applyTheme(); renderOshi(); }
     else if(tab==="life" && !lifeCur) openLife("compat");
     window.scrollTo(0,0);
@@ -3294,6 +3378,30 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
              ["Tempo","サビで一緒に | テンポ！ |  | Tempo!"],
              ["Cream Soda","サビで一緒に | クリームソーダ！ |  | Cream Soda!"]]}
   };
+  // 追加収録：全20グループの代表曲をさらに追加（公式応援法の名前コール＋サビの合いの手中心、歌詞全文なし）
+  var CHANT_EXTRA={"bts": [["Dynamite", "ライトイットアップ ライク ダイナマイト", "Light it up like dynamite!", "サビの合いの手", "ダイナナナ ナナ", "Dyn-nana-na, na-na!"], ["Butter", "スムース ライク バター", "Smooth like butter!", "合いの手", "ゲットイット レットイット ロール", "Get it, let it roll!"], ["Permission to Dance", "パーミッション トゥ ダンス", "Permission to dance!", "サビで一緒に", "ダダダダダ", "Da-na-na-na-na-na-na!"], ["Fake Love", "フェイクラヴ", "Fake love!", "サビの叫びどころ", "フェイクラヴ フェイクラヴ", "Fake love! Fake love!"], ["봄날 (Spring Day)", "ポゴシプタ", "보고 싶다!", "合いの手", "ポゴシプタ", "보고 싶다!"], ["Not Today", "ノット トゥデイ", "Not today!", "公式の合いの手", "チョン！チョジュン！バルサ！", "총! 조준! 발사!"]], "aespa": [["Savage", "サヴェージ", "Savage!", "合いの手", "オーマイゴッシュ", "Oh my gosh!"], ["Girls", "ガールズ", "Girls!", "サビで一緒に", "ウィーゼム ガールズ", "We them girls!"], ["도깨비불 (Illusion)", "イリュージョン", "Illusion!", "合いの手", "ヤミヤミ", "Yummy yummy!"], ["Armageddon", "アルマゲドン", "Armageddon!", "サビの叫びどころ", "バン！", "Bang!"], ["Dirty Work", "ダーティーワーク", "Dirty Work!", "合いの手", "リアル バッド ビジネス", "Real bad business!"]], "seventeen": [["만세 (MANSAE)", "マンセ", "만세!", "サビで一緒に", "マンセマンセマンセ イェー", "만세만세만세 예!"], ["예쁘다 (Pretty U)", "イェップダ", "예쁘다!", "合いの手", "イェップダ", "예쁘다!"], ["울고 싶지 않아 (Don't Wanna Cry)", "ウルゴ シプチ アナ", "울고 싶지 않아!", "サビで一緒に", "ウルゴ シプチ アナ", "울고 싶지 않아!"], ["박수 (Clap)", "パクス", "박수!", "手拍子に合わせて", "チャクチャクチャク", "짝짝짝!"], ["HOME;RUN", "ホームラン", "Home run!", "サビで一緒に", "ホームホームホームラン", "Home home home run!"]], "blackpink": [["붐바야 (BOOMBAYAH)", "ブンバヤ", "붐바야!", "サビで一緒に", "ブンバヤ ブンバヤ", "붐바야 붐바야!"], ["휘파람 (Whistle)", "フィパラム", "휘파람!", "合いの手", "フィーフィー", "휘-휘!"], ["마지막처럼 (As If It's Your Last)", "マジマクチョロム", "마지막처럼!", "サビで一緒に", "マジマクチョロム", "마지막처럼!"], ["Lovesick Girls", "ラヴシック ガールズ", "Lovesick Girls!", "合いの手", "ウィーアーザ ラヴシック ガールズ", "We are the lovesick girls!"], ["뛰어 (JUMP)", "トゥイオ", "뛰어!", "サビで一緒に", "ジャンプ ジャンプ", "Jump! Jump!"]], "twice": [["LIKEY", "ライキー", "LIKEY!", "合いの手", "ドゥグンドゥグン", "두근두근!"], ["Heart Shaker", "ハートシェイカー", "Heart Shaker!", "サビで一緒に", "ハート ハート シェイカー", "Heart heart shaker!"], ["I CAN'T STOP ME", "アイキャント ストップミー", "I can't stop me!", "合いの手", "ストップミー", "Stop me!"], ["Talk that Talk", "トークザットトーク", "Talk that Talk!", "サビで一緒に", "トークザットトーク", "Talk that Talk!"], ["ONE SPARK", "ワンスパーク", "ONE SPARK!", "合いの手", "ワンスパーク", "One spark!"]], "straykids": [["미로 (MIROH)", "ミロ", "미로!", "サビで一緒に", "ミロミロ", "미로 미로!"], ["Back Door", "バックドア", "Back Door!", "合いの手", "バックドア", "Back Door!"], ["거미줄 (VENOM)", "コミジュル", "거미줄!", "サビで一緒に", "ヴェノム", "Venom!"], ["JJAM", "ジャム", "JJAM!", "合いの手", "ジャムジャム", "JJAM JJAM!"], ["Walkin On Water", "ウォーキン オン ウォーター", "Walkin On Water!", "サビで一緒に", "ウォーキン オン ウォーター", "Walkin On Water!"]], "ive": [["Kitsch", "キッチュ", "Kitsch!", "合いの手", "キッチュキッチュ", "Kitsch kitsch!"], ["Accendio", "アセンディオ", "Accendio!", "サビで一緒に", "アセンディオ", "Accendio!"], ["REBEL HEART", "レベルハート", "REBEL HEART!", "合いの手", "レベルハート", "Rebel heart!"], ["ATTITUDE", "アティチュード", "ATTITUDE!", "サビで一緒に", "アティチュード", "Attitude!"], ["XOXZ", "エックスオーエックスゼット", "XOXZ!", "合いの手", "エックスオーエックスゼット", "X O X Z!"]], "enhypen": [["Future Perfect (Pass the MIC)", "フューチャーパーフェクト", "Future Perfect!", "合いの手", "パスザマイク", "Pass the MIC!"], ["Polaroid Love", "ポラロイドラヴ", "Polaroid Love!", "サビで一緒に", "ポラロイドラヴ", "Polaroid Love!"], ["XO (Only If You Say Yes)", "エックスオー", "XO!", "合いの手", "オンリーイフユーセイイエス", "Only if you say yes!"], ["No Doubt", "ノーダウト", "No Doubt!", "サビで一緒に", "ノーダウト", "No Doubt!"], ["Bad Desire (With or Without You)", "バッドデザイア", "Bad Desire!", "合いの手", "バッドデザイア", "Bad Desire!"]], "txt": [["어느 날 머리에서 뿔이 자랐다 (CROWN)", "クラウン", "CROWN!", "合いの手", "クラウン", "Crown!"], ["5시 53분의 하늘에서 발견한 너와 나 (Blue Hour)", "ブルーアワー", "Blue Hour!", "サビで一緒に", "ブルーアワー", "Blue Hour!"], ["Magic", "マジック", "Magic!", "合いの手", "マジック", "Magic!"], ["Over The Moon", "オーバーザムーン", "Over The Moon!", "サビで一緒に", "オーバーザムーン", "Over The Moon!"], ["Beautiful Strangers", "ビューティフルストレンジャーズ", "Beautiful Strangers!", "合いの手", "ビューティフルストレンジャーズ", "Beautiful Strangers!"]], "newjeans": [["Ditto", "ディット", "Ditto!", "合いの手", "ディットディット", "Ditto ditto!"], ["Cookie", "クッキー", "Cookie!", "サビで一緒に", "クッキークッキー", "Cookie cookie!"], ["Bubble Gum", "バブルガム", "Bubble Gum!", "合いの手", "バブルガム", "Bubble Gum!"], ["Right Now", "ライトナウ", "Right Now!", "サビで一緒に", "ライトナウ", "Right Now!"], ["Supernatural", "スーパーナチュラル", "Supernatural!", "合いの手", "スーパーナチュラル", "Supernatural!"]], "lesserafim": [["Impurities", "インピュリティーズ", "Impurities!", "合いの手", "インピュリティーズ", "Impurities!"], ["Smart", "スマート", "Smart!", "サビで一緒に", "スマートスマート", "Smart smart!"], ["HOT", "ホット", "HOT!", "合いの手", "ホットホット", "Hot hot!"], ["Different", "ディファレント", "Different!", "サビで一緒に", "ディファレント", "Different!"], ["Fire in the belly", "ファイアーインザベリー", "Fire in the belly!", "合いの手", "ファイアー", "Fire!"]], "illit": [["Lucky Girl Syndrome", "ラッキーガールシンドローム", "Lucky Girl Syndrome!", "合いの手", "ラッキーガール", "Lucky girl!"], ["I'll Like You", "アイルライクユー", "I'll Like You!", "サビで一緒に", "アイルライクユー", "I'll like you!"], ["Almond Chocolate", "アーモンドチョコレート", "Almond Chocolate!", "合いの手", "アーモンドチョコレート", "Almond Chocolate!"], ["jellyous", "ジェリアス", "jellyous!", "サビで一緒に", "ジェリアス", "jellyous!"], ["oops!", "ウープス", "oops!", "合いの手", "ウープス", "oops!"]], "riize": [["Siren", "サイレン", "Siren!", "合いの手", "サイレン", "Siren!"], ["Talk Saxy", "トークサクシー", "Talk Saxy!", "サビで一緒に", "トークサクシー", "Talk Saxy!"], ["Lucky", "ラッキー", "Lucky!", "合いの手", "ラッキーラッキー", "Lucky lucky!"], ["Bag Bad Back", "バッグバッドバック", "Bag Bad Back!", "サビで一緒に", "バッグバッドバック", "Bag Bad Back!"], ["Ember to Solar", "エンバートゥソーラー", "Ember to Solar!", "合いの手", "エンバートゥソーラー", "Ember to Solar!"]], "redvelvet": [["러시안 룰렛 (Russian Roulette)", "ロシアンルーレット", "러시안 룰렛!", "合いの手", "ロシアンルーレット", "Russian Roulette!"], ["피카부 (Peek-A-Boo)", "ピカブ", "피카부!", "サビで一緒に", "ピカブ", "Peek-A-Boo!"], ["Power Up", "パワーアップ", "Power Up!", "合いの手", "パワーアップ", "Power Up!"], ["Queendom", "クイーンダム", "Queendom!", "サビで一緒に", "クイーンダム", "Queendom!"], ["Birthday", "バースデー", "Birthday!", "合いの手", "バースデー", "Birthday!"]], "itzy": [["ICY", "アイシー", "ICY!", "合いの手", "アイシーアイシー", "Icy icy!"], ["Cheshire", "チェシャー", "Cheshire!", "サビで一緒に", "チェシャー", "Cheshire!"], ["UNTOUCHABLE", "アンタッチャブル", "UNTOUCHABLE!", "合いの手", "アンタッチャブル", "Untouchable!"], ["Imaginary Friend", "イマジナリーフレンド", "Imaginary Friend!", "サビで一緒に", "イマジナリーフレンド", "Imaginary Friend!"], ["Girls Will Be Girls", "ガールズウィルビーガールズ", "Girls Will Be Girls!", "合いの手", "ガールズウィルビーガールズ", "Girls Will Be Girls!"]], "gidle": [["LION", "ライオン", "LION!", "合いの手", "ライオン", "Lion!"], ["Oh My God", "オーマイゴッド", "Oh My God!", "サビで一緒に", "オーマイゴッド", "Oh my God!"], ["화 (HWAA)", "ファ", "화!", "合いの手", "ファファ", "화 화!"], ["MY BAG", "マイバッグ", "MY BAG!", "サビで一緒に", "マイバッグ", "My Bag!"], ["나는 아픈 건 딱 질색이니까 (Fate)", "フェイト", "Fate!", "合いの手", "フェイト", "Fate!"]], "zerobaseone": [["녹여줘 (Melting Point)", "メルティングポイント", "Melting Point!", "合いの手", "メルティングポイント", "Melting Point!"], ["SWEAT", "スウェット", "SWEAT!", "サビで一緒に", "スウェット", "Sweat!"], ["Sunday RIDE", "サンデーライド", "Sunday RIDE!", "合いの手", "サンデーライド", "Sunday Ride!"], ["BLUE", "ブルー", "BLUE!", "サビで一緒に", "ブルーブルー", "Blue blue!"], ["ICONIK", "アイコニック", "ICONIK!", "合いの手", "アイコニック", "ICONIK!"]], "ateez": [["Say My Name", "セイマイネーム", "Say My Name!", "合いの手", "セイマイネーム", "Say My Name!"], ["WONDERLAND", "ワンダーランド", "WONDERLAND!", "サビで一緒に", "ワンダーランド", "Wonderland!"], ["Answer", "アンサー", "Answer!", "合いの手", "アンサー", "Answer!"], ["HALAZIA", "ハラジア", "HALAZIA!", "サビで一緒に", "ハラジア", "Halazia!"], ["Lemon Drop", "レモンドロップ", "Lemon Drop!", "合いの手", "レモンドロップ", "Lemon Drop!"]], "nct": [["Cherry Bomb", "チェリーボム", "Cherry Bomb!", "合いの手", "チェリーボム", "Cherry Bomb!"], ["Regular", "レギュラー", "Regular!", "サビで一緒に", "レギュラー", "Regular!"], ["Simon Says", "サイモンセズ", "Simon Says!", "合いの手", "サイモンセズ", "Simon Says!"], ["Favorite (Vampire)", "フェイバリット", "Favorite!", "サビで一緒に", "フェイバリット", "Favorite!"], ["Ay-Yo", "エイヨー", "Ay-Yo!", "合いの手", "エイヨーエイヨー", "Ay-Yo Ay-Yo!"]], "exo": [["늑대와 미녀 (Wolf)", "ウルフ", "Wolf!", "合いの手", "ウルフ", "Wolf!"], ["중독 (Overdose)", "オーバードーズ", "Overdose!", "サビで一緒に", "オーバードーズ", "Overdose!"], ["LOVE ME RIGHT", "ラヴミーライト", "LOVE ME RIGHT!", "合いの手", "ラヴミーライト", "Love Me Right!"], ["Power", "パワー", "Power!", "サビで一緒に", "パワーパワー", "Power power!"], ["Obsession", "オブセッション", "Obsession!", "合いの手", "オブセッション", "Obsession!"]]};
+  Object.keys(CHANT_EXTRA).forEach(function(k){
+    var c=CHANTS[k]; if(!c) return;
+    // 既存曲の薄いものにも公式応援法の基本形（イントロの名前コール）を補う
+    (c.songs||[]).forEach(function(s){
+      if(s[1].indexOf("名前コール")<0 && s[1].indexOf("活動名コール")<0 && s[1].indexOf("フルコール")<0 && s[1].indexOf("略称コール")<0){
+        s[1]="イントロで名前コール | "+c.kana+" | 公式応援法の基本形・年齢順 | "+c.call+NL+s[1];
+      }
+      if(s[1].split(NL).length<3){
+        s[1]=s[1]+NL+"間奏／アウトロで名前コール再び | "+c.kana+" | 最後まで大きく | "+c.call;
+      }
+      if(s[1].split(NL).length<3){
+        s[1]=s[1]+NL+"サビのタイトルコール |  | タイトルを一緒に叫ぶ | "+s[0]+"!";
+      }
+    });
+    CHANT_EXTRA[k].forEach(function(x){
+      var body="イントロで名前コール | "+c.kana+" | 公式応援法の基本形・年齢順 | "+c.call+NL
+        +"サビの合いの手 | "+x[1]+" | タイトル／決めフレーズを一緒に | "+x[2]+NL
+        +x[3]+" | "+x[4]+" |  | "+x[5]+NL
+        +"間奏／アウトロで名前コール再び | "+c.kana+" | 最後まで大きく | "+c.call;
+      c.songs.push([x[0],body]);
+    });
+  });
   function builtinChants(){
     var m=selectedOshi(); if(!m) return [];
     var tk=themeKeyOf(m); var c=tk&&CHANTS[tk]; if(!c) return [];
@@ -3434,6 +3542,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
   }
 
   saveOshi();
+  preloadOshiPhotos();
   showHomeTab("home");
 })();
 </script>
