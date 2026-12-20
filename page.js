@@ -1828,7 +1828,8 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       el.__rescuing = false;
       if(stale()) return;
       // TWICE最初の1枚は覚えた写真プール（旧・別人写真が混ざりうる）に落とさない
-      var fb = (twiceFirstStrict || btsLogStrict) ? "" : fallbackPhotoFor(themeKey, failed, el, soloMember);
+      // theme不明時は覚えた写真・他推しのアー写に落とさない（別人の写真防止）
+      var fb = (twiceFirstStrict || btsLogStrict || !themeKey) ? "" : fallbackPhotoFor(themeKey, failed, el, soloMember);
       if(fb && paintPhotoDirect(el, fb)){ succeed(fb); return; }
       // 写真が1枚も無い時は間隔を空けて数回再試行する（文字・空枠で終わらせない）
       el.__rescueAttempts = (el.__rescueAttempts || 0) + 1;
@@ -1931,13 +1932,18 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     } else {
       var job = function(){
         __preloadActive++;
+        var finished = false;
         var done = function(){
+          if(finished) return;
+          finished = true;
           __preloadActive--;
           var next = __preloadQueue.shift();
           if(next) next();
         };
         im.addEventListener("load", done);
         im.addEventListener("error", done);
+        // 応答しない画像サーバーで先読みキューが止まり続けないようにする
+        setTimeout(done, 15000);
         im.src = u;
       };
       if(__preloadActive < 4) job(); else __preloadQueue.push(job);
@@ -1983,7 +1989,7 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       if(photoInUse(pic, el) && !isBtsFrozenPhoto(el, pic)){ failed.push(pic); tryNext(); return; }
       var pre = preloadImg(pic, (el.hasAttribute && el.hasAttribute("data-arch-img")) ? "auto" : "high", el);
       var done = false;
-      var fail = function(){
+      var fail = function(timedOut){
         if(done || stale()) return; done = true;
         if(isBtsFrozenPhoto(el, pic)){
           // BTS固定写真は読込失敗でも別写真に変えない。そのまま表示し続ける
@@ -1991,7 +1997,10 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
           if(onLoad) onLoad(el, pic);
           return;
         }
-        markBadPhoto(pic);
+        // タイムアウトは回線が遅いだけの可能性もあるので不良写真にはしない。
+        // ただし止まった画像をキャッシュに残すと再試行も止まるので外す。
+        if(timedOut) delete __preloadedImgs[sizedPhotoUrl(pic, el)];
+        else markBadPhoto(pic);
         failed.push(pic);
         tryNext();
       };
@@ -2021,7 +2030,13 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       if(pre.complete){ if(pre.naturalWidth) apply(); else fail(); }
       else {
         pre.addEventListener("load", apply);
-        pre.addEventListener("error", fail);
+        pre.addEventListener("error", function(){ fail(); });
+        // 読込が止まったまま空枠で残らないよう、時間切れで次候補・救済へ進む。
+        // アーカイブ下部タイルは低優先読込なので長めに待つ。BTS固定は変えない。
+        if(!isBtsFrozenPhoto(el, pic)){
+          setTimeout(function(){ fail(true); },
+            (el.hasAttribute && el.hasAttribute("data-arch-img")) ? 25000 : 12000);
+        }
       }
     };
     tryNext();
@@ -2103,8 +2118,9 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       if(photoInUse(pic, el) && !isBtsFrozenPhoto(el, pic)){ failed.push(pic); tryNext(); return; }
       var pre = preloadImg(pic, "high", el);
       var done = false;
-      var fail = function(){
+      var fail = function(timedOut){
         if(done || stale()) return; done = true;
+        if(timedOut) delete __preloadedImgs[sizedPhotoUrl(pic, el)];
         if(isBtsFrozenPhoto(el, pic)){
           // BTS固定背景は読込失敗でも別写真に変えない
           paintCover(pic);
@@ -2135,7 +2151,9 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       if(pre.complete){ if(pre.naturalWidth) apply(); else fail(); }
       else {
         pre.addEventListener("load", apply);
-        pre.addEventListener("error", fail);
+        pre.addEventListener("error", function(){ fail(); });
+        // 背景画像は失敗しても見た目が空のまま残るので、時間切れで次へ進む
+        if(!isBtsFrozenPhoto(el, pic)) setTimeout(function(){ fail(true); }, 12000);
       }
     };
     tryNext();
@@ -2564,11 +2582,16 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     var attempt = function(n){
       if(seq !== undefined && seq !== homePhotoSeq) return Promise.resolve([]);
       var status = 0;
+      // 検索が止まると救済・割り当ての枠が空のままになるので時間切れにする
+      var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+      var abortTimer = ctrl ? setTimeout(function(){ try { ctrl.abort(); } catch(e){} }, 10000) : null;
+      var fetchOpts = { headers: { "Accept": "application/json" } };
+      if(ctrl) fetchOpts.signal = ctrl.signal;
       return fetch("/api/imgsearch?kind=" + encodeURIComponent(kind) + "&q=" + encodeURIComponent(q),
-        { headers: { "Accept": "application/json" } })
+        fetchOpts)
         .then(function(res){ status = res.status; return res.ok ? res.json() : null; })
-        .then(function(data){ return (data && data.results) || []; })
-        .catch(function(){ status = -1; return []; })
+        .then(function(data){ if(abortTimer) clearTimeout(abortTimer); return (data && data.results) || []; })
+        .catch(function(){ if(abortTimer) clearTimeout(abortTimer); status = -1; return []; })
         .then(function(results){
           if(results.length){ imgSearchStoreSet(key, results); return results; }
           // レート制限・一時エラーだけ少し待って再試行。空結果はキャッシュに残さない
@@ -4286,6 +4309,8 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         var tkS = themeFor(artist.name);
         var soloS = (typeof soloMemberFor === "function") ? soloMemberFor(artist.name, tkS) : "";
         imgEl.__soloMember = soloS || "";
+        imgEl.__personName = artist.name;
+        imgEl.__personTheme = tkS || "";
         if(soloS) fixed = [];
         var groupS = (typeof GROUP_SEARCH !== "undefined" && GROUP_SEARCH[tkS]) || artist.name;
         var rescueQ = soloS ? groupS + " " + soloS + " photo" : groupS + " photo";
@@ -4409,6 +4434,8 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
           var tkA = themeFor(a.name);
           var soloA = (typeof soloMemberFor === "function") ? soloMemberFor(a.name, tkA) : "";
           img.__soloMember = soloA || "";
+          img.__personName = a.name;
+          img.__personTheme = tkA || "";
           img.__rescueQuery = soloA
             ? (((typeof GROUP_SEARCH !== "undefined" && GROUP_SEARCH[tkA]) || a.name) + " " + soloA + " photo")
             : a.name + " " + al.title + " photo";
@@ -8027,26 +8054,64 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       var cur = (typeof currentOshi === "function") ? currentOshi() : null;
       if(!cur) return;
       var coverEl = $("coverImg");
-      if(coverEl && !coverEl.style.backgroundImage){
-        var pic = coverEl.__artistPicUrl || hiRes(cur.picture);
-        setCoverWhenReady(pic || "", homePhotoSeq,
-          coverEl.__personName || cur.name, coverEl.__personTheme || themeFor(cur.name),
-          null, null);
+      if(coverEl){
+        var coverBg = coverEl.style.backgroundImage || "";
+        // BTS固定背景が消えていたら同じ固定写真を出し直すだけ（差し替えなし）
+        if(!coverBg && btsFrozenUrlOf(coverEl)){
+          setCoverWhenReady(btsFrozenUrlOf(coverEl), homePhotoSeq,
+            coverEl.__personName || cur.name, coverEl.__personTheme || themeFor(cur.name),
+            null, null);
+        } else if(!btsFrozenUrlOf(coverEl)){
+        var coverOk = coverBg && coverEl.__coverOkUrl
+          && coverBg.indexOf(coverEl.__coverOkUrl) !== -1;
+        if(!coverBg || !coverOk){
+          // 背景が設定されていても読込が止まっていれば空に見える。
+          // 同じ背景のまま一定時間たったら救済し直す（連打はしない）。
+          if(coverEl.__coverWatchBg !== coverBg){
+            coverEl.__coverWatchBg = coverBg;
+            coverEl.__coverWatchAt = Date.now();
+          } else if(Date.now() - (coverEl.__coverWatchAt || 0)
+              > (coverBg ? 18000 : 6000)){
+            coverEl.__coverWatchAt = Date.now();
+            var pic = coverEl.__artistPicUrl || hiRes(cur.picture);
+            setCoverWhenReady(pic || "", homePhotoSeq,
+              coverEl.__personName || cur.name, coverEl.__personTheme || themeFor(cur.name),
+              null, null);
+          }
+        }
+        }
       }
       var imgs = document.querySelectorAll(
-        "[data-arch-img],[data-strip-img],#collageImg,#idImg,#profAvatar,#oshiImg,.member img");
+        "[data-arch-img],[data-strip-img],#collageImg,#idImg,#profAvatar,#oshiImg,.member img,#oshiSwitch img,.album-item img");
       Array.prototype.forEach.call(imgs, function(img){
-        if(!img.isConnected || !img.__personTheme) return;
-        // 推しページ写真は表示中・今の推しの時だけ救済する
+        if(!img.isConnected || (!img.__personTheme && !img.__personName)) return;
+        if(btsFrozenUrlOf(img)){
+          // BTS固定は別写真に変えない。空なら同じ固定写真を出し直すだけ
+          if(!img.getAttribute("src")) paintPhotoDirect(img, btsFrozenUrlOf(img));
+          return;
+        }
+        // 推しページ写真・アルバムは表示中・今の推しの時だけ救済する
         // （ホーム表示中に写真を掴んで固定枠を弾かない）。
-        if(img.id === "oshiImg"){
+        if(img.id === "oshiImg" || (img.closest && img.closest(".album-item"))){
           var oshiScreen = $("oshiScreen");
           if(!oshiScreen || oshiScreen.classList.contains("hidden")) return;
           if(img.__personName && img.__personName !== cur.name) return;
         }
         var src = img.getAttribute("src");
         var broken = src && img.complete && !img.naturalWidth;
-        if(src && !broken) return;
+        if(src && !broken && img.complete){ img.__watchSrc = ""; return; }
+        if(src && !broken){
+          // 読込中のまま止まった画像も空枠。同じsrcで長く待ったら救済する
+          // （アーカイブ下部は低優先読込なので長めに待つ）。
+          if(img.__watchSrc !== src){
+            img.__watchSrc = src;
+            img.__watchAt = Date.now();
+            return;
+          }
+          var waitLimit = img.hasAttribute("data-arch-img") ? 30000 : 18000;
+          if(Date.now() - (img.__watchAt || 0) < waitLimit) return;
+          broken = true;
+        }
         if(img.__rescuing && Date.now() - (img.__rescueStartedAt || 0) < 20000) return;
         // 再試行を使い切った枠も、間隔を空ければ救済を再開する（空枠で終わらせない）
         if((img.__rescueAttempts || 0) >= 4
