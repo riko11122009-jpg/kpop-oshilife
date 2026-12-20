@@ -290,11 +290,12 @@ const server = http.createServer(async (req, res) => {
     const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "?").split(",")[0];
     // メンバー写真は1画面で人数分（最大13）引くので緩めに
     if (!boardRate("img:" + ip, 90)) { json({ results: [], error: "rate" }, 429); return; }
-    const cacheKey = "v6-btsreselect-face:" + kind + ":" + q.toLowerCase();
+    const cacheKey = (kind === "profile" ? "v7-latest-official-profile:" : "v6-btsreselect-face:") + kind + ":" + q.toLowerCase();
     const cached = imgSearchCache.get(cacheKey);
     if (cached && Date.now() - cached.at < 10 * 60 * 1000) { json({ results: cached.results }); return; }
     const shopDomains = ["mercari.com","rakuten.co.jp","amazon.co.jp","amazon.com","weverseshop.io","weverse.io","universal-music.co.jp","tower.jp","hmv.co.jp","qoo10.jp","fril.jp","shopping.yahoo.co.jp","store.line.me","linefriends","bts-official.jp","smglobalshop.com","ygselect.com","jyp.shop","kpopmart","ktown4u.com","yes24.com","aladin.co.kr","suruga-ya.jp","animate-onlineshop.jp","amiami.jp","ebay.com","buyee.jp"];
     const results = []; const seen = new Set();
+    let addLimit = Infinity; // クエリごとの追加上限（profileの複数クエリで候補を均等に集める）
     // 同一画像の重複排除キー: URL違い（サイズ違い・再投稿）でも元ファイル名/ハッシュで同一判定
     const imgKeys = (u, title) => {
       const keys = [];
@@ -316,6 +317,7 @@ const server = http.createServer(async (req, res) => {
       return keys;
     };
     const add = (title, link, thumb, img, w, h) => {
+      if (results.length >= addLimit) return;
       title = String(title || q).slice(0, 120);
       if (!/^https:\/\//.test(link || "") || !/^https:\/\//.test(thumb || "")) return;
       if (containsPersonalInfo(title)) return;
@@ -355,13 +357,13 @@ const server = http.createServer(async (req, res) => {
         } catch {}
       }
     };
-    const fetchBing = async (query) => {
+    const fetchBing = async (query, target = 24) => {
       for (const [u, ua] of [
         ["https://www.bing.com/images/async?q=" + encodeURIComponent(query) + "&first=1&count=50&mmasync=1", UA_DESK],
         ["https://www.bing.com/images/search?q=" + encodeURIComponent(query) + "&form=HDRSC2&first=1&count=50", UA_DESK],
         ["https://www.bing.com/images/search?q=" + encodeURIComponent(query) + "&form=HDRSC2&first=1&count=50", UA_MOB],
       ]) {
-        if (results.length >= 24) break;
+        if (results.length >= target) break;
         try { parseBing(await fetchText(u, ua)); } catch {}
       }
     };
@@ -416,7 +418,27 @@ const server = http.createServer(async (req, res) => {
         }
       } catch {}
     };
-    if (kind === "photocard") {
+    if (kind === "profile") {
+      // メンバー紹介は今公式が使っている最新アー写。2026→2025の公式プロフィールを先に集め、
+      // 古い宣材だけが候補に残らないよう複数クエリを均等に拾う
+      const base = q.replace(/official profile photo|official artist photo|concept photo|profile photo|artist photo|official|20(23|24|25|26)/gi, " ").replace(/\s+/g, " ").trim() || q;
+      const queries = [
+        base + " 2026 official profile photo",
+        base + " profile photos official",
+        base + " kpopping dbkpop profile",
+        base + " 2025 official profile photo",
+        base + " 2025 concept photo official",
+      ];
+      for (let qi = 0; qi < queries.length; qi++) {
+        if (results.length >= 56) break;
+        if (qi >= 3 && results.length >= 40) break;
+        addLimit = results.length + 16;
+        await fetchBing(queries[qi], addLimit);
+        if (results.length < addLimit - 4) await fetchYahoo(queries[qi]);
+        if (results.length < 12) await fetchDDG(queries[qi]);
+      }
+      addLimit = Infinity;
+    } else if (kind === "photocard") {
       // メンバー名だけでも当たるよう日本語ニックネーム→グループ+英名に寄せる
       const ALIAS = { "グク": "BTS JUNGKOOK", "ジョングク": "BTS JUNGKOOK", "テテ": "BTS V", "ジミン": "BTS JIMIN", "ナムさん": "BTS RM", "ナム": "BTS RM", "ジン": "BTS JIN", "ユンギ": "BTS SUGA", "ホビ": "BTS J-HOPE", "カリナ": "aespa KARINA", "ジゼル": "aespa GISELLE", "ウィンター": "aespa WINTER", "ニンニン": "aespa NINGNING", "ウォニョン": "IVE WONYOUNG", "ユジン": "IVE YUJIN", "ジェニ": "BLACKPINK JENNIE", "ジス": "BLACKPINK JISOO", "ロゼ": "BLACKPINK ROSE", "リサ": "BLACKPINK LISA", "サナ": "TWICE SANA", "モモ": "TWICE MOMO", "ミナ": "TWICE MINA", "ホシ": "SEVENTEEN HOSHI", "ヒョンジン": "Stray Kids Hyunjin", "ピリ": "Stray Kids Felix" };
       let base = q.replace(/photocard|photo card|トレカ|一覧|template|公式|グッズ/gi, " ").replace(/\s+/g, " ").trim() || q;
@@ -437,7 +459,7 @@ const server = http.createServer(async (req, res) => {
     // 4) 最終フォールバック: Deezer公式画像（空枠にしない。タイトルにqを含めクライアント判定を通す）
     if (kind !== "photocard" && results.length < 8) {
       try {
-        const term = q.replace(/selfie|selca|fansite|stage|concert|pretty|aesthetic|cute|mirror|instagram|weverse|group photo|concept photo|close up|portrait|smile|20(24|25|26)|トレカ|グッズ|公式/gi, "").trim() || q;
+        const term = q.replace(/selfie|selca|fansite|stage|concert|pretty|aesthetic|cute|mirror|instagram|weverse|group photo|concept photo|official profile photo|official artist photo|profile photo|artist photo|official|close up|portrait|smile|20(23|24|25|26)|トレカ|グッズ|公式/gi, "").replace(/\s+/g, " ").trim() || q;
         const toks = term.split(/\s+/).filter(Boolean);
         const candidates = [term, toks[0], toks[toks.length - 1]].filter((v, i, a) => v && a.indexOf(v) === i);
         let artists = [];
@@ -457,7 +479,8 @@ const server = http.createServer(async (req, res) => {
             if (pic) add(q + " official photo " + (a.name || "") + " " + (i + 1), a.link || "https://www.deezer.com", pic, pic);
           });
           const first = artists[0];
-          if (first && first.id) {
+          // メンバー紹介（profile）ではアルバムジャケットをアー写代わりにしない
+          if (kind !== "profile" && first && first.id) {
             const albRes = await dzFetch("https://api.deezer.com/artist/" + first.id + "/albums?limit=20");
             if (albRes.ok) {
               const alb = await albRes.json();
@@ -472,14 +495,27 @@ const server = http.createServer(async (req, res) => {
     }
     if (kind === "profile") {
       const profileScore = (r) => { const t = r.title.toLowerCase(); let s = 0;
-        if (/concept|teaser|profile|official|photoshoot|photo ?shoot|pictorial|season'?s greetings|photo-?folio/.test(t)) s += 30;
-        if (/dbkpop|kprofiles|kpopping|pinterest/.test(r.host)) s += 10;
-        if (/close ?up|portrait|face|looking at camera|eye contact|smile|smiling/.test(t)) s += 28;
-        const ym = t.match(/20(1[3-9]|2[0-9])/); if (ym) { const y = Number(ym[0]); s += y >= 2026 ? 42 : y === 2025 ? 36 : y === 2024 ? 30 : y === 2023 ? 10 : y <= 2021 ? -55 : y === 2022 ? -28 : 0; }
+        const officialHost = /ibighit|hybecorp|bts-official|weverse|smtown|smglobal|jyp|ygfamily|ygselect|pledis|starship|cubeent|ador|belift|sourcemusic|kqent|wakeone|fncent|rbw|woollim|fantagio|ist-ent|theblacklabel/.test((r.host + " " + r.link).toLowerCase());
+        if (/official (profile|artist) (photo|image|picture)|artist photo|profile photo|公式プロフィール|公式アー写|아티스트 프로필|공식 프로필/.test(t)) s += 55;
+        else if (/concept|teaser|profile|official|photoshoot|photo ?shoot|pictorial|season'?s greetings|photo-?folio/.test(t)) s += 20;
+        if (officialHost) s += 45;
+        else if (/dbkpop|kprofiles|kpopping/.test(r.host) && /profile/.test(t)) s += 70;
+        // 雑誌・ニュース・広告の2025/2026写真を公式アー写と誤認しない
+        if (/magazine|rolling ?stone|pinkvilla|billboard|allkpop|teenvogue|bazaar|vogue|elle|gq|cosmopolitan|ambassador|campaign|interview|exhibition|art basel|news|herald|times|dispatch|soompi|koreaboo|live tour|sns update|instagram update|calvin klein|chanel|dior|gucci|prada|louis vuitton|celine|balenciaga|cartier|tiffany|bulgari|saint laurent|valentino|fendi|burberry|versace|armani|hublot|omega|birthday|rm day|jin day|suga day/.test(t + " " + r.host)) s -= 130;
+        if (/pinterest|youtube|instagram|facebook|tiktok|twitter|x\.com/.test(r.host)) s -= 90;
+        if (!officialHost && !/dbkpop|kprofiles|kpopping|reddit/.test(r.host)) s -= 30;
+        if (/map of the soul|love yourself|wings|persona|dark & wild|fri\(end\)s/.test(t)) s -= 100;
+        if (!officialHost && !/dbkpop|kprofiles|kpopping/.test(r.host) && !/official|profile|concept|teaser|photoshoot|photo ?shoot|pictorial|photo-?folio/.test(t)) s -= 120;
+        if (/close ?up|portrait|face|looking at camera|eye contact|smile|smiling/.test(t)) s += 20;
+        const years = t.match(/20(1[3-9]|2[0-9])/g);
+        if (years) { const y = Math.max(...years.map(Number)); s += y >= 2026 ? 95 : y === 2025 ? 80 : y === 2024 ? 18 : y === 2023 ? -110 : -170; }
+        else if (!officialHost) s -= 15;
         if (r.w && r.h && r.w / r.h > 1.9) s -= 35;
         if (/selfie|selca|fansite|fancam|instagram|mirror|concert|fanart|drawing|news|dispatch|press|street|fashion/.test(t)) s -= 40;
         if (/wallpaper|photo ?card|trading|slogan|merch|poster|album cover/.test(t)) s -= 25;
-        if (r.shop === 0) s -= 40; s += Math.min(r.w||0,2000)/25; if (r.w && r.w < 600) s -= 80; else if (r.w && r.w < 900) s -= 25; if (r.w >= 1200) s += 30; return s; };
+        if (!officialHost && r.shop === 0) s -= 30;
+        if (/deezer/.test(r.host)) s -= 20;
+        s += Math.min(r.w||0,1600)/80; if (r.w && r.w < 600) s -= 60; if (r.w >= 1000) s += 15; return s; };
       results.sort((a, b) => profileScore(b) - profileScore(a));
     } else if (kind === "candid") {
       const faceScore = (r) => { const t = r.title.toLowerCase(); let s = 0;

@@ -1886,8 +1886,8 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       var normName = function(x){ return String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, ""); };
       var groupSearch = GROUP_SEARCH[themeKey] || main.name;
       var thumbHi = function(u){ return u && u.indexOf("bing.net/th?") !== -1 ? u + "&w=800&h=800&c=7&rs=1" : u; };
-      // メンバー一覧はソロ宣材写真: 本人判定（メンバー名+グループ名）を必須に、
-      // コンセプト/ティーザー/プロフィール系を上げ、セルカ・マスター系を下げる
+      // メンバー紹介は今公式が使っている最新アー写: 本人判定（メンバー名+グループ名）を必須に、
+      // 2025-2026年の公式プロフィール/アーティスト写真を厳選し、古い宣材・セルカ・マスター系を下げる
       var memberScore = function(r, mname){
         var title = String(r.title || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
         var words = title.split(/[^a-z0-9]+/).filter(Boolean);
@@ -1895,19 +1895,37 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         var score = 0;
         var mWords = mname.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter(Boolean);
         var allWords = mWords.length && mWords.every(function(w){ return words.indexOf(w) !== -1; });
-        if(allWords || (normName(mname).length >= 3 && normTitle.indexOf(normName(mname)) !== -1)) score += 50;
+        var memberMatch = allWords || (normName(mname).length >= 3 && normTitle.indexOf(normName(mname)) !== -1);
+        if(!memberMatch) return -999; // メンバー名が無い写真は別人・集合写真リスクがあるので採用しない
+        score += 50;
         var gWords = groupSearch.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
         if(gWords.some(function(w){ return words.indexOf(w) !== -1; }) || normTitle.indexOf(normName(groupSearch)) !== -1) score += 30;
         if(/airport|incheon|gimpo|departure|arrival|street style|fashion week|press conference|red carpet|back view|from behind|rear view|back of|turned away|face hidden|hidden face|covered face|face covered|masked|silhouette|far away|distant|wide shot|long shot|full body|crowd|audience/.test(title) || /空港|後ろ姿|顔隠|マスク|遠景/.test(title)) return -999;
-        if(/concept|teaser|profile|official|photoshoot|photo ?shoot|pictorial|photo-?folio/.test(title)) score += 20;
-        if(/close ?up|portrait|face|looking at camera|eye contact|smile|smiling/.test(title)) score += 28;
-        var yrM = title.match(/20(1[3-9]|2[0-9])/);
-        if(yrM){ var yv = Number(yrM[0]); score += yv >= 2026 ? 42 : yv === 2025 ? 36 : yv === 2024 ? 30 : yv === 2023 ? 10 : yv <= 2021 ? -55 : yv === 2022 ? -28 : 0; }
+        var host = String(r.host || "").toLowerCase();
+        var link = String(r.link || "").toLowerCase();
+        var officialHost = /ibighit|hybecorp|bts-official|weverse|smtown|smglobal|jyp|ygfamily|ygselect|pledis|starship|cubeent|ador|belift|sourcemusic|kqent|wakeone|fncent|rbw|woollim|fantagio|ist-ent|theblacklabel/.test(host + " " + link);
+        if(/official (profile|artist) (photo|image|picture)|artist photo|profile photo|公式プロフィール|公式アー写|아티스트 프로필|공식 프로필/.test(title)) score += 55;
+        else if(/concept|teaser|profile|official|photoshoot|photo ?shoot|pictorial|photo-?folio/.test(title)) score += 20;
+        if(officialHost) score += 45;
+        else if(/dbkpop|kprofiles|kpopping/.test(host) && /profile/.test(title)) score += 70;
+        else if(r.shop === 0) score -= 30;
+        // 雑誌・ニュース・広告の2025/2026写真を公式アー写と誤認しない
+        if(/magazine|rolling ?stone|pinkvilla|billboard|allkpop|teenvogue|bazaar|vogue|elle|gq|cosmopolitan|ambassador|campaign|interview|exhibition|art basel|news|herald|times|dispatch|soompi|koreaboo|live tour|sns update|instagram update|calvin klein|chanel|dior|gucci|prada|louis vuitton|celine|balenciaga|cartier|tiffany|bulgari|saint laurent|valentino|fendi|burberry|versace|armani|hublot|omega|birthday|rm day|jin day|suga day/.test(title + " " + host)) score -= 130;
+        if(/pinterest|youtube|instagram|facebook|tiktok|twitter|x\\.com/.test(host)) score -= 90;
+        if(!officialHost && !/dbkpop|kprofiles|kpopping|reddit/.test(host)) score -= 30;
+        if(/map of the soul|love yourself|wings|persona|dark & wild|fri\\(end\\)s/.test(title)) score -= 100;
+        if(!officialHost && !/dbkpop|kprofiles|kpopping/.test(host) && !/official|profile|concept|teaser|photoshoot|photo ?shoot|pictorial|photo-?folio/.test(title)) score -= 120;
+        if(/close ?up|portrait|face|looking at camera|eye contact|smile|smiling/.test(title)) score += 20;
+        var yrAll = title.match(/20(1[3-9]|2[0-9])/g);
+        if(yrAll){
+          var yv = Math.max.apply(null, yrAll.map(Number));
+          score += yv >= 2026 ? 95 : yv === 2025 ? 80 : yv === 2024 ? 18 : yv === 2023 ? -110 : -170;
+        } else if(!officialHost) score -= 15;
         if(r.w && r.h && r.w / r.h > 1.9) score -= 35;
-        if(/selfie|selca|fansite|fancam|instagram|mirror|concert|wallpaper|photo ?card|trading|slogan|merch|fanart|news|dispatch/.test(title)) score -= 25;
-        if(r.w) score += Math.min(r.w, 1600) / 40;
+        if(/selfie|selca|fansite|fancam|instagram|mirror|concert|wallpaper|photo ?card|trading|slogan|merch|fanart|news|dispatch/.test(title)) score -= 40;
+        if(r.w) score += Math.min(r.w, 1600) / 80;
         if(r.w && r.w < 600) score -= 60;
-        if(r.w && r.w >= 1000) score += 25;
+        if(r.w && r.w >= 1000) score += 15;
         members.forEach(function(other){
           if(other === mname) return;
           var ow = other.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter(Boolean);
@@ -1930,8 +1948,12 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         else im.style.display = "none";
         d.appendChild(im); d.appendChild(initial); d.appendChild(document.createTextNode(mname));
         mrow.appendChild(d);
-        // v3: ソロ宣材写真用。旧セルカ/Deezerキャッシュは使わない
-        var cacheKey = (themeKey === "bts" ? "krt_member_profile6_btsreselect_" : "krt_member_profile5_") + themeKey + "_" + normName(mname);
+        // v7: 最新公式アー写用。全グループ旧キャッシュ（古い宣材含む）を使わず選び直す
+        var cacheKey = "krt_member_profile7_latest_official_" + themeKey + "_" + normName(mname);
+        try {
+          localStorage.removeItem("krt_member_profile5_" + themeKey + "_" + normName(mname));
+          localStorage.removeItem("krt_member_profile6_btsreselect_" + themeKey + "_" + normName(mname));
+        } catch(e){}
         var usePic = function(pic, thumb){
           if(!pic) return;
           im.style.display = ""; initial.style.display = "none";
@@ -1955,8 +1977,9 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
             }
           } catch(e){}
         }
-        // グループ名+メンバー名+concept photo でソロ宣材を検索（V/RM等の短い名前でも本人に当てる）
-        fetch("/api/imgsearch?kind=profile&q=" + encodeURIComponent(groupSearch + " " + mname + (themeKey === "bts" ? " 2025 concept photo portrait close up" : " concept photo")), { headers: { "Accept": "application/json" } })
+        // グループ名+メンバー名+official profile photo（サーバー側で2026/2025公式アー写に展開。
+        // V/RM等の短い名前でも本人に当てる）
+        fetch("/api/imgsearch?kind=profile&q=" + encodeURIComponent(groupSearch + " " + mname + " official profile photo"), { headers: { "Accept": "application/json" } })
           .then(function(res){ return res.ok ? res.json() : null; })
           .then(function(data){
             if(memberSeq !== window.__memberSeq) return;
