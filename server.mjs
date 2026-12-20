@@ -79,10 +79,10 @@ function containsPersonalInfo(text) {
 }
 const boardRateMap = new Map();
 const imgSearchCache = new Map();
-function boardRate(ip){
+function boardRate(ip, limit = 10){
   const now=Date.now();
   const arr=(boardRateMap.get(ip)||[]).filter((t)=>now-t<60000);
-  if(arr.length>=10) return false;
+  if(arr.length>=limit) return false;
   arr.push(now); boardRateMap.set(ip,arr); return true;
 }
 // ---------- HTTP ----------
@@ -284,9 +284,11 @@ const server = http.createServer(async (req, res) => {
     // トレカ/グッズ画像検索（サムネイル+販売/公式ページへのリンク）
     const q = (url.searchParams.get("q") || "").trim().slice(0, 60);
     if (!q || containsPersonalInfo(q)) { json({ results: [] }); return; }
-    const ip = req.socket.remoteAddress || "";
-    if (!boardRate("img:" + ip)) { json({ results: [], error: "rate" }, 429); return; }
-    const cacheKey = q.toLowerCase();
+    const kind = url.searchParams.get("kind") === "member" ? "member" : "goods";
+    const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "?").split(",")[0];
+    // メンバー写真は1画面で人数分（最大13）引くので緩めに
+    if (!boardRate("img:" + ip, 90)) { json({ results: [], error: "rate" }, 429); return; }
+    const cacheKey = kind + ":" + q.toLowerCase();
     const cached = imgSearchCache.get(cacheKey);
     if (cached && Date.now() - cached.at < 10 * 60 * 1000) { json({ results: cached.results }); return; }
     try {
@@ -306,17 +308,32 @@ const server = http.createServer(async (req, res) => {
           const title = String(d.t || "").slice(0, 120);
           const link = String(d.purl || "");
           const thumb = String(d.turl || "");
+          const img = String(d.murl || "");
           if (!title || !/^https:\/\//.test(link) || !/^https:\/\//.test(thumb)) continue;
           if (containsPersonalInfo(title)) continue;
           const host = new URL(link).hostname;
           if (seen.has(thumb)) continue;
           seen.add(thumb);
           const shop = shopDomains.some((dom) => host === dom || host.endsWith("." + dom) || host.includes(dom)) ? 0 : 1;
-          results.push({ title, link, thumb, host, shop });
+          results.push({ title, link, thumb, img: /^https:\/\//.test(img) ? img : thumb, host, shop });
         } catch {}
       }
-      results.sort((a, b) => a.shop - b.shop);
-      const out = results.slice(0, 24).map(({ title, link, thumb, host }) => ({ title, link, thumb, host }));
+      if (kind === "member") {
+        // 本人のセルカ/マスター写真風を優先。宣材・壁紙・グッズ系は下げる
+        const faceScore = (r) => {
+          const t = r.title.toLowerCase();
+          let s = 0;
+          if (/selfie|selca|셀카|fansite|fancam|instagram|insta|twitter|mirror/.test(t)) s += 30;
+          if (/pinterest|koreaboo|allkpop|soompi|idntimes|dbkpop/.test(r.host)) s += 10;
+          if (/wallpaper|profile|teaser|album shoot|concept photo|photo ?card|trading|slogan|merch|poster/.test(t)) s -= 25;
+          if (r.shop === 0) s -= 40;
+          return s;
+        };
+        results.sort((a, b) => faceScore(b) - faceScore(a));
+      } else {
+        results.sort((a, b) => a.shop - b.shop);
+      }
+      const out = results.slice(0, 24).map(({ title, link, thumb, img, host }) => ({ title, link, thumb, img, host }));
       imgSearchCache.set(cacheKey, { at: Date.now(), results: out });
       if (imgSearchCache.size > 200) imgSearchCache.delete(imgSearchCache.keys().next().value);
       json({ results: out });

@@ -519,6 +519,7 @@ a{color:#ec4899}
   /* ===== 全テーマ構造個性化 (layout archetypes) ===== */
   .member{width:88px;font-size:11px}
   .member img{width:84px;height:84px}
+  .member .initial{width:84px;height:84px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 5px;background:linear-gradient(135deg,var(--t-accent-soft,#fbcfe8),var(--t-accent2-soft,#bae6fd));color:#5b4a7a;font-size:30px;font-weight:900;border:3px solid #fff}
   .photo-strip img{height:190px}
   body[data-layout] .collage{display:grid;gap:10px}
   body[data-layout] .collage .big-photo{grid-area:photo}
@@ -1290,6 +1291,8 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     exo:["XIUMIN","SUHO","LAY","BAEKHYUN","CHEN","CHANYEOL","D.O.","KAI","SEHUN"]
   };
   var LAYOUTS = {bts:"blob",aespa:"sharp",seventeen:"diamond",blackpink:"noir",twice:"pop",straykids:"slash",ive:"elegant",enhypen:"darkmoon",txt:"dream",newjeans:"y2k",lesserafim:"mono",illit:"candy",riize:"fresh",nct:"neon",exo:"silver",redvelvet:"velvet",itzy:"midzy",gidle:"crown",zerobaseone:"bloom",ateez:"pirate"};
+  // メンバー写真検索用グループ名（短いメンバー名でも本人に当たるよう必ず付ける）
+  var GROUP_SEARCH = {bts:"BTS",aespa:"aespa",seventeen:"SEVENTEEN",blackpink:"BLACKPINK",twice:"TWICE",straykids:"Stray Kids",ive:"IVE",enhypen:"ENHYPEN",txt:"TXT",newjeans:"NewJeans",lesserafim:"LE SSERAFIM",illit:"ILLIT",riize:"RIIZE",redvelvet:"Red Velvet",itzy:"ITZY",gidle:"(G)I-DLE",zerobaseone:"ZEROBASEONE",ateez:"ATEEZ",nct:"NCT",exo:"EXO"};
   var BDAY_PREFIX = {bts:"BTS",seventeen:"SEVENTEEN",aespa:"aespa",blackpink:"BLACKPINK",twice:"TWICE",straykids:"Stray Kids",ive:"IVE",enhypen:"ENHYPEN",txt:"TXT"};
   function oshiBirthdays(){
     var main = mainOshi();
@@ -1776,30 +1779,79 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       $("membersCard").style.display = members.length ? "" : "none";
       var mrow = $("memberRow"); mrow.innerHTML = "";
       window.__memberPics = [];
+      var memberSeq = (window.__memberSeq = (window.__memberSeq || 0) + 1);
       var normName = function(x){ return String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, ""); };
+      var groupSearch = GROUP_SEARCH[themeKey] || main.name;
+      var thumbHi = function(u){ return u && u.indexOf("bing.net/th?") !== -1 ? u + "&w=800&h=800&c=7&rs=1" : u; };
+      // 本人判定スコア: タイトルにメンバー名+グループ名があるものを最優先。他メンバー名入りは下げる
+      var memberScore = function(r, mname){
+        var title = String(r.title || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        var words = title.split(/[^a-z0-9]+/).filter(Boolean);
+        var normTitle = normName(title);
+        var score = 0;
+        var mWords = mname.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter(Boolean);
+        var allWords = mWords.length && mWords.every(function(w){ return words.indexOf(w) !== -1; });
+        if(allWords || (normName(mname).length >= 3 && normTitle.indexOf(normName(mname)) !== -1)) score += 50;
+        var gWords = groupSearch.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+        if(gWords.some(function(w){ return words.indexOf(w) !== -1; }) || normTitle.indexOf(normName(groupSearch)) !== -1) score += 30;
+        if(/selfie|selca|fansite|fancam|instagram|mirror/.test(title)) score += 15;
+        if(/wallpaper|profile|teaser|album shoot|concept|photo ?card|trading|slogan|merch/.test(title)) score -= 20;
+        members.forEach(function(other){
+          if(other === mname) return;
+          var ow = other.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter(Boolean);
+          if(ow.length && ow.every(function(w){ return w.length >= 3 && words.indexOf(w) !== -1; })) score -= 25;
+        });
+        return score;
+      };
       members.forEach(function(mname){
         var d = document.createElement("div"); d.className = "member";
-        var im = document.createElement("img"); im.alt = mname; im.src = hiRes(main.picture) || "";
-        d.appendChild(im); d.appendChild(document.createTextNode(mname));
+        var im = document.createElement("img"); im.alt = mname;
+        var initial = document.createElement("div"); initial.className = "initial";
+        initial.textContent = mname.charAt(0); initial.style.display = "none";
+        // フォールバックはグループ公式画像（ジャケット）→イニシャル。別人は出さない
+        var fallback = function(){
+          if(main.picture && im.src !== hiRes(main.picture)){ im.src = hiRes(main.picture); }
+          else { im.style.display = "none"; initial.style.display = "flex"; }
+        };
+        im.onerror = fallback;
+        if(main.picture) im.src = hiRes(main.picture); else fallback();
+        d.appendChild(im); d.appendChild(initial); d.appendChild(document.createTextNode(mname));
         mrow.appendChild(d);
-        var cacheKey = "krt_member_pic_" + normName(mname);
-        var cached = storeGet(cacheKey);
-        var usePic = function(pic){
+        // v2: 旧Deezer同名別人キャッシュは使わない
+        var cacheKey = "krt_member_pic2_" + themeKey + "_" + normName(mname);
+        var usePic = function(pic, thumb){
           if(!pic) return;
-          im.src = hiRes(pic);
+          im.style.display = ""; initial.style.display = "none";
+          im.onerror = function(){
+            if(thumb && im.src !== thumbHi(thumb)){ im.onerror = fallback; im.src = thumbHi(thumb); }
+            else fallback();
+          };
+          im.src = pic;
           if(window.__memberPics.indexOf(pic) === -1) window.__memberPics.push(pic);
           if(typeof window.__fillHomeImgs === "function") window.__fillHomeImgs();
         };
-        if(cached){ usePic(cached); return; }
-        fetch("/api/artistsearch?q=" + encodeURIComponent(mname), { headers: { "Accept": "application/json" } })
+        var cached = storeGet(cacheKey);
+        if(cached){
+          try { var c = JSON.parse(cached); if(c && c.i){ usePic(c.i, c.t); return; } } catch(e){}
+        }
+        // グループ名+メンバー名+selfie で検索（V/RM等の短い名前でも本人に当てる）
+        fetch("/api/imgsearch?kind=member&q=" + encodeURIComponent(groupSearch + " " + mname + " selfie"), { headers: { "Accept": "application/json" } })
           .then(function(res){ return res.ok ? res.json() : null; })
           .then(function(data){
+            if(memberSeq !== window.__memberSeq) return;
             var results = (data && data.results) || [];
-            var hit = null;
-            for(var i=0;i<results.length;i++){
-              if(results[i].picture && normName(results[i].name) === normName(mname)){ hit = results[i]; break; }
+            var best = null, bestScore = 0;
+            results.forEach(function(r){
+              if(!r.img && !r.thumb) return;
+              var s = memberScore(r, mname);
+              if(s > bestScore){ bestScore = s; best = r; }
+            });
+            // メンバー名がタイトルに無いものは別人リスクがあるので採用しない
+            if(best && bestScore >= 50){
+              var pic = best.img || thumbHi(best.thumb);
+              storeSet(cacheKey, JSON.stringify({ i: pic, t: best.thumb || "" }));
+              usePic(pic, best.thumb);
             }
-            if(hit){ storeSet(cacheKey, hit.picture); usePic(hit.picture); }
           }).catch(function(){});
       });
       var subs = {oshi:main.name + "の人気曲・アルバム・MV","life:compat":main.name + "との相性は？",
@@ -1835,9 +1887,17 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         if(albumPool[i]) mixed.push(albumPool[i]);
       }
       if(!mixed.length) return;
-      for(var j=0;j<imgs.length;j++) imgs[j].src = hiRes(mixed[j % mixed.length]);
+      var setImg = function(el, src){
+        el.onerror = function(){
+          el.onerror = null;
+          var fb = albumPool[0] || (main && main.picture);
+          if(fb && el.src !== hiRes(fb)) el.src = hiRes(fb);
+        };
+        el.src = hiRes(src);
+      };
+      for(var j=0;j<imgs.length;j++) setImg(imgs[j], mixed[j % mixed.length]);
       var stripPool = mp.length >= 3 ? mp : mixed;
-      for(var k=0;k<strip.length;k++) strip[k].src = hiRes(stripPool[k % stripPool.length]);
+      for(var k=0;k<strip.length;k++) setImg(strip[k], stripPool[k % stripPool.length]);
     }
     window.__fillHomeImgs = function(){ fill(null); };
     fill(pool);
