@@ -290,7 +290,7 @@ const server = http.createServer(async (req, res) => {
     const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "?").split(",")[0];
     // メンバー写真は1画面で人数分（最大13）引くので緩めに
     if (!boardRate("img:" + ip, 90)) { json({ results: [], error: "rate" }, 429); return; }
-    const cacheKey = kind + ":" + q.toLowerCase();
+    const cacheKey = "v3:" + kind + ":" + q.toLowerCase();
     const cached = imgSearchCache.get(cacheKey);
     if (cached && Date.now() - cached.at < 10 * 60 * 1000) { json({ results: cached.results }); return; }
     const shopDomains = ["mercari.com","rakuten.co.jp","amazon.co.jp","amazon.com","weverseshop.io","weverse.io","universal-music.co.jp","tower.jp","hmv.co.jp","qoo10.jp","fril.jp","shopping.yahoo.co.jp","store.line.me","linefriends","bts-official.jp","smglobalshop.com","ygselect.com","jyp.shop","kpopmart","ktown4u.com","yes24.com","aladin.co.kr","suruga-ya.jp","animate-onlineshop.jp","amiami.jp","ebay.com","buyee.jp"];
@@ -319,6 +319,8 @@ const server = http.createServer(async (req, res) => {
       title = String(title || q).slice(0, 120);
       if (!/^https:\/\//.test(link || "") || !/^https:\/\//.test(thumb || "")) return;
       if (containsPersonalInfo(title)) return;
+      // 空港ファッション・報道系は完全除外（グッズ検索以外）
+      if (kind !== "goods" && /airport|incheon|gimpo|departure|arrival|street[ -]?style|fashion[ -]?week|press[ -]?conference|red[ -]?carpet|空港/i.test(title + " " + link)) return;
       const keys = [...imgKeys(thumb, title), ...imgKeys(img, "")];
       if (keys.some((k) => seen.has(k))) return;
       keys.forEach((k) => seen.add(k));
@@ -392,7 +394,7 @@ const server = http.createServer(async (req, res) => {
     // 4) 最終フォールバック: Deezer公式画像（空枠にしない。タイトルにqを含めクライアント判定を通す）
     if (results.length < 8) {
       try {
-        const term = q.replace(/selfie|selca|fansite|airport|concept photo|トレカ|グッズ|公式/gi, "").trim() || q;
+        const term = q.replace(/selfie|selca|fansite|stage|concert|pretty|aesthetic|cute|mirror|instagram|weverse|group photo|concept photo|トレカ|グッズ|公式/gi, "").trim() || q;
         const toks = term.split(/\s+/).filter(Boolean);
         const candidates = [term, toks[0], toks[toks.length - 1]].filter((v, i, a) => v && a.indexOf(v) === i);
         let artists = [];
@@ -429,19 +431,30 @@ const server = http.createServer(async (req, res) => {
       const profileScore = (r) => { const t = r.title.toLowerCase(); let s = 0;
         if (/concept|teaser|profile|official|photoshoot|photo ?shoot|pictorial|season'?s greetings|photo-?folio/.test(t)) s += 30;
         if (/dbkpop|kprofiles|kpopping|pinterest/.test(r.host)) s += 10;
-        if (/selfie|selca|fansite|fancam|instagram|mirror|airport|concert|fanart|drawing/.test(t)) s -= 30;
+        if (/selfie|selca|fansite|fancam|instagram|mirror|concert|fanart|drawing|news|dispatch|press|street|fashion/.test(t)) s -= 40;
         if (/wallpaper|photo ?card|trading|slogan|merch|poster|album cover/.test(t)) s -= 25;
-        if (r.shop === 0) s -= 40; s += Math.min(r.w||0,1200)/60; if (r.w && r.w < 350) s -= 20; return s; };
+        if (r.shop === 0) s -= 40; s += Math.min(r.w||0,2000)/25; if (r.w && r.w < 600) s -= 80; else if (r.w && r.w < 900) s -= 25; if (r.w >= 1200) s += 30; return s; };
       results.sort((a, b) => profileScore(b) - profileScore(a));
     } else if (kind === "candid") {
       const faceScore = (r) => { const t = r.title.toLowerCase(); let s = 0;
-        if (/selfie|selca|fansite|fancam|instagram|insta|twitter|mirror|airport|concert|weverse|behind|daily|update/.test(t)) s += 30;
+        if (/selfie|selca|mirror/.test(t)) s += 35;
+        if (/fansite|fancam|stage|concert|music bank|inkigayo|showcase/.test(t)) s += 30;
+        if (/pretty|aesthetic|cute|beautiful|visual|icon|pfp/.test(t)) s += 20;
+        if (/instagram|insta|twitter|weverse|behind|daily|update/.test(t)) s += 12;
         if (/pinterest|koreaboo|allkpop|soompi|idntimes|dbkpop/.test(r.host)) s += 10;
-        if (/wallpaper|profile|teaser|album|concept photo|photo ?card|trading|slogan|merch|poster|fanart|drawing|edit/.test(t)) s -= 25;
-        if (r.shop === 0) s -= 40; s += Math.min(r.w||0,1200)/60; if (r.w && r.w < 350) s -= 20; return s; };
+        if (/wallpaper|profile|teaser|album|concept photo|photo ?card|trading|slogan|merch|poster|fanart|drawing|edit|news|dispatch|press|street|fashion/.test(t)) s -= 45;
+        if (r.shop === 0) s -= 40; s += Math.min(r.w||0,2000)/25; if (r.w && r.w < 600) s -= 80; else if (r.w && r.w < 900) s -= 25; if (r.w >= 1200) s += 30; return s; };
       results.sort((a, b) => faceScore(b) - faceScore(a));
     } else { results.sort((a, b) => a.shop - b.shop); }
-    const out = results.slice(0, 40).map(({ title, link, thumb, img, host, w, h }) => ({ title, link, thumb, img, host, w, h }));
+    // 画質厳選: 幅が判明していて600px未満の小画像は、候補が足りる限り除外
+    let pool = results;
+    if (kind !== "goods") {
+      const hi = results.filter((r) => !r.w || r.w >= 600);
+      if (hi.length >= 12) pool = hi;
+      const hi2 = pool.filter((r) => !r.w || r.w >= 900);
+      if (hi2.length >= 20) pool = hi2;
+    }
+    const out = pool.slice(0, 40).map(({ title, link, thumb, img, host, w, h }) => ({ title, link, thumb, img, host, w, h }));
     if (out.length) imgSearchCache.set(cacheKey, { at: Date.now(), results: out });
     if (imgSearchCache.size > 200) imgSearchCache.delete(imgSearchCache.keys().next().value);
     json({ results: out });

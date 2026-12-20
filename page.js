@@ -1834,10 +1834,12 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         if(allWords || (normName(mname).length >= 3 && normTitle.indexOf(normName(mname)) !== -1)) score += 50;
         var gWords = groupSearch.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
         if(gWords.some(function(w){ return words.indexOf(w) !== -1; }) || normTitle.indexOf(normName(groupSearch)) !== -1) score += 30;
+        if(/airport|incheon|gimpo|departure|arrival|street style|fashion week|press conference/.test(title) || title.indexOf("空港") !== -1) return -999;
         if(/concept|teaser|profile|official|photoshoot|photo ?shoot|pictorial|photo-?folio/.test(title)) score += 20;
-        if(/selfie|selca|fansite|fancam|instagram|mirror|airport|concert|wallpaper|photo ?card|trading|slogan|merch|fanart/.test(title)) score -= 25;
-        if(r.w) score += Math.min(r.w, 1200) / 60;
-        if(r.w && r.w < 350) score -= 20;
+        if(/selfie|selca|fansite|fancam|instagram|mirror|concert|wallpaper|photo ?card|trading|slogan|merch|fanart|news|dispatch/.test(title)) score -= 25;
+        if(r.w) score += Math.min(r.w, 1600) / 40;
+        if(r.w && r.w < 600) score -= 60;
+        if(r.w && r.w >= 1000) score += 25;
         members.forEach(function(other){
           if(other === mname) return;
           var ow = other.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter(Boolean);
@@ -1861,7 +1863,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         d.appendChild(im); d.appendChild(initial); d.appendChild(document.createTextNode(mname));
         mrow.appendChild(d);
         // v3: ソロ宣材写真用。旧セルカ/Deezerキャッシュは使わない
-        var cacheKey = "krt_member_profile4_" + themeKey + "_" + normName(mname);
+        var cacheKey = "krt_member_profile5_" + themeKey + "_" + normName(mname);
         var usePic = function(pic, thumb){
           if(!pic) return;
           im.style.display = ""; initial.style.display = "none";
@@ -1989,7 +1991,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
           pre.src = coverPic.i;
         }
       };
-      var candidCacheKey = "krt_candid5_" + (themeKey || normKey(main.name));
+      var candidCacheKey = "krt_candid6_" + (themeKey || normKey(main.name));
       var cachedCandid = null;
       try { cachedCandid = JSON.parse(storeGet(candidCacheKey) || "null"); } catch(e){}
       var candidFresh = false;
@@ -2010,21 +2012,29 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
             else if(normKey(names[i]).length >= 4 && normTitle.indexOf(normKey(names[i])) !== -1) hit = true;
           }
           if(!hit) return -999;
+          // 空港ファッション・報道系は完全除外
+          if(/airport|incheon|gimpo|departure|arrival|street style|fashion week|press conference|red carpet/.test(title) || title.indexOf("空港") !== -1) return -999;
           var score = 0;
-          if(/selfie|selca|fansite|fancam|instagram|mirror|airport|concert|weverse|behind|twitter|update|daily|group photo/.test(title)) score += 20;
-          if(/concept|teaser|profile|photoshoot|photo ?shoot|pictorial|album|wallpaper|photo ?card|poster|merch|fanart|drawing/.test(title)) score -= 30;
-          // 原寸URL・大きい画像（高画質）を優先、小さい画像はぼやけるので下げる
-          if(r.img && r.thumb && r.img !== r.thumb) score += 5;
-          if(r.w) score += Math.min(r.w, 1200) / 40;
-          if(r.w && r.w < 400) score -= 25;
+          if(/selfie|selca|mirror/.test(title)) score += 35;
+          if(/fansite|fancam|stage|concert|music bank|inkigayo|showcase/.test(title)) score += 30;
+          if(/pretty|aesthetic|cute|beautiful|visual|icon|pfp/.test(title)) score += 20;
+          if(/instagram|weverse|behind|twitter|update|daily|group photo/.test(title)) score += 12;
+          if(/concept|teaser|profile|photoshoot|photo ?shoot|pictorial|album|wallpaper|photo ?card|poster|merch|fanart|drawing|news|dispatch|press|street|fashion/.test(title)) score -= 45;
+          // 原寸・高解像度を厳しく優先、小さい画像はぼやけるので大きく下げる
+          if(r.img && r.thumb && r.img !== r.thumb) score += 10;
+          if(r.w) score += Math.min(r.w, 2000) / 25;
+          if(r.w && r.w < 600) score -= 80;
+          else if(r.w && r.w < 900) score -= 25;
+          if(r.w && r.w >= 1200) score += 30;
           return score;
         };
-        var queries = [cGroup + " selfie", cGroup + " fansite", cGroup + " airport",
-          cGroup + " group photo", cGroup + " concert fansite", cGroup + " instagram update",
-          cGroup + " weverse selfie", cGroup + " mirror selfie"];
+        var queries = [cGroup + " pretty selfie", cGroup + " fansite stage", cGroup + " aesthetic selfie",
+          cGroup + " concert pretty", cGroup + " group selfie", cGroup + " instagram selfie",
+          cGroup + " weverse selfie", cGroup + " mirror selfie cute"];
         cMembers.forEach(function(mn){
-          queries.push(cGroup + " " + mn + " selfie");
-          queries.push(cGroup + " " + mn + " fansite");
+          queries.push(cGroup + " " + mn + " pretty selfie");
+          queries.push(cGroup + " " + mn + " fansite stage");
+          queries.push(cGroup + " " + mn + " aesthetic");
         });
         var targetPics = needPics + 14; // 枠数＋読み込み失敗時の予備
         var collected = [];
