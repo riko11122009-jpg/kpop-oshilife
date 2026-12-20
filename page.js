@@ -1590,6 +1590,33 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     if(el.complete && el.naturalWidth) fitPersonImg(el);
     return true;
   }
+  // アーティストアイコン（プロフィール／切替アイコン／検索結果）はアー写そのもの。
+  // 読込完了を待たず即座に src を差し替えるので、切替時に前のアーティストの
+  // アイコンが残らない。同じアーティストのアイコン同士は同一表示のため
+  // 写真所有権レジストリには入れず、その代わりホームの写真枠側で
+  // アー写を予約して他枠に同じ写真を使わせない（重複禁止）。
+  function paintArtistIcon(el, u, onFail){
+    if(!el) return false;
+    var pic = hiRes(u);
+    if(!pic) return false;
+    releasePhoto(el);
+    el.__artistIconUrl = pic;
+    el.classList.remove("person-placeholder");
+    el.classList.remove("img-placeholder");
+    el.style.setProperty("object-fit", "cover", "important");
+    el.style.setProperty("object-position", "50% 20%", "important");
+    try { el.fetchPriority = "high"; } catch(e){}
+    el.onload = function(){ if(el.__artistIconUrl === pic) fitPersonImg(el); };
+    el.onerror = function(){
+      if(el.__artistIconUrl !== pic) return;
+      el.__artistIconUrl = "";
+      if(el.getAttribute("src") === pic) el.removeAttribute("src");
+      if(onFail) onFail(pic);
+    };
+    if(el.getAttribute("src") !== pic) el.src = pic;
+    if(el.complete && el.naturalWidth) fitPersonImg(el);
+    return true;
+  }
   // 検索で写真を探して枠を埋める（候補が尽きた枠・読込失敗枠の最終救済）
   function rescuePhotoImg(el, seq, name, themeKey, failed, onSuccess){
     if(!el || el.__rescuing) return;
@@ -2140,6 +2167,10 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     };
     var soloSuffix = soloMember ? "_solo_" + soloMember : "";
     var subject = soloMember ? (groupSearch + " " + soloMember) : groupSearch;
+    // アーティストアイコン用のアー写を最初に予約する。固定写真がアー写と
+    // 同じだった枠は重複禁止のため別写真で埋め直し、アイコンだけがアー写になる。
+    var artistPic = hiRes(main.picture);
+    if(artistPic) mark(artistPic);
 
     // candid枠: コラージュ / ストリップ0,1,2 / アーカイブ
     var slots = [];
@@ -2240,7 +2271,8 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       return f;
     });
 
-    // カバー / アバター / ID も別々の写真にする（アー写の使い回し禁止）
+    // カバー / ID は別々の写真にする。アバター（アーティストアイコン）はアー写で、
+    // アー写は予約済みなので他枠には出ない（重複禁止）。
     var extras = [
       { role: "cover", el: $("coverImg"), cover: true, name: main.name, group: !soloMember,
         fixedKey: "krt_photo_fixed_cover_" + themeKey + soloSuffix, assigned: "" },
@@ -2255,6 +2287,7 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         x.el.__photoCacheKey = x.fixedKey;
       }
       var f = readFixedPhotos([x.fixedKey]);
+      x.fixedUrl = f[0] || "";
       x.hadFixed = !!(f.length && !isUsed(f[0]));
       if(x.el){
         x.el.__photoCachePreserve = x.hadFixed;
@@ -2266,10 +2299,19 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       }
     });
     var avatarExtra = extras[1];
-    if(!avatarExtra.assigned && hiRes(main.picture) && !isUsed(main.picture)
-      && !photoInUse(main.picture, avatarExtra.el)){
-      avatarExtra.assigned = hiRes(main.picture);
-      mark(avatarExtra.assigned);
+    if(artistPic){
+      // アイコンは固定写真よりアー写を優先する。固定キャッシュ自体は
+      // 上書きせず残し（アー写が読めない時の戻り先にする）。
+      if(avatarExtra.assigned && !intersects(avatarExtra.assigned, artistPic)){
+        unmark(avatarExtra.assigned);
+      }
+      avatarExtra.assigned = artistPic;
+      avatarExtra.isArtistIcon = true;
+      avatarExtra.hadFixed = true;
+      if(avatarExtra.el){
+        avatarExtra.el.__photoCachePreserve = true;
+        avatarExtra.el.__photoCacheOverwrite = false;
+      }
     }
 
     // 読込待ちの仮写真が固定割り当てと重なる場合は仮写真だけ外す。
@@ -2310,7 +2352,25 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
           x.hadFixed = true;
         }
       };
-      if(x.cover){
+      if(x.role === "avatar" && x.isArtistIcon){
+        // アイコンはアー写を即時表示（読込待ちで前のアーティストを残さない）
+        var iconPic = cands && cands[0];
+        reserveFixedPhoto(x.el, iconPic);
+        paintArtistIcon(x.el, iconPic, function(){
+          if(stale()) return;
+          unmark(iconPic);
+          x.assigned = "";
+          x.isArtistIcon = false;
+          var fb = x.fixedUrl && !isUsed(x.fixedUrl) ? x.fixedUrl : "";
+          if(fb){
+            x.assigned = fb;
+            mark(fb);
+            paintExtra(x, [fb]);
+          } else {
+            rescuePhotoImg(x.el, photoSeq, x.name, themeKey, [iconPic], save);
+          }
+        });
+      } else if(x.cover){
         setCoverWhenReady(cands, photoSeq, main.name, themeKey, save, function(){});
       } else {
         if(cands && cands[0]) paintPhotoDirect(x.el, cands[0]);
@@ -2323,10 +2383,17 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       }
     };
     extras.forEach(function(x){ if(x.assigned) paintExtra(x, [x.assigned]); });
-    if(!avatarExtra.assigned && !hiRes(main.picture)){
+    if(!artistPic){
+      // アー写が未保存の推しは取得してアイコンに差し替える。
+      // それまでは固定写真を即時表示しておく（空枠・前アーティスト残りを防ぐ）。
       fetchArtistPicture(main, photoSeq).then(function(pic){
-        if(stale() || avatarExtra.assigned || !pic || isUsed(pic)) return;
+        if(stale() || !pic || isUsed(pic)) return;
+        if(avatarExtra.assigned && !intersects(avatarExtra.assigned, pic)){
+          unmark(avatarExtra.assigned);
+        }
         avatarExtra.assigned = pic;
+        avatarExtra.isArtistIcon = true;
+        avatarExtra.hadFixed = true;
         mark(pic);
         paintExtra(avatarExtra, [pic]);
       });
@@ -2620,18 +2687,111 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     };
     runRound(0);
   }
+  // 登録済みアーティストの固定写真・アー写を先読みしておき、
+  // 切替した瞬間にキャッシュから即表示できるようにする。
+  function fixedPhotoUrlsFor(a){
+    var urls = [];
+    var add = function(u){
+      u = hiRes(u);
+      if(u && urls.indexOf(u) === -1) urls.push(u);
+    };
+    if(!a) return urls;
+    add(a.picture);
+    try {
+      var tk = (typeof themeFor === "function") ? themeFor(a.name) : "";
+      if(tk){
+        var solo = (typeof soloMemberFor === "function") ? soloMemberFor(a.name, tk) : "";
+        var suffix = solo ? "_solo_" + solo : "";
+        readFixedPhotos(candidFixedKeys(tk, solo)).forEach(add);
+        ["cover", "avatar", "id"].forEach(function(role){
+          readFixedPhotos(["krt_photo_fixed_" + role + "_" + tk + suffix]).forEach(add);
+        });
+        readFixedPhotos(["krt_photo_fixed_first_" + tk + suffix]).forEach(add);
+        if(tk === "aespa" && !solo) readFixedPhotos(["krt_photo_fixed_first_aespa"]).forEach(add);
+        if(tk === "bts" && !solo){
+          readFixedPhotos(["krt_photo_fixed_log_bts"]).forEach(add);
+          readFixedPhotos(["krt_photo_fixed_venue_bts"]).forEach(add);
+        }
+        for(var i = 0; i < 30; i++){
+          readFixedPhotos(["krt_photo_fixed_slot_" + tk + suffix + "_" + i]).forEach(add);
+        }
+        var mems = (typeof MEMBERS !== "undefined" && MEMBERS[tk]) || [];
+        (solo ? [solo] : mems).forEach(function(m){
+          readFixedPhotos(memberFixedKeys(tk, m, solo)).forEach(add);
+        });
+      }
+      readFixedPhotos(["krt_photo_fixed_switch_" + String(a.id)]).forEach(add);
+      readFixedPhotos(["krt_photo_fixed_oshi_" + String(a.id)]).forEach(add);
+    } catch(e){}
+    return urls;
+  }
+  function preloadArtistPhotos(a, pri){
+    fixedPhotoUrlsFor(a).forEach(function(u){ preloadImg(u, pri || "low"); });
+  }
+  // 固定写真が揃っていない登録済みアーティストは、切替前に画像検索結果も
+  // 温めておく（切替時に検索待ちで空枠にならない）。現在の表示を邪魔しない
+  // ようアイドル時に1件ずつ直列で取り、結果は fetchImgSearch のキャッシュに残る。
+  var __prefetchKey = "";
+  function prefetchArtistPools(list){
+    var chain = Promise.resolve();
+    list.forEach(function(a){
+      chain = chain.then(function(){
+        try {
+          var tk = (typeof themeFor === "function") ? themeFor(a.name) : "";
+          var solo = tk && typeof soloMemberFor === "function" ? soloMemberFor(a.name, tk) : "";
+          var groupSearch = (typeof GROUP_SEARCH !== "undefined" && GROUP_SEARCH[tk]) || a.name;
+          var fixedCandid = tk ? readFixedPhotos(candidFixedKeys(tk, solo)) : [];
+          var mems = (typeof MEMBERS !== "undefined" && MEMBERS[tk]) || [];
+          var queries = [];
+          if(fixedCandid.length < 29){
+            if(solo){
+              var subject = groupSearch + " " + solo;
+              queries.push(["candid", subject + " selfie pretty portrait"]);
+              queries.push(["candid", subject + " fansite stage portrait"]);
+              queries.push(["candid", subject + " mirror selfie"]);
+              queries.push(["candid", subject + " photo"]);
+            } else {
+              if(tk === "aespa") queries.push(["candid", "aespa 2025 group selfie pretty portrait"]);
+              queries.push(["candid", groupSearch + " group photo selfie"]);
+              queries.push(["candid", groupSearch + " selfie pretty portrait"]);
+              queries.push(["candid", groupSearch + " fansite stage group portrait"]);
+              queries.push(["candid", groupSearch + " members aesthetic selfie"]);
+            }
+          }
+          (solo ? [solo] : mems).forEach(function(m){
+            if(tk && !readFixedPhotos(memberFixedKeys(tk, m, solo)).length){
+              queries.push(["profile", groupSearch + " " + m]);
+            }
+          });
+          var seq = Promise.resolve();
+          queries.forEach(function(pair){
+            seq = seq.then(function(){
+              return fetchImgSearch(pair[0], pair[1], undefined, 0).catch(function(){ return []; });
+            });
+          });
+          return seq;
+        } catch(e){ return null; }
+      });
+    });
+    return chain;
+  }
   var __preloadKey = "";
   function preloadOshiPhotos(){
     try {
       var cur = (typeof currentOshi === "function") ? currentOshi() : null;
-      if(cur && hiRes(cur.picture)) preloadImg(hiRes(cur.picture), "high");
-      var key = oshiList.map(function(a){ return String(a.id); }).join(",");
+      if(cur) preloadArtistPhotos(cur, "high");
+      var key = oshiList.map(function(a){ return String(a.id) + ":" + hiRes(a.picture); }).join(",");
       if(__preloadKey === key) return;
       __preloadKey = key;
+      var others = oshiList.filter(function(a){
+        return !cur || String(a.id) !== String(cur.id);
+      });
       var rest = function(){
-        oshiList.forEach(function(a){
-          if(hiRes(a.picture)) preloadImg(hiRes(a.picture), cur && String(a.id) === String(cur.id) ? "high" : "low");
-        });
+        others.forEach(function(a){ preloadArtistPhotos(a, "low"); });
+        if(others.length && __prefetchKey !== key){
+          __prefetchKey = key;
+          prefetchArtistPools(others);
+        }
       };
       if(window.requestIdleCallback) window.requestIdleCallback(rest, { timeout: 2000 });
       else setTimeout(rest, 600);
@@ -3089,24 +3249,34 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       btn.type = "button";
       btn.className = "oshi-sw" + (String(a.id)===String(oshiMainId) ? " main" : "") + (String(a.id)===String(oshiCurrentId) ? " sel" : "");
       var img = document.createElement("img"); img.decoding = "async"; img.alt = a.name;
-      img.__photoCacheKey = "krt_photo_fixed_switch_" + String(a.id);
-      var switchFixed = readFixedPhotos([img.__photoCacheKey]);
+      // 切替アイコンはアー写。固定キャッシュはアー写が無い/読めない時の戻り先で、
+      // 救済写真で上書きしないようキャッシュキーは付けない。
+      img.__photoCacheKey = "";
+      var switchFixed = readFixedPhotos(["krt_photo_fixed_switch_" + String(a.id)]);
       btn.appendChild(img);
       btn.appendChild(document.createTextNode(a.name));
       box.appendChild(btn);
-      applyPersonImgEl(img, switchFixed[0] || a.picture, a.name, themeFor(a.name),
-        ((typeof GROUP_SEARCH !== "undefined" && GROUP_SEARCH[themeFor(a.name)]) || a.name) + " photo");
-      if(!hiRes(a.picture)) (function(artist, imgEl){
-        fetchArtistPicture(artist, homePhotoSeq).then(function(pic){
-          if(pic && imgEl.isConnected) applyPersonImgEl(imgEl, pic, artist.name, themeFor(artist.name),
-            ((typeof GROUP_SEARCH !== "undefined" && GROUP_SEARCH[themeFor(artist.name)]) || artist.name) + " photo");
-        });
-      })(a, img);
+      (function(artist, imgEl, fixed){
+        var rescueQ = ((typeof GROUP_SEARCH !== "undefined" && GROUP_SEARCH[themeFor(artist.name)]) || artist.name) + " photo";
+        var paintIcon = function(pic){
+          return paintArtistIcon(imgEl, pic, function(){
+            if(imgEl.isConnected) applyPersonImgEl(imgEl, fixed[0] || "", artist.name, themeFor(artist.name), rescueQ);
+          });
+        };
+        if(!paintIcon(hiRes(artist.picture))){
+          if(fixed[0]) applyPersonImgEl(imgEl, fixed[0], artist.name, themeFor(artist.name), rescueQ);
+          fetchArtistPicture(artist, homePhotoSeq).then(function(pic){
+            if(pic && imgEl.isConnected) paintIcon(pic);
+          });
+        }
+      })(a, img, switchFixed);
       if(String(a.id)===String(oshiCurrentId) || String(a.id)===String(oshiMainId)){
         var sm = document.createElement("small");
         sm.textContent = String(a.id)===String(oshiCurrentId) ? "選択中" : "メイン推し";
         btn.appendChild(sm);
       }
+      // 押した瞬間からそのアーティストの写真を先読みし、切替表示を即時にする
+      btn.addEventListener("pointerdown", function(){ preloadArtistPhotos(a, "high"); }, { passive: true });
       btn.addEventListener("click", function(){ oshiCurrentId = String(a.id); saveOshi(); renderHome(); renderOshi(); });
     });
     var add = document.createElement("button");
@@ -3467,15 +3637,23 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         results.forEach(function(r){
           var btn = document.createElement("button"); btn.type = "button"; btn.className = "artist-result";
           var img = document.createElement("img"); img.alt = r.name;
-          img.__photoCacheKey = "krt_photo_fixed_search_" + String(r.id);
-          var searchFixed = readFixedPhotos([img.__photoCacheKey]);
+          // 検索結果のアイコンもアー写を即時表示する
+          img.__photoCacheKey = "";
+          var searchFixed = readFixedPhotos(["krt_photo_fixed_search_" + String(r.id)]);
           btn.appendChild(img); btn.appendChild(document.createTextNode(r.name));
           box.appendChild(btn);
-          applyPersonImgEl(img, searchFixed[0] || r.picture, r.name, themeFor(r.name),
-            ((typeof GROUP_SEARCH !== "undefined" && GROUP_SEARCH[themeFor(r.name)]) || r.name) + " photo");
+          (function(result, imgEl, fixed){
+            var rescueQ = ((typeof GROUP_SEARCH !== "undefined" && GROUP_SEARCH[themeFor(result.name)]) || result.name) + " photo";
+            if(!paintArtistIcon(imgEl, result.picture, function(){
+              if(imgEl.isConnected) applyPersonImgEl(imgEl, fixed[0] || "", result.name, themeFor(result.name), rescueQ);
+            })){
+              applyPersonImgEl(imgEl, fixed[0] || "", result.name, themeFor(result.name), rescueQ);
+            }
+          })(r, img, searchFixed);
           btn.addEventListener("click", function(){
-            var exists = oshiList.some(function(x){ return String(x.id)===String(r.id); });
-            if(!exists) oshiList.push({ id:r.id, name:r.name, picture:hiRes(r.picture) });
+            var existing = oshiList.filter(function(x){ return String(x.id)===String(r.id); })[0];
+            if(!existing) oshiList.push({ id:r.id, name:r.name, picture:hiRes(r.picture) });
+            else if(hiRes(r.picture)) existing.picture = hiRes(r.picture);
             if(!oshiMainId) oshiMainId = String(r.id);
             oshiCurrentId = String(r.id);
             saveOshi(); releasePhotosIn(box); box.innerHTML = ""; $("artistQuery").value = "";
@@ -3535,6 +3713,9 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       el.__imgToken = (el.__imgToken || 0) + 1;
       el.removeAttribute("src");
     });
+    // アーティストアイコンは切替の最初にアー写へ差し替える（即時切替）。
+    // assignHomePhotos 側でも同じアー写を予約・表示するので重複しない。
+    if(interimPic) paintArtistIcon($("profAvatar"), interimPic, null);
     $("memberRow").innerHTML = ""; $("badgeRow").innerHTML = "";
     var now = new Date();
     var months = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
@@ -3617,7 +3798,14 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     $("lifeScreen").classList.toggle("hidden", tab!=="life");
     if(tab==="home"){ var curHome = currentOshi(); if(homeRenderedFor !== (curHome ? String(curHome.id) : "")) renderHome(); }
     else if(tab==="oshi"){ applyTheme(); renderOshi(); }
-    else if(tab==="life" && !lifeCur) openLife("compat");
+    else if(tab==="life"){
+      // アーティスト切替後は推し活タブも今のアーティストで描き直す
+      // （前のアーティストの画像・内容を残さない）
+      var curLife = currentOshi();
+      var curLifeId = curLife ? String(curLife.id) : "";
+      if(!lifeCur) openLife("compat");
+      else if(lifeRenderedFor !== curLifeId) openLife(lifeCur);
+    }
     window.scrollTo(0,0);
   }
   Array.prototype.forEach.call(document.querySelectorAll("[data-oshi-menu]"), function(btn){
@@ -3833,6 +4021,7 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
   function boardDel(id){ return fetch("/api/board",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({del:id,token:lifeToken()})}).then(function(r){return r.json();}); }
   var LIFE_MENU=[["compat","✦","推し相性診断"],["count","✦","カウントダウン"],["trade","✦","トレカ交換"],["gacha","♪","今日の推し曲"],["checkin","✦","現場チェックイン"],["cal","✦","推し活カレンダー"],["goods","✦","欲しいもの"],["vote","✦","投票ランキング"],["qbox","✦","匿名質問箱"],["korean","✦","韓国語フレーズ"],["ticket","✦","当落報告"],["comeback","✦","カムバカレンダー"],["deadline","✦","締切リマインダー"],["collection","✦","所持チェック"],["log","✦","参戦ログ"],["since","♡","推し歴・年表"],["chant","♪","掛け声練習"],["share","✦","シェア画像"],["letter","✎","ファンレター帳"],["godpart","▶","神パート帳"],["versions","✦","バージョン比較"],["lore","✦","世界観マップ"],["money","✦","推し活家計簿"],["packing","✦","持ち物リスト"],["venue","✦","会場メモ"]];
   var lifeCur="";
+  var lifeRenderedFor="__none__";
   LIFE_MENU.forEach(function(m){
     var b=document.createElement("button"); b.type="button"; b.className="life-btn"; b.setAttribute("data-life",m[0]);
     b.innerHTML="<span class='ic'>"+m[1]+"</span>"+m[2];
@@ -3841,6 +4030,8 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
   });
   function openLife(key){
     lifeCur=key;
+    var curLifeArtist = (typeof currentOshi === "function") ? currentOshi() : null;
+    lifeRenderedFor = curLifeArtist ? String(curLifeArtist.id) : "";
     Array.prototype.forEach.call(document.querySelectorAll("[data-life]"),function(b){ b.classList.toggle("on",b.getAttribute("data-life")===key); });
     ({compat:lifeCompat,count:lifeCount,trade:lifeTrade,gacha:lifeGacha,checkin:lifeCheckin,cal:lifeCal,goods:lifeGoods,vote:lifeVote,qbox:lifeQbox,korean:lifeKorean,ticket:lifeTicket,comeback:lifeComeback,deadline:lifeDeadline,collection:lifeCollection,log:lifeLog,since:lifeSince,chant:lifeChant,share:lifeShare,letter:lifeLetter,godpart:lifeGodpart,versions:lifeVersions,lore:lifeLore,money:lifeMoney,packing:lifePacking,venue:lifeVenue}[key]||function(){})();
     renderLifeCatTabs(key);
