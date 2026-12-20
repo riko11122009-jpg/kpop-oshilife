@@ -1,6 +1,16 @@
 // K-POP OSHI LIFE - 推し活特化（単一プロセス・メモリ内状態）
 import http from "node:http";
+import zlib from "node:zlib";
+import crypto from "node:crypto";
 import { PAGE_HTML } from "./page.js";
+
+// 接続高速化: HTML(約612KB)を起動時に一度だけ圧縮しておく。
+// 無圧縮612KB -> brotli約134KB / gzip約160KB。再訪時はETag再検証で304(ほぼ0バイト)。
+const PAGE_BUF = Buffer.from(PAGE_HTML);
+const PAGE_BR = zlib.brotliCompressSync(PAGE_BUF, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 9 } });
+const PAGE_GZ = zlib.gzipSync(PAGE_BUF, { level: 9 });
+const PAGE_ETAG = '"' + crypto.createHash("sha1").update(PAGE_BUF).digest("hex").slice(0, 20) + '"';
+const CACHEABLE_GET = new Set(["/api/music", "/api/artistsearch", "/api/artist", "/api/imgsearch", "/api/album", "/api/ytsearch", "/api/youtube"]);
 
 const PORT = process.env.PORT || 3000;
 
@@ -4489,8 +4499,26 @@ const TWICE_USER_PHOTOS = {
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://localhost");
   const json = (obj, status = 200) => {
-    res.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
-    res.end(JSON.stringify(obj));
+    const body = Buffer.from(JSON.stringify(obj));
+    const cacheable = status === 200 && req.method === "GET" && CACHEABLE_GET.has(url.pathname);
+    const headers = {
+      "Content-Type": "application/json; charset=utf-8",
+      // 検索系GETは5分ブラウザキャッシュ+裏で再検証(切替の往復が即返る)。投稿/投票/掲示板等は従来どおりno-store。
+      "Cache-Control": cacheable ? "public, max-age=300, stale-while-revalidate=3600" : "no-store",
+      "Vary": "Accept-Encoding",
+    };
+    const ae = String(req.headers["accept-encoding"] || "");
+    const send = (buf, enc) => {
+      if (enc) headers["Content-Encoding"] = enc;
+      headers["Content-Length"] = buf.length;
+      res.writeHead(status, headers);
+      res.end(req.method === "HEAD" ? undefined : buf);
+    };
+    if (body.length > 1500 && /\bbr\b/.test(ae)) {
+      zlib.brotliCompress(body, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 4 } }, (e, out) => send(e ? body : out, e ? "" : "br"));
+    } else if (body.length > 1500 && /\bgzip\b/.test(ae)) {
+      zlib.gzip(body, { level: 6 }, (e, out) => send(e ? body : out, e ? "" : "gzip"));
+    } else send(body, "");
   };
   if (Object.prototype.hasOwnProperty.call(TWICE_USER_PHOTOS, url.pathname)) {
     const body = TWICE_USER_PHOTOS[url.pathname];
@@ -4502,9 +4530,24 @@ const server = http.createServer(async (req, res) => {
     res.end(req.method === "HEAD" ? undefined : body);
     return;
   }
-  if (url.pathname === "/") {
-    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
-    res.end(PAGE_HTML);
+  if (url.pathname === "/" || url.pathname === "/index.html") {
+    // no-cache=毎回再検証するが、変わってなければ304で本文なし。更新直後はETagが変わるので必ず新しい版が出る。
+    const headers = {
+      "Content-Type": "text/html; charset=utf-8",
+      "Cache-Control": "no-cache",
+      "ETag": PAGE_ETAG,
+      "Vary": "Accept-Encoding",
+    };
+    if (String(req.headers["if-none-match"] || "").includes(PAGE_ETAG)) {
+      res.writeHead(304, headers); res.end(); return;
+    }
+    const ae = String(req.headers["accept-encoding"] || "");
+    let body = PAGE_BUF;
+    if (/\bbr\b/.test(ae)) { body = PAGE_BR; headers["Content-Encoding"] = "br"; }
+    else if (/\bgzip\b/.test(ae)) { body = PAGE_GZ; headers["Content-Encoding"] = "gzip"; }
+    headers["Content-Length"] = body.length;
+    res.writeHead(200, headers);
+    res.end(req.method === "HEAD" ? undefined : body);
     return;
   }
   // 推し活掲示板・投票（メモリ保持）
@@ -5443,4 +5486,8 @@ const server = http.createServer(async (req, res) => {
   json({ error: "not found" }, 404);
 });
 
+// 接続を使い回せるようkeep-aliveを長めに。APIの連続fetchで毎回TLSを張り直さない。
+server.keepAliveTimeout = 75000;
+server.headersTimeout = 80000;
+server.on("connection", (socket) => { try { socket.setNoDelay(true); } catch {} });
 server.listen(PORT, () => console.log("listening on " + PORT));

@@ -5,6 +5,9 @@ export const PAGE_HTML = `<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>K-POP OSHI LIFE | 推し活ぜんぶ入り</title>
+<link rel="preconnect" href="https://cdn-images.dzcdn.net" crossorigin>
+<link rel="preconnect" href="https://i.ytimg.com">
+<link rel="dns-prefetch" href="https://th.bing.com">
 <meta name="description" content="推しページ、相性診断、トレカ交換、カウントダウンなど、K-POP推し活がぜんぶ入ったファンメイドサイトです。">
 <style>
 :root{
