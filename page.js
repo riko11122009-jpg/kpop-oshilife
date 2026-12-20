@@ -1694,6 +1694,17 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       if(group) addQ(group + " " + soloMember + " selfie portrait");
       addQ(soloMember + " selfie portrait");
     }
+    // TWICE最初の1枚の救済も厳格判定＋旧写真の再使用禁止で探す
+    var twiceFirstStrict = !!(el.__twiceFirstStrict && !soloMember);
+    if(twiceFirstStrict){
+      memberName = "";
+      queries = [];
+      TWICE_FIRST_QUERIES.forEach(addQ);
+      (el.__bannedPhotoUrls || []).forEach(function(u){
+        bad[hiRes(u)] = 1;
+        photoKeys(u).forEach(function(k){ bad[k] = 1; });
+      });
+    }
     // V / RM / K 等の短い名前は本名・別名のクエリの方が候補が集まる
     var rescueAlias = (memberName && typeof longAliasFor === "function")
       ? longAliasFor(themeKey, memberName) : "";
@@ -1722,7 +1733,8 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     var finish = function(){
       el.__rescuing = false;
       if(stale()) return;
-      var fb = fallbackPhotoFor(themeKey, failed, el, soloMember);
+      // TWICE最初の1枚は覚えた写真プール（旧・別人写真が混ざりうる）に落とさない
+      var fb = twiceFirstStrict ? "" : fallbackPhotoFor(themeKey, failed, el, soloMember);
       if(fb && paintPhotoDirect(el, fb)){ succeed(fb); return; }
       // 写真が1枚も無い時は間隔を空けて数回再試行する（文字・空枠で終わらせない）
       el.__rescueAttempts = (el.__rescueAttempts || 0) + 1;
@@ -1744,7 +1756,9 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         });
         var collectCands = function(strict){
           orderedRes.forEach(function(r){
-            if(typeof titleIdentityOk === "function"
+            if(twiceFirstStrict){
+              if(!twiceFirstIdentityOk(r)) return;
+            } else if(typeof titleIdentityOk === "function"
               && !(strict ? titleIdentityOk(r, themeKey, memberName, soloMember)
                           : relaxedIdentityOk(r, themeKey, memberName, soloMember))) return;
             recordPhotoMeta(hiRes(r && (r.img || r.thumb)), r && r.title, themeKey, soloMember || memberName);
@@ -2212,6 +2226,41 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     if(groupTitleHit(raw, t, themeKey) || ownHits.length) return true;
     return false;
   }
+  // TWICE最初の1枚（コラージュ）専用の厳格判定: 「twice」は一般英単語でも
+  // あるため、グループ名だけのタイトルでは別グループ（ITZY/NMIXX等と一緒の
+  // 写真やME:I等）が混ざった。TWICE/트와이스＋集合写真を示す語があり、
+  // 他グループ名が入っていない候補だけを最初の1枚に使う。他の枠は従来どおり。
+  var TWICE_FIRST_QUERIES = [
+    "TWICE ot9 group selfie",
+    "TWICE members group selca",
+    "트와이스 단체사진",
+    "TWICE group photo JYP Nayeon Jeongyeon Momo Sana Jihyo Mina Dahyun Chaeyoung Tzuyu",
+    "TWICE 9 members group photo"
+  ];
+  function twiceFirstIdentityOk(result){
+    var title = String((result && result.title) || "");
+    if(/ photo [0-9]+$/.test(title)) return false;
+    var raw = (title + " " + ((result && result.host) || "")).toLowerCase();
+    var words = raw.split(/[^a-z0-9]+/);
+    var others = ["itzy","nmixx","niziu","aespa","blackpink","newjeans","lesserafim",
+      "illit","babymonster","kep1er","stayc","mamamoo","katseye","riize","seventeen",
+      "enhypen","bts","txt","ive","xg"];
+    for(var i = 0; i < others.length; i++){
+      if(words.indexOf(others[i]) !== -1) return false;
+    }
+    if(raw.indexOf("me:i") !== -1 || raw.indexOf("le sserafim") !== -1
+      || raw.indexOf("red velvet") !== -1 || raw.indexOf("stray kids") !== -1
+      || raw.indexOf("kiss of life") !== -1) return false;
+    if(words.indexOf("twice") === -1 && raw.indexOf("트와이스") === -1) return false;
+    // 一般英単語としての twice（think twice / twice as nice 等）は本人ではない
+    if(raw.indexOf("think twice") !== -1 || raw.indexOf("twice as") !== -1
+      || raw.indexOf("twice a ") !== -1 || raw.indexOf("twice the") !== -1) return false;
+    return raw.indexOf("ot9") !== -1 || raw.indexOf("0t9") !== -1
+      || raw.indexOf("group photo") !== -1 || raw.indexOf("group selfie") !== -1
+      || raw.indexOf("group selca") !== -1 || raw.indexOf("group picture") !== -1
+      || raw.indexOf("단체") !== -1 || raw.indexOf("all members") !== -1
+      || raw.indexOf("9 members") !== -1 || raw.indexOf("members group") !== -1;
+  }
   // 写真を選んだ時のタイトルを覚えておき、固定写真が本人でないと
   // 分かった枠だけを次回選び直す（他の固定写真・位置は維持）。
   function recordPhotoMeta(u, title, themeKey, mname){
@@ -2298,11 +2347,12 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
   }
   // 候補を複数取る（1枚目が読込失敗しても次候補で写真にできるように）。
   // relaxed=true の時は本人判定を緩めて、検索クエリに合った候補も使う。
-  function pickPhotos(results, used, themeKey, mname, banned, limit, relaxed, soloMember){
+  function pickPhotos(results, used, themeKey, mname, banned, limit, relaxed, soloMember, strictFirst){
     var out = [];
     var localSeen = {};
     var take = function(r, mode){
       if(out.length >= limit) return;
+      if(strictFirst && !twiceFirstIdentityOk(r)) return;
       if(mode === true && !titleIdentityOk(r, themeKey, mname, soloMember)) return;
       if(mode === "relaxed" && !relaxedIdentityOk(r, themeKey, mname, soloMember)) return;
       var u = hiRes(r && (r.img || r.thumb));
@@ -2477,6 +2527,8 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       slot.el.__personName = slot.name;
       slot.el.__personTheme = themeKey;
       slot.el.__soloMember = soloMember || "";
+      slot.el.__twiceFirstStrict = false;
+      slot.el.__bannedPhotoUrls = [];
       slot.el.__rescuing = false;
       slot.el.__rescueAttempts = 0;
     });
@@ -2497,16 +2549,34 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     // 無ければ従来のcandid並びの同じ位置を使う（位置をずらさない）。
     // コラージュ1枚目の固定もここで先に確保し、メンバー/カバー等に
     // 先取りされて別の写真に変わらないようにする。
+    // TWICE最初の1枚は別人写真が固定されていたため、旧固定（first/candid先頭/
+    // 枠別）は使わず、厳格判定で選び直した写真だけを v2 キーに固定する。
+    // 他の枠の固定・位置は一切変えない。
+    var twiceFirst = themeKey === "twice" && !soloMember;
     var firstFixedEarly = readFixedPhotos(
-      themeKey === "aespa" && !soloMember
+      twiceFirst ? ["krt_photo_fixed_first_twice_v2"]
+      : themeKey === "aespa" && !soloMember
         ? ["krt_photo_fixed_first_aespa", "krt_photo_fixed_first_" + themeKey + soloSuffix]
         : ["krt_photo_fixed_first_" + themeKey + soloSuffix]);
+    var twiceOldFirstUrls = [];
+    var twiceOldFirstBanned = {};
+    if(twiceFirst && !firstFixedEarly.length){
+      [readFixedPhotos(["krt_photo_fixed_first_twice"])[0] || "",
+       candidAt(0), readFixedPhotos([slotFixedKey(0)])[0] || ""].forEach(function(u){
+        if(u && twiceOldFirstUrls.indexOf(u) === -1) twiceOldFirstUrls.push(u);
+      });
+      twiceOldFirstUrls.forEach(function(u){
+        photoKeys(u).forEach(function(k){ twiceOldFirstBanned[k] = 1; });
+      });
+    }
     var slotDropped = slots.map(function(){ return false; });
     slots.forEach(function(slot, idx){
       var perSlot = readFixedPhotos([slotFixedKey(idx)])[0] || "";
       // 「固定」と言った時の並び（first固定・candid固定）を最優先する。
       // 枠別固定は後から作られた補助なので、元の固定が無い枠だけに使う。
-      var choices = idx === 0
+      var choices = (idx === 0 && twiceFirst)
+        ? [firstFixedEarly[0] || ""]
+        : idx === 0
         ? [firstFixedEarly[0] || "", candidAt(idx), perSlot]
         : [candidAt(idx), perSlot];
       for(var ci = 0; ci < choices.length; ci++){
@@ -2520,6 +2590,17 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       }
       slot.fixedUrl = assigned[idx] || "";
     });
+    if(twiceFirst && slots[0].el){
+      slots[0].el.__twiceFirstStrict = true;
+      slots[0].el.__bannedPhotoUrls = twiceOldFirstUrls.slice();
+      slots[0].el.__rescueQuery = TWICE_FIRST_QUERIES[0];
+      if(!firstFixedEarly.length){
+        slots[0].el.__photoCacheKey = "krt_photo_fixed_first_twice_v2";
+        slots[0].el.__photoCachePreserve = false;
+        slots[0].el.__photoCacheOverwrite = true;
+        if(twiceOldFirstUrls.length) slotDropped[0] = true;
+      }
+    }
 
     // メンバー固定（重複・禁止写真は使わず再検索へ）
     var memberFixedRaw = members.map(function(mname){
@@ -2847,7 +2928,11 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         storeSet(candidFixedKeys(themeKey, soloMember)[0], JSON.stringify(merged));
       }
       if(loadedUrl[0] && !firstFixedEarly.length){
-        storeSet("krt_photo_fixed_first_" + themeKey + soloSuffix, JSON.stringify([loadedUrl[0]]));
+        if(twiceFirst){
+          storeSet("krt_photo_fixed_first_twice_v2", JSON.stringify([loadedUrl[0]]));
+        } else {
+          storeSet("krt_photo_fixed_first_" + themeKey + soloSuffix, JSON.stringify([loadedUrl[0]]));
+        }
         if(themeKey === "aespa" && !soloMember){
           storeSet("krt_photo_fixed_first_aespa", JSON.stringify([loadedUrl[0]]));
         }
@@ -2870,6 +2955,9 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         loadedUrl[i] = url;
         assigned[i] = url;
         settled[i] = true;
+        if(i === 0 && twiceFirst && url && !firstFixedEarly.length){
+          try { storeSet("krt_photo_fixed_first_twice_v2", JSON.stringify([url])); } catch(e){}
+        }
         // 元の固定が無い枠だけ枠別に固定する（元の固定を補助キーで上書きしない）
         if(!candidAt(i) && !(i === 0 && firstFixedEarly.length)
           && !readFixedPhotos([slotFixedKey(i)]).length){
@@ -2885,6 +2973,9 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
           loadedUrl[i] = url || "";
           assigned[i] = url || "";
           settled[i] = true;
+          if(i === 0 && twiceFirst && url && !firstFixedEarly.length){
+            try { storeSet("krt_photo_fixed_first_twice_v2", JSON.stringify([url])); } catch(e){}
+          }
           trySave();
         });
       }, slot.name, themeKey);
@@ -2893,6 +2984,51 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       if(assigned[i]) paintSlot(i, [assigned[i]]);
     });
 
+    // TWICE最初の1枚だけ専用の厳格検索で選び直す（他枠の検索・固定は従来どおり）。
+    // 旧写真は禁止リストで再使用せず、他枠で使用中の写真も重複させない。
+    if(twiceFirst && !assigned[0]){
+      var twiceQi = 0;
+      var twiceNext = function(){
+        if(stale() || assigned[0]) return;
+        if(twiceQi >= TWICE_FIRST_QUERIES.length){
+          rescuePhotoImg(slots[0].el, photoSeq, slots[0].name, themeKey,
+            twiceOldFirstUrls.slice(), function(url){
+              if(url && !isUsed(url)) mark(url);
+              loadedUrl[0] = url || "";
+              assigned[0] = url || "";
+              settled[0] = true;
+              if(url && !firstFixedEarly.length){
+                try { storeSet("krt_photo_fixed_first_twice_v2", JSON.stringify([url])); } catch(e){}
+              }
+              trySave();
+            });
+          return;
+        }
+        fetchImgSearch("candid", TWICE_FIRST_QUERIES[twiceQi++], photoSeq, 1)
+          .then(function(results){
+            if(stale() || assigned[0]) return;
+            // ウォッチドッグの厳格救済が先に埋めた場合はその写真を採用する
+            var already = slots[0].el && slots[0].el.__photoUrl;
+            if(already && !twiceOldFirstBanned[photoKey(already)]){
+              if(!isUsed(already)) mark(already);
+              loadedUrl[0] = already;
+              assigned[0] = already;
+              settled[0] = true;
+              if(!firstFixedEarly.length){
+                try { storeSet("krt_photo_fixed_first_twice_v2", JSON.stringify([already])); } catch(e){}
+              }
+              trySave();
+              return;
+            }
+            var cands = pickPhotos(results, used, themeKey, "",
+              twiceOldFirstBanned, 4, false, "", true);
+            if(!cands.length){ twiceNext(); return; }
+            assigned[0] = cands[0];
+            paintSlot(0, cands);
+          }).catch(function(){ twiceNext(); });
+      };
+      twiceNext();
+    }
     var missingIdx = function(){
       return slots.map(function(slot, i){ return assigned[i] ? -1 : i; })
         .filter(function(i){ return i >= 0; });
@@ -2937,6 +3073,7 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     };
     var fillOnce = function(){
       missingIdx().forEach(function(idx){
+        if(idx === 0 && twiceFirst) return; // 最初の1枚は専用の厳格検索だけ
         var cands = collect(slots[idx], false);
         if(!cands.length) cands = collect(slots[idx], true);
         if(cands.length){
@@ -3021,6 +3158,7 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       if(ri >= rounds.length){
         // 最後まで既出写真は再利用しない。救済検索で未使用写真を探す。
         missingIdx().forEach(function(idx){
+          if(idx === 0 && twiceFirst) return; // 最初の1枚は専用の厳格検索だけ
           rescuePhotoImg(slots[idx].el, photoSeq, slots[idx].name, themeKey, [], function(url){
             if(url && !isUsed(url)) mark(url);
             loadedUrl[idx] = url || "";
@@ -3076,6 +3214,7 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         });
         readFixedPhotos(["krt_photo_fixed_first_" + tk + suffix]).forEach(add);
         if(tk === "aespa" && !solo) readFixedPhotos(["krt_photo_fixed_first_aespa"]).forEach(add);
+        if(tk === "twice" && !solo) readFixedPhotos(["krt_photo_fixed_first_twice_v2"]).forEach(add);
         if(tk === "bts" && !solo){
           readFixedPhotos(["krt_photo_fixed_log_bts"]).forEach(add);
           readFixedPhotos(["krt_photo_fixed_venue_bts"]).forEach(add);
