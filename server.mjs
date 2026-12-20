@@ -108,6 +108,7 @@ function containsBlockedTradeInfo(text) {
 const boardRateMap = new Map();
 const imgSearchCache = new Map();
 const imgSearchInflight = new Map(); // 同じ検索の同時実行を1つにまとめる
+let bingDownUntil = 0; // Bingが落ちている間は毎回直列タイムアウトを待たない
 const gachaCache = new Map(); // artistId -> {at, pool, albums}
 function boardRate(ip, limit = 10){
   const now=Date.now();
@@ -5102,7 +5103,7 @@ const server = http.createServer(async (req, res) => {
     const isJungkookCandid = kind === "candid" && /jungkook|jung kook/i.test(q);
     const cached = imgSearchCache.get(cacheKey);
     // キャッシュがあればレート制限に数えず即返す（写真枠を空にしない）
-    if (cached && Date.now() - cached.at < 60 * 60 * 1000) { json({ results: cached.results }); return; }
+    if (cached && Date.now() - cached.at < 6 * 60 * 60 * 1000) { json({ results: cached.results }); return; }
     // メンバー写真は1画面で人数分（最大13）+救済検索を引くので緩めに。
     // 制限に当たっても古いキャッシュがあれば空ではなくそれを返す
     // 同じクエリが実行中なら、その結果を待って返す（上流を二重に叩かない）
@@ -5177,8 +5178,8 @@ const server = http.createServer(async (req, res) => {
     };
     const UA_DESK = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36";
     const UA_MOB = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1";
-    const fetchText = async (u, ua, ref) => {
-      const res = await fetch(u, { headers: { "User-Agent": ua, "Accept-Language": "ja,en;q=0.8", ...(ref ? { Referer: ref } : {}) }, signal: AbortSignal.timeout(3500) });
+    const fetchText = async (u, ua, ref, timeoutMs = 3000) => {
+      const res = await fetch(u, { headers: { "User-Agent": ua, "Accept-Language": "ja,en;q=0.8", ...(ref ? { Referer: ref } : {}) }, signal: AbortSignal.timeout(timeoutMs) });
       if (!res.ok) throw new Error("http " + res.status);
       return res.text();
     };
@@ -5192,7 +5193,9 @@ const server = http.createServer(async (req, res) => {
       }
     };
     const fetchBing = async (query, target = 24) => {
+      if (Date.now() < bingDownUntil) return;
       const before = results.length;
+      let tried = 0, threw = 0;
       for (const [u, ua] of [
         ["https://www.bing.com/images/async?q=" + encodeURIComponent(query) + "&first=1&count=50&mmasync=1", UA_DESK],
         ["https://www.bing.com/images/search?q=" + encodeURIComponent(query) + "&form=HDRSC2&first=1&count=50", UA_DESK],
@@ -5200,8 +5203,12 @@ const server = http.createServer(async (req, res) => {
       ]) {
         if (results.length >= target) break;
         if (results.length - before >= 8) break; // 1回目で十分取れたら次を叩かない
-        try { parseBing(await fetchText(u, ua)); } catch {}
+        tried++;
+        try { parseBing(await fetchText(u, ua, null, 2200)); } catch { threw++; }
       }
+      // 全エンドポイント失敗なら5分間Bingを飛ばす（直列タイムアウト回避）
+      if (tried && threw === tried && results.length === before)
+        bingDownUntil = Date.now() + 5 * 60 * 1000;
     };
     // クエリを少しずつ並行実行する（直列だとメンバー写真が何十秒も出ない）
     const runQueries = async (list, fn, concurrency = 3) => {
@@ -5210,6 +5217,20 @@ const server = http.createServer(async (req, res) => {
         while (i < list.length) { const q = list[i++]; await fn(q); }
       });
       await Promise.all(workers);
+    };
+    // 片方の検索元で候補が十分集まったら、遅い方を最後まで待たない
+    // （Bingが速くてもYahooのタイムアウトまで待つのが遅さの原因）。
+    // 遅れて届いた分は結果に混ざってもよいが、応答は先に返す。
+    const raceSources = async (promises, enough, graceMs = 450) => {
+      let settled = 0, timer = null;
+      await new Promise((resolve) => {
+        if (!promises.length) { resolve(); return; }
+        promises.forEach((pr) => Promise.resolve(pr).catch(() => {}).then(() => {
+          settled++;
+          if (settled >= promises.length) { if (timer) clearTimeout(timer); resolve(); }
+          else if (enough() && !timer) timer = setTimeout(resolve, graceMs);
+        }));
+      });
     };
     const fetchYahoo = async (query) => {
       try {
@@ -5284,15 +5305,17 @@ const server = http.createServer(async (req, res) => {
       addLimit = 64;
       await runQueries(queries, async (query) => {
         if (results.length >= 40) return;
-        await Promise.all([fetchBing(query, 64), fetchYahoo(query)]);
+        await raceSources([fetchBing(query, 64), fetchYahoo(query)],
+          () => results.length >= 40);
       }, 6);
       if (results.length < 12) await fetchDDG(queries[0]);
       // V / RM / K 等の短い名前で候補が少ない時は別名寄りクエリでも集める
-      if (results.length < 24) {
+      if (results.length < 16) {
         addLimit = 80;
         await runQueries([base + " portrait photo", base + " selfie portrait", base + " official photo"], async (query) => {
           if (results.length >= 48) return;
-          await Promise.all([fetchBing(query, 80), fetchYahoo(query)]);
+          await raceSources([fetchBing(query, 80), fetchYahoo(query)],
+            () => results.length >= 48);
         });
       }
       addLimit = Infinity;
@@ -5306,7 +5329,8 @@ const server = http.createServer(async (req, res) => {
       addLimit = 64;
       await runQueries(queries, async (query) => {
         if (results.length >= 48) return;
-        await Promise.all([fetchYahoo(query), fetchBing(query, 64)]);
+        await raceSources([fetchYahoo(query), fetchBing(query, 64)],
+          () => results.length >= 48);
       });
       if (results.length < 20) await fetchDDG(queries[0]);
       addLimit = Infinity;
@@ -5320,21 +5344,25 @@ const server = http.createServer(async (req, res) => {
       addLimit = 64;
       await runQueries(jkQueries, async (query) => {
         if (results.length >= 48) return;
-        await Promise.all([fetchBing(query, 64), fetchYahoo(query)]);
+        await raceSources([fetchBing(query, 64), fetchYahoo(query)],
+          () => results.length >= 48);
       });
       if (results.length < 16) await fetchDDG(jkQueries[0]);
       addLimit = Infinity;
     } else {
-      await Promise.all([fetchBing(q, 64), fetchYahoo(q)]);
-      if (results.length < 16) await fetchDDG(q);
-      // 候補が少ないクエリ（短いメンバー名等）は関連クエリでも集めて空枠を防ぐ
-      if (kind === "candid" && results.length < 24) {
+      await raceSources([fetchBing(q, 64), fetchYahoo(q)],
+        () => results.length >= 16, 350);
+      if (results.length < 8) await fetchDDG(q);
+      // 候補が本当に少ないクエリ（短いメンバー名等）だけ関連クエリでも集める。
+      // 20件程度でも枠は埋まるので、追加検索で数秒待たせない。
+      if (kind === "candid" && results.length < 12) {
         const extra = [q + " selfie", q + " portrait", q + " instagram"]
           .filter((x) => !q.toLowerCase().includes(x.split(" ").pop()));
         addLimit = 80;
         await runQueries(extra, async (query) => {
           if (results.length >= 48) return;
-          await Promise.all([fetchBing(query, 80), fetchYahoo(query)]);
+          await raceSources([fetchBing(query, 80), fetchYahoo(query)],
+            () => results.length >= 48);
         });
         addLimit = Infinity;
       }
