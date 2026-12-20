@@ -1,5 +1,8 @@
 // K-POP OSHI LIFE - 推し活特化（単一プロセス・メモリ内状態）
 import http from "node:http";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import zlib from "node:zlib";
 import crypto from "node:crypto";
 import { PAGE_HTML } from "./page.js";
@@ -115,6 +118,22 @@ function boardRate(ip, limit = 10){
   const arr=(boardRateMap.get(ip)||[]).filter((t)=>now-t<60000);
   if(arr.length>=limit) return false;
   arr.push(now); boardRateMap.set(ip,arr); return true;
+}
+// BTS正規写真セット（photos/bts-v1/*.jpg、39枚）。
+// X内ブラウザ等でも全員同じ写真が出るよう自前配信する。ファイル名は固定リストのみ許可。
+const BTS_PHOTO_FILES = [
+  "artist.jpg", "id.jpg",
+  "member-rm.jpg", "member-jin.jpg", "member-suga.jpg", "member-j-hope.jpg",
+  "member-jimin.jpg", "member-v.jpg", "member-jungkook.jpg",
+  ...Array.from({ length: 30 }, (_, i) => "slot" + String(i).padStart(2, "0") + ".jpg"),
+];
+const BTS_PHOTOS = {};
+{
+  const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), "photos", "bts-v1");
+  for (const name of BTS_PHOTO_FILES) {
+    try { BTS_PHOTOS["/photos/bts-v1/" + name] = fs.readFileSync(path.join(dir, name)); }
+    catch { /* 無いファイルは404。デプロイ時は photos/bts-v1 の39枚全部が必要 */ }
+  }
 }
 // ユーザーが送ってくれたTWICE写真（全員/ダヒョン/ナヨン）。
 // デプロイ対象がpage.js/server.mjsだけのため、圧縮JPEGを埋め込んで配信する。
@@ -4521,8 +4540,9 @@ const server = http.createServer(async (req, res) => {
       zlib.gzip(body, { level: 6 }, (e, out) => send(e ? body : out, e ? "" : "gzip"));
     } else send(body, "");
   };
-  if (Object.prototype.hasOwnProperty.call(TWICE_USER_PHOTOS, url.pathname)) {
-    const body = TWICE_USER_PHOTOS[url.pathname];
+  if (Object.prototype.hasOwnProperty.call(BTS_PHOTOS, url.pathname)
+      || Object.prototype.hasOwnProperty.call(TWICE_USER_PHOTOS, url.pathname)) {
+    const body = BTS_PHOTOS[url.pathname] || TWICE_USER_PHOTOS[url.pathname];
     res.writeHead(200, {
       "Content-Type": "image/jpeg",
       "Content-Length": body.length,

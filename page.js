@@ -2407,6 +2407,54 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     DAHYUN: "/photos/twice-dahyun-20261220.jpg",
     NAYEON: "/photos/twice-nayeon-20261220.jpg"
   };
+  // BTS正規写真セット（りこの端末で固定されていた写真を自前配信に移したもの）。
+  // X内ブラウザ等、固定写真が無い端末でも全員同じ写真・同じ位置で出る。
+  // ローカル固定より優先する。変える時は bts-v2 に版を上げる。
+  var BTS_CANONICAL = {
+    artist: "/photos/bts-v1/artist.jpg",
+    id: "/photos/bts-v1/id.jpg",
+    members: {
+      "RM": "/photos/bts-v1/member-rm.jpg",
+      "JIN": "/photos/bts-v1/member-jin.jpg",
+      "SUGA": "/photos/bts-v1/member-suga.jpg",
+      "J-HOPE": "/photos/bts-v1/member-j-hope.jpg",
+      "JIMIN": "/photos/bts-v1/member-jimin.jpg",
+      "V": "/photos/bts-v1/member-v.jpg",
+      "JUNGKOOK": "/photos/bts-v1/member-jungkook.jpg"
+    },
+    slots: [
+      "/photos/bts-v1/slot00.jpg",
+      "/photos/bts-v1/slot01.jpg",
+      "/photos/bts-v1/slot02.jpg",
+      "/photos/bts-v1/slot03.jpg",
+      "/photos/bts-v1/slot04.jpg",
+      "/photos/bts-v1/slot05.jpg",
+      "/photos/bts-v1/slot06.jpg",
+      "/photos/bts-v1/slot07.jpg",
+      "/photos/bts-v1/slot08.jpg",
+      "/photos/bts-v1/slot09.jpg",
+      "/photos/bts-v1/slot10.jpg",
+      "/photos/bts-v1/slot11.jpg",
+      "/photos/bts-v1/slot12.jpg",
+      "/photos/bts-v1/slot13.jpg",
+      "/photos/bts-v1/slot14.jpg",
+      "/photos/bts-v1/slot15.jpg",
+      "/photos/bts-v1/slot16.jpg",
+      "/photos/bts-v1/slot17.jpg",
+      "/photos/bts-v1/slot18.jpg",
+      "/photos/bts-v1/slot19.jpg",
+      "/photos/bts-v1/slot20.jpg",
+      "/photos/bts-v1/slot21.jpg",
+      "/photos/bts-v1/slot22.jpg",
+      "/photos/bts-v1/slot23.jpg",
+      "/photos/bts-v1/slot24.jpg",
+      "/photos/bts-v1/slot25.jpg",
+      "/photos/bts-v1/slot26.jpg",
+      "/photos/bts-v1/slot27.jpg",
+      "/photos/bts-v1/slot28.jpg",
+      "/photos/bts-v1/slot29.jpg"
+    ]
+  };
   var TWICE_FIRST_QUERIES = [
     "TWICE ot9 group selfie",
     "TWICE members group selca",
@@ -2715,6 +2763,7 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       var tk = themeFor(artist.name);
       if(tk !== "bts") return "";
       var solo = (typeof soloMemberFor === "function") ? (soloMemberFor(artist.name, tk) || "") : "";
+      if(!solo) return BTS_CANONICAL.artist; // グループBTSのアー写は全端末で同じ正規写真
       var saved = readFixedPhotos([btsArtistPicKey(solo)])[0] || "";
       if(saved) return saved;
       var pic = hiRes(artist.picture);
@@ -2809,6 +2858,7 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     var soloSuffix = soloMember ? "_solo_" + soloMember : "";
     var subject = soloMember ? (groupSearch + " " + soloMember) : groupSearch;
     var btsFreeze = themeKey === "bts"; // BTS固定写真は絶対に変えない（他グループは従来どおり）
+    var btsCanon = btsFreeze && !soloMember; // グループBTSは正規セットをローカル固定より優先
     // アーティストアイコン用のアー写を最初に予約する。固定写真がアー写と
     // 同じだった枠は重複禁止のため別写真で埋め直し、アイコンだけがアー写になる。
     var artistPic = btsFreeze ? (frozenBtsArtistPic(main) || hiRes(main.picture)) : hiRes(main.picture);
@@ -2881,7 +2931,7 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     // BTS参戦ログ枠は雲画像が固定されていたため、旧固定（log/candid該当位置/
     // 枠別）は使わず厳格判定で選び直し、v2キーに固定する。他枠は一切変えない。
     var btsLogIdx = 1 + stripImgs.length + 15;
-    var btsLog = themeKey === "bts" && !soloMember && btsLogIdx < slots.length;
+    var btsLog = themeKey === "bts" && !soloMember && !btsCanon && btsLogIdx < slots.length;
     var btsLogFixed = btsLog ? readFixedPhotos(["krt_photo_fixed_log_bts_v3"]) : [];
     var btsLogOldUrls = [];
     var btsLogBanned = {};
@@ -2899,7 +2949,7 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     // 枠別）は使わず参戦ログと同じ厳格判定で選び直し、専用キーに固定する。
     // 他の枠の固定・位置は一切変えない。
     var btsVoteIdx = 1 + stripImgs.length + 8;
-    var btsVote = themeKey === "bts" && !soloMember && btsVoteIdx < slots.length;
+    var btsVote = themeKey === "bts" && !soloMember && !btsCanon && btsVoteIdx < slots.length;
     var btsVoteFixed = btsVote ? readFixedPhotos(["krt_photo_fixed_vote_bts_v1"]) : [];
     var btsVoteOldUrls = [];
     var btsVoteBanned = {};
@@ -2915,7 +2965,7 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     // 旧固定（candid該当位置/枠別）は使わず厳格判定で選び直し、専用キーに
     // 固定する。他の枠の固定・位置は一切変えない。
     var btsKoreanIdx = 1 + stripImgs.length + 10;
-    var btsKorean = themeKey === "bts" && !soloMember && btsKoreanIdx < slots.length;
+    var btsKorean = themeKey === "bts" && !soloMember && !btsCanon && btsKoreanIdx < slots.length;
     var btsKoreanFixed = btsKorean ? readFixedPhotos(["krt_photo_fixed_korean_bts_v1"]) : [];
     var btsKoreanOldUrls = [];
     var btsKoreanBanned = {};
@@ -2932,7 +2982,9 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       var perSlot = readFixedPhotos([slotFixedKey(idx)])[0] || "";
       // 「固定」と言った時の並び（first固定・candid固定）を最優先する。
       // 枠別固定は後から作られた補助なので、元の固定が無い枠だけに使う。
-      var choices = (btsKorean && idx === btsKoreanIdx)
+      var choices = btsCanon
+        ? [BTS_CANONICAL.slots[idx] || ""]
+        : (btsKorean && idx === btsKoreanIdx)
         ? [btsKoreanFixed[0] || ""]
         : (btsVote && idx === btsVoteIdx)
         ? [btsVoteFixed[0] || ""]
@@ -3005,6 +3057,7 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
 
     // メンバー固定（重複・禁止写真は使わず再検索へ）
     var memberFixedRaw = members.map(function(mname){
+      if(btsCanon && BTS_CANONICAL.members[mname]) return BTS_CANONICAL.members[mname];
       // ダヒョン/ナヨンはユーザーが送ってくれた写真に置き換える（他メンバーは固定維持）
       if(themeKey === "twice" && TWICE_USER_PHOTOS[mname]) return TWICE_USER_PHOTOS[mname];
       var fixed = readFixedPhotos(memberFixedKeys(themeKey, mname, soloMember));
@@ -3045,7 +3098,7 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       var firstFixed = readFixedPhotos(["krt_photo_fixed_first_aespa"]);
       if(firstFixed.length) forceSlot(0, firstFixed[0]);
     }
-    if(themeKey === "bts" && !soloMember){
+    if(themeKey === "bts" && !soloMember && !btsCanon){
       [["krt_photo_fixed_korean_bts_v1", 1 + stripImgs.length + 10],
        ["krt_photo_fixed_vote_bts_v1", 1 + stripImgs.length + 8],
        ["krt_photo_fixed_log_bts_v3", 1 + stripImgs.length + 15],
@@ -3080,7 +3133,7 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         x.el.__rescuing = false;
         x.el.__rescueAttempts = 0;
       }
-      var f = readFixedPhotos([x.fixedKey]);
+      var f = (btsCanon && x.role === "id") ? [BTS_CANONICAL.id] : readFixedPhotos([x.fixedKey]);
       if(f.length && !btsFreeze && fixedIdentityBad(f[0], themeKey, soloMember || "", soloMember)) f = [];
       x.fixedUrl = f[0] || "";
       x.hadFixed = !!(f.length && (!isUsed(f[0]) || btsFreeze));
@@ -3774,6 +3827,11 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
             if(TWICE_USER_PHOTOS[m]) add(TWICE_USER_PHOTOS[m]);
           });
         }
+        if(tk === "bts" && !solo){
+          add(BTS_CANONICAL.artist); add(BTS_CANONICAL.id);
+          BTS_CANONICAL.slots.forEach(add);
+          Object.keys(BTS_CANONICAL.members).forEach(function(m){ add(BTS_CANONICAL.members[m]); });
+        }
         if(tk === "bts"){
           readFixedPhotos([btsArtistPicKey(solo)]).forEach(add);
           if(!solo){
@@ -3809,6 +3867,7 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         try {
           var tk = (typeof themeFor === "function") ? themeFor(a.name) : "";
           var solo = tk && typeof soloMemberFor === "function" ? soloMemberFor(a.name, tk) : "";
+          if(tk === "bts" && !solo) return; // 正規セットがあるので検索先読み不要
           var groupSearch = (typeof GROUP_SEARCH !== "undefined" && GROUP_SEARCH[tk]) || a.name;
           var fixedCandid = tk ? readFixedPhotos(candidFixedKeys(tk, solo)) : [];
           var mems = (typeof MEMBERS !== "undefined" && MEMBERS[tk]) || [];
@@ -4428,7 +4487,8 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     var oshiPics = [];
     if(tkO === "bts"){
       // BTS推しページ写真も固定絶対維持（固定があればそれだけ、無ければ固定アー写）
-      var btsOshiPic = oshiFixed[0] || frozenBtsArtistPic(a) || hiRes(a.picture);
+      var btsOshiPic = soloO ? (oshiFixed[0] || frozenBtsArtistPic(a) || hiRes(a.picture))
+        : BTS_CANONICAL.artist;
       if(btsOshiPic) oshiPics = [btsOshiPic];
       $("oshiImg").__btsFrozenUrl = btsOshiPic || "";
     } else {
@@ -4444,7 +4504,7 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         try { storeSet(el.__photoCacheKey, JSON.stringify([url])); } catch(e){}
       }
     }, null, a.name, themeFor(a.name));
-    if(!hiRes(a.picture)) (function(artist){
+    if(!hiRes(a.picture) && !(tkO === "bts" && !soloO)) (function(artist){
       fetchArtistPicture(artist, homePhotoSeq).then(function(pic){
         if(pic && currentOshi() && String(currentOshi().id) === String(artist.id)){
           if(themeFor(artist.name) === "bts") markBtsFrozen($("oshiImg"), pic);
