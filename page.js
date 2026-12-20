@@ -351,9 +351,9 @@ a{color:#ec4899}
   .photo-strip img:nth-child(1){transform:rotate(-2deg)}
   .photo-strip img:nth-child(2){transform:rotate(1.6deg) translateY(8px)}
   .photo-strip img:nth-child(3){transform:rotate(-1.2deg)}
-  .cover-img{height:268px;background-position:center 20%}
-  .avatar,.member img,.arch .ph img,.photo-strip img,.idcard img,.oshi-hero img,.oshi-sw img{object-fit:cover;object-position:center 18%}
-  .collage .big-photo img{object-position:center 20%}
+  .cover-img{height:268px;background-position:50% 22%}
+  .avatar,.member img,.arch .ph img,.photo-strip img,.idcard img,.oshi-hero img,.oshi-sw img{object-fit:cover;object-position:50% 22%}
+  .collage .big-photo img{object-position:50% 24%}
   .avatar{width:132px;height:132px}
   .arch-grid{grid-auto-rows:132px}
   .album-grid{grid-template-columns:1fr 1fr;gap:16px}
@@ -1878,8 +1878,12 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         if(allWords || (normName(mname).length >= 3 && normTitle.indexOf(normName(mname)) !== -1)) score += 50;
         var gWords = groupSearch.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
         if(gWords.some(function(w){ return words.indexOf(w) !== -1; }) || normTitle.indexOf(normName(groupSearch)) !== -1) score += 30;
-        if(/airport|incheon|gimpo|departure|arrival|street style|fashion week|press conference/.test(title) || title.indexOf("空港") !== -1) return -999;
+        if(/airport|incheon|gimpo|departure|arrival|street style|fashion week|press conference|red carpet|back view|from behind|rear view|back of|turned away|face hidden|hidden face|covered face|face covered|masked|silhouette|far away|distant|wide shot|long shot|full body|crowd|audience/.test(title) || /空港|後ろ姿|顔隠|マスク|遠景/.test(title)) return -999;
         if(/concept|teaser|profile|official|photoshoot|photo ?shoot|pictorial|photo-?folio/.test(title)) score += 20;
+        if(/close ?up|portrait|face|looking at camera|eye contact|smile|smiling/.test(title)) score += 28;
+        var yrM = title.match(/20(1[3-9]|2[0-9])/);
+        if(yrM){ var yv = Number(yrM[0]); score += yv >= 2026 ? 42 : yv === 2025 ? 36 : yv === 2024 ? 30 : yv === 2023 ? 10 : yv <= 2021 ? -55 : yv === 2022 ? -28 : 0; }
+        if(r.w && r.h && r.w / r.h > 1.9) score -= 35;
         if(/selfie|selca|fansite|fancam|instagram|mirror|concert|wallpaper|photo ?card|trading|slogan|merch|fanart|news|dispatch/.test(title)) score -= 25;
         if(r.w) score += Math.min(r.w, 1600) / 40;
         if(r.w && r.w < 600) score -= 60;
@@ -1907,7 +1911,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         d.appendChild(im); d.appendChild(initial); d.appendChild(document.createTextNode(mname));
         mrow.appendChild(d);
         // v3: ソロ宣材写真用。旧セルカ/Deezerキャッシュは使わない
-        var cacheKey = "krt_member_profile5_" + themeKey + "_" + normName(mname);
+        var cacheKey = (themeKey === "bts" ? "krt_member_profile6_btsreselect_" : "krt_member_profile5_") + themeKey + "_" + normName(mname);
         var usePic = function(pic, thumb){
           if(!pic) return;
           im.style.display = ""; initial.style.display = "none";
@@ -1932,7 +1936,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
           } catch(e){}
         }
         // グループ名+メンバー名+concept photo でソロ宣材を検索（V/RM等の短い名前でも本人に当てる）
-        fetch("/api/imgsearch?kind=profile&q=" + encodeURIComponent(groupSearch + " " + mname + " concept photo"), { headers: { "Accept": "application/json" } })
+        fetch("/api/imgsearch?kind=profile&q=" + encodeURIComponent(groupSearch + " " + mname + (themeKey === "bts" ? " 2025 concept photo portrait close up" : " concept photo")), { headers: { "Accept": "application/json" } })
           .then(function(res){ return res.ok ? res.json() : null; })
           .then(function(data){
             if(memberSeq !== window.__memberSeq) return;
@@ -2049,7 +2053,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
           pre.src = coverPic.i;
         }
       };
-      var candidCacheKey = "krt_candid9_" + (themeKey || normKey(main.name));
+      var candidCacheKey = (themeKey === "bts" ? "krt_candid10_btsreselect_" : "krt_candid9_") + (themeKey || normKey(main.name));
       var cachedCandid = null;
       try { cachedCandid = JSON.parse(storeGet(candidCacheKey) || "null"); } catch(e){}
       var candidFresh = false;
@@ -2071,7 +2075,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
           }
           if(!hit) return -999;
           // 空港ファッション・報道系は完全除外
-          if(/airport|incheon|gimpo|departure|arrival|street style|fashion week|press conference|red carpet/.test(title) || title.indexOf("空港") !== -1) return -999;
+          if(/airport|incheon|gimpo|departure|arrival|street style|fashion week|press conference|red carpet|back view|from behind|rear view|back of|turned away|face hidden|hidden face|covered face|face covered|masked|silhouette|far away|distant|wide shot|long shot|full body|crowd|audience|wallpaper|stock photo/.test(title) || /空港|後ろ姿|顔隠|マスク|遠景/.test(title)) return -999;
           var score = 0;
           // メンバー個人写真を最優先: タイトルに1人だけ名前があるものを上げ、
           // 複数メンバー/グループ写真は下げる（BTSは7人の個人写真中心に）
@@ -2088,23 +2092,37 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
           if(/selfie|selca|mirror/.test(title)) score += 35;
           if(/fansite|fancam|stage|concert|music bank|inkigayo|showcase/.test(title)) score += 30;
           if(/pretty|aesthetic|cute|beautiful|visual|icon|pfp/.test(title)) score += 20;
+          if(/close ?up|portrait|face|looking at camera|eye contact|smile|smiling/.test(title)) score += 34;
+          var yrC = title.match(/20(1[3-9]|2[0-9])/);
+          if(yrC){ var yc = Number(yrC[0]); score += yc >= 2026 ? 48 : yc === 2025 ? 42 : yc === 2024 ? 34 : yc === 2023 ? 12 : yc <= 2021 ? -70 : yc === 2022 ? -35 : 0; }
+          if(themeKey === "bts" && yrC && Number(yrC[0]) <= 2019 && (!r.w || r.w < 1200)) score -= 60;
+          if(r.w && r.h && r.w / r.h > 2.1) score -= 40;
+          if(r.w && r.h && r.h / r.w >= 0.85 && r.h / r.w <= 1.8) score += 14;
           if(/instagram|weverse|behind|twitter|update|daily/.test(title)) score += 12;
           if(/concept|teaser|profile|photoshoot|photo ?shoot|pictorial|album|wallpaper|photo ?card|poster|merch|fanart|drawing|news|dispatch|press|street|fashion/.test(title)) score -= 45;
           // 原寸・高解像度を厳しく優先、小さい画像はぼやけるので大きく下げる
           if(r.img && r.thumb && r.img !== r.thumb) score += 10;
           if(r.w) score += Math.min(r.w, 2000) / 25;
-          if(r.w && r.w < 600) score -= 80;
-          else if(r.w && r.w < 900) score -= 25;
-          if(r.w && r.w >= 1200) score += 30;
+          if(r.w && r.w < 800) score -= 90;
+          else if(r.w && r.w < 1000) score -= 30;
+          if(r.w && r.w >= 1200) score += 36;
+          if(r.w && r.w >= 1600) score += 18;
           return score;
         };
         // グループ写真とメンバー写真を程よく: メンバー別とグループ検索を交互に回す
         var queries = [];
-        var groupQueries = [cGroup + " group selfie pretty", cGroup + " group photo aesthetic",
-          cGroup + " all members selfie", cGroup + " pretty selfie", cGroup + " fansite stage",
-          cGroup + " aesthetic selfie", cGroup + " concert pretty", cGroup + " instagram selfie",
-          cGroup + " weverse selfie", cGroup + " group mirror selfie"];
-        [" pretty selfie", " fansite stage", " aesthetic selfie", " mirror selfie"].forEach(function(suffix, round){
+        var isBts = themeKey === "bts";
+        var groupQueries = isBts
+          ? [cGroup + " 2025 group selfie pretty close up", cGroup + " 2026 group photo aesthetic portrait",
+             cGroup + " 2024 all members selfie smile", cGroup + " 2025 pretty selfie close up", cGroup + " 2025 fansite stage close up",
+             cGroup + " 2024 aesthetic selfie portrait", cGroup + " 2025 concert pretty close up", cGroup + " 2026 instagram selfie",
+             cGroup + " 2025 weverse selfie", cGroup + " group mirror selfie close up"]
+          : [cGroup + " group selfie pretty", cGroup + " group photo aesthetic",
+             cGroup + " all members selfie", cGroup + " pretty selfie", cGroup + " fansite stage",
+             cGroup + " aesthetic selfie", cGroup + " concert pretty", cGroup + " instagram selfie",
+             cGroup + " weverse selfie", cGroup + " group mirror selfie"];
+        (isBts ? [" 2025 pretty selfie close up", " 2026 fansite stage close up", " 2024 aesthetic selfie portrait", " mirror selfie close up smile"]
+               : [" pretty selfie", " fansite stage", " aesthetic selfie", " mirror selfie"]).forEach(function(suffix, round){
           cMembers.forEach(function(mn){ queries.push({ q:cGroup + " " + mn + suffix, m:mn }); });
           // 各ラウンドの後にグループ検索を2件ずつ挟む（グループ約4割分を確保）
           groupQueries.slice(round * 2, round * 2 + 2).forEach(function(q){ queries.push({ q:q, m:"" }); });
@@ -2917,33 +2935,146 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
   // 曲ごとに異なるため、確実なものだけ収録。不明な曲は載せない。
   var CHANTS={
     bts:{call:"김남준! 김석진! 민윤기! 정호석! 박지민! 김태형! 전정국! BTS!",kana:"キムナムジュン！キムソクジン！ミンユンギ！チョンホソク！パクジミン！キムテヒョン！チョンジョングク！BTS！",
-      songs:[["DNA","イントロで名前コール |  | 本名を年齢順に | 김남준! 김석진! 민윤기! 정호석! 박지민! 김태형! 전정국! BTS!"],
+      songs:[["DNA","イントロで名前コール×2 |  | 本名を年齢順に | 김남준! 김석진! 민윤기! 정호석! 박지민! 김태형! 전정국! BTS!" + NL + "サビのDNAのあと | ビーティーエス！×3 |  | BTS! BTS! BTS!" + NL + "ブリッジは一緒に | ラララララ |  | La la la la la"],
+             ["MIC Drop","イントロで名前コール×2 |  | 本名を年齢順に | 김남준! 김석진! 민윤기! 정호석! 박지민! 김태형! 전정국! BTS!" + NL + "サビの合いの手 | バルバルジョシム | 足元注意 | 발 발 조심!" + NL + "続けて | ノネマルマルジョシム | 言葉に注意 | 너네 말 말 조심!"],
+             ["IDOL","イントロで名前コール |  | 本名を年齢順に | 김남준! 김석진! 민윤기! 정호석! 박지민! 김태형! 전정국! BTS!" + NL + "サビで一緒に | オルッス！ | よっしゃ | 얼쑤!" + NL + "掛け声 | チフン！ | 興 | 지화자!"],
+             ["Boy With Luv","イントロで名前コール |  | 本名を年齢順に | 김남준! 김석진! 민윤기! 정호석! 박지민! 김태형! 전정국! BTS!" + NL + "サビで一緒に | オーマイマイマイ |  | Oh my my my"],
+             ["Fire (불타오르네)","イントロで名前コール |  | 本名を年齢順に | 김남준! 김석진! 민윤기! 정호석! 박지민! 김태형! 전정국! BTS!" + NL + "サビで叫ぶ | プルタオルネ！ | 燃え上がれ | 불타오르네!"],
              ["Body to Body","開始10秒ごろ名前コール |  | 公式応援法で指定 | 김남준! 김석진! 민윤기! 정호석! 박지민! 김태형! 전정국! BTS!"]]},
     aespa:{call:"카리나! 지젤! 윈터! 닝닝! 에스파!",kana:"カリナ！ジゼル！ウィンター！ニンニン！エスパ！",
-      songs:[["Black Mamba / Spicy","イントロ・間奏で活動名コール |  | 年齢順 | 카리나! 지젤! 윈터! 닝닝! 에스파!"]]},
+      songs:[["Black Mamba","イントロで活動名コール |  | 年齢順 | 카리나! 지젤! 윈터! 닝닝! 에스파!" + NL + "サビで一緒に | マンバ！ |  | Mamba!"],
+             ["Next Level","イントロで活動名コール |  | 年齢順 | 카리나! 지젤! 윈터! 닝닝! 에스파!" + NL + "合いの手 | ネクストレベル！ |  | Next Level!"],
+             ["Spicy","イントロで活動名コール |  | 年齢順 | 카리나! 지젤! 윈터! 닝닝! 에스파!" + NL + "サビで一緒に | スパイシー！ |  | Spicy!"],
+             ["Drama","冒頭で叫ぶ | エスパ！ |  | 에스파!" + NL + "サビの合いの手 | ヘイヘイ！ |  | hey hey!" + NL + "間奏でカウント | スリー・トゥー・ワン |  | 3, 2, 1"],
+             ["Supernova","サビの合いの手 | エスパ！ |  | 에스파!" + NL + "一緒に | ススススーパーノヴァ |  | Su su su Supernova"],
+             ["Whiplash","サビの合いの手 | ウィップラッシュ！ |  | Whiplash!" + NL + "合いの手 | ビッグフラッシュ！シンクファスト！ |  | big flash! Think fast!" + NL + "決め台詞のあと | エスパ！ |  | 에스파!"]]},
     seventeen:{call:"최승철! 윤정한! 홍지수! 문준휘! 권순영! 전원우! 이지훈! 서명호! 김민규! 이석민! 부승관! 최한솔! 이찬! 세븐틴!",kana:"チェスンチョル！ユンジョンハン！ホンジス！ムンジュンフィ！クォンスニョン！チョンウォヌ！イジフン！ソミョンホ！キムミンギュ！イソクミン！ブスングァン！チェハンソル！イチャン！セブンティーン！",
-      songs:[["Left & Right","サビの左右パートに合わせて | チャ／ウ | 左／右 | 좌! 우!"],
-             ["HIT","終盤に名前コール→逆順コール |  | 年齢順のあと逆順 | 최승철! 윤정한! … 이찬! → 이찬! … 최승철!"]]},
-    blackpink:{call:"김지수! 김제니! 박채영! 라리사! 블랙핑크!",kana:"キムジス！キムジェニ！パクチェヨン！ラリサ！ブラックピンク！",songs:[]},
-    twice:{call:"임나연! 유정연! 모모! 사나! 박지효! 미나! 김다현! 손채영! 쯔위! 트와이스!",kana:"イムナヨン！ユジョンヨン！モモ！サナ！パクジヒョ！ミナ！キムダヒョン！ソンチェヨン！ツウィ！トゥワイス！",
-      songs:[["FANCY / Feel Special","頭文字の略称コール | ナ・ジョン・モ！サ・ジ・ミ！ダ・チェ・ツ！ | 3人ずつ区切る | 나! 정! 모! 사! 지! 미! 다! 채! 쯔!"],
-             ["CHEER UP","サナのパートに合わせて | シャイシャイシャイ | 決めフレーズ | shy shy shy!"]]},
-    straykids:{call:"방찬! 이민호! 서창빈! 황현진! 한지성! 이용복! 김승민! 양정인! 스트레이키즈!",kana:"バンチャン！イミンホ！ソチャンビン！ファンヒョンジン！ハンジソン！イヨンボク！キムスンミン！ヤンジョンイン！ストレイキッズ！",songs:[]},
-    ive:{call:"안유진! 가을! 나오이 레이! 장원영! 김지원! 이현서! 아이브!",kana:"アンユジン！ガウル！ナオイレイ！チャンウォニョン！キムジウォン！イヒョンソ！アイブ！",songs:[]},
-    enhypen:{call:"양정원! 이희승! 박종성! 심재윤! 박성훈! 김선우! 니키! 엔하이픈!",kana:"ヤンジョンウォン！イヒスン！パクジョンソン！シムジェユン！パクソンフン！キムソヌ！ニキ！エンハイプン！",songs:[]},
-    txt:{call:"최수빈! 최연준! 최범규! 강태현! 휴닝카이! 투모로우바이투게더!",kana:"チェスビン！チェヨンジュン！チェボムギュ！カンテヒョン！ヒュニンカイ！トゥモローバイトゥゲザー！",songs:[]},
-    newjeans:{call:"김민지! 하니! 다니엘! 강해린! 이혜인! 뉴진스!",kana:"キムミンジ！ハニ！ダニエル！カンヘリン！イヘイン！ニュージーンズ！",songs:[]},
-    lesserafim:{call:"사쿠라! 김채원! 허윤진! 카즈하! 홍은채! 르세라핌!",kana:"サクラ！キムチェウォン！ホユンジン！カズハ！ホンウンチェ！ルセラフィム！",songs:[]},
+      songs:[["아주 NICE (VERY NICE)","イントロで名前コール |  | 本名を年齢順に | 최승철! 윤정한! 홍지수! 문준휘! 권순영! 전원우! 이지훈! 서명호! 김민규! 이석민! 부승관! 최한솔! 이찬! 세븐틴!" + NL + "サビで一緒に | アジュナイス！ | とてもナイス | 아주 NICE!"],
+             ["Left & Right","サビの左右パートに合わせて | チャ／ウ | 左／右 | 좌! 우!"],
+             ["HIT","終盤に名前コール→逆順コール |  | 年齢順のあと逆順 | 최승철! 윤정한! … 이찬! → 이찬! … 최승철!"],
+             ["손오공 (Super)","イントロは名前だけコール | スンチョル！ジョンハン！…チャン！ | 姓なしで年齢順 | 승철! 정한! 지수! 준휘! 순영! 원우! 지훈! 명호! 민규! 석민! 승관! 한솔! 찬! 세븐틴 Right Here!" + NL + "サビで一緒に | ダルムダリムダ！ |  | DARUMDARIMDA!"],
+             ["음악의 신 (God of Music)","冒頭の合いの手 | セブンティーン！ |  | 세븐틴!" + NL + "サビで一緒に | クンチパクチ クンクンチパクチ イェ！ |  | 쿵치팍치 쿵쿵치팍치 예!" + NL + "終盤に名前コール |  | 本名を年齢順に | 최승철! 윤정한! 홍지수! 문준휘! 권순영! 전원우! 이지훈! 서명호! 김민규! 이석민! 부승관! 최한솔! 이찬! 세븐틴!"],
+             ["MAESTRO","冒頭の合いの手 | セブンティーン ライトヒア！ |  | SEVENTEEN Right here!"],
+             ["HOT","サビで一緒に | ホットホットホット！ |  | HOT HOT HOT!"]]},
+    blackpink:{call:"김지수! 김제니! 박채영! 라리사! 블랙핑크!",kana:"キムジス！キムジェニ！パクチェヨン！ラリサ！ブラックピンク！",
+      songs:[["뚜두뚜두 (DDU-DU DDU-DU)","サビで一緒に | トゥドゥトゥドゥ！ |  | 뚜두뚜두!" + NL + "合いの手 | ブラックピンク！ |  | BLACKPINK!"],
+             ["Kill This Love","サビで一緒に | キルディスラブ！ |  | Kill this love!" + NL + "合いの手 | ランパンパンパンパンパン |  | Rum pum pum pum pum pum pum"],
+             ["How You Like That","冒頭で一緒に | ブラックピンク イン ユア エリア |  | BLACKPINK in your area" + NL + "サビの合いの手 | バラビンバラブンブンブン |  | 바라빔 바라붐 붐붐" + NL + "アウトロで叫ぶ | ブラックピンク！ |  | BLACKPINK!"],
+             ["Pink Venom","サビで一緒に | ピンクヴェノム！ |  | Pink Venom!" + NL + "合いの手 | テイストザットピンクヴェノム |  | Taste that pink venom"],
+             ["Shut Down","サビで一緒に | シャットダウン！ |  | Shut down!"]]},
+    twice:{call:"임나연! 유정연! 모모짱! 사나짱! 박지효! 미나짱! 김다현! 손채영! 조쯔위! 원 인 어 밀리언! 세상에 단 하나뿐인 트.와.이.스!",kana:"イムナヨン！ユジョンヨン！モモチャン！サナチャン！パクジヒョ！ミナチャン！キムダヒョン！ソンチェヨン！チョツウィ！ワンインナミリオン！セサンエ ダン ハナップニン トゥワイス！",
+      songs:[["TT","イントロでフルコール |  | 日本メンバーは「짱」付き | 임나연! 유정연! 모모짱! 사나짱! 박지효! 미나짱! 김다현! 손채영! 조쯔위! 원 인 어 밀리언! 세상에 단 하나뿐인 트.와.이.스!" + NL + "サビで一緒に | アイムライクティーティー |  | I'm like TT"],
+             ["CHEER UP","サナのパートに合わせて | シャイシャイシャイ | 決めフレーズ | shy shy shy!"],
+             ["FANCY","頭文字の略称コール | ナ・ジョン・モ！サ・ジ・ミ！ダ・チェ・ツ！ | 3人ずつ区切る | 나! 정! 모! 사! 지! 미! 다! 채! 쯔!" + NL + "サビで一緒に | ファンシー！ |  | FANCY!"],
+             ["Feel Special","頭文字の略称コール | ナ・ジョン・モ！サ・ジ・ミ！ダ・チェ・ツ！ | 3人ずつ区切る | 나! 정! 모! 사! 지! 미! 다! 채! 쯔!"],
+             ["What is Love?","サビで一緒に | ワットイズラブ？ |  | What is love?"],
+             ["YES or YES","サビで一緒に | イエスオアイエス！ |  | YES or YES!"],
+             ["Dance The Night Away","サビで一緒に | ダンスザナイトアウェイ |  | Dance the night away"]]},
+    straykids:{call:"방찬! 이민호! 서창빈! 황현진! 한지성! 이용복! 김승민! 양정인! 스트레이키즈!",kana:"バンチャン！イミンホ！ソチャンビン！ファンヒョンジン！ハンジソン！イヨンボク！キムスンミン！ヤンジョンイン！ストレイキッズ！",
+      songs:[["神메뉴 (God's Menu)","サビで一緒に | トゥトゥトゥトゥ |  | 두두두두" + NL + "合いの手 | ネソン！ |  | 네손!"],
+             ["소리꾼 (Thunderous)","サビで一緒に | ソリクン！ |  | 소리꾼!"],
+             ["MANIAC","サビで一緒に | マニアック！ |  | MANIAC!"],
+             ["CASE 143","サビで一緒に | ワンフォースリー！ |  | 143!"],
+             ["특 (S-Class)","サビで一緒に | エスクラス！ |  | S-Class!"],
+             ["락 (樂) (LALALALA)","サビで一緒に | ララララ！ |  | 락락락락!"],
+             ["Chk Chk Boom","サビで一緒に | チクチクブーム！ |  | Chk Chk Boom!"]]},
+    ive:{call:"안유진! 가을! 나오이 레이! 장원영! 김지원! 이현서! 아이브!",kana:"アンユジン！ガウル！ナオイレイ！チャンウォニョン！キムジウォン！イヒョンソ！アイブ！",
+      songs:[["ELEVEN","イントロで名前コール |  | 本名を年齢順に | 안유진! 가을! 나오이 레이! 장원영! 김지원! 이현서! 아이브!"],
+             ["LOVE DIVE","冒頭で叫ぶ | ッチョドゥルゲ！アイブ！ | 飛び込むよ！IVE！ | 뛰어들게! 아이브!" + NL + "サビで2人ずつ名前コール | ユジン！ガウル！レイ！ウォニョン！リズ！イソ！ | 活動名で | 유진! 가을! 레이! 원영! 리즈! 이서!" + NL + "合いの手 | オソワソ ラブダイブ！ | ようこそLOVE DIVE | 어서 와서 LOVE DIVE!"],
+             ["After LIKE","サビで一緒に | アフターライク！ |  | After LIKE!"],
+             ["I AM","サビで一緒に | アイアム！ |  | I AM!"],
+             ["Baddie","サビで一緒に | バディバディ！ |  | Baddie baddie!"],
+             ["해야 (HEYA)","サビで一緒に | ヘヤヘヤヘヤ！ |  | 해야해야해야!"]]},
+    enhypen:{call:"양정원! 이희승! 박종성! 심재윤! 박성훈! 김선우! 니키! 엔하이픈!",kana:"ヤンジョンウォン！イヒスン！パクジョンソン！シムジェユン！パクソンフン！キムソヌ！ニキ！エンハイプン！",
+      songs:[["Given-Taken","イントロで名前コール |  | 本名を年齢順に | 양정원! 이희승! 박종성! 심재윤! 박성훈! 김선우! 니키! 엔하이픈!"],
+             ["Drunk-Dazed","サビで一緒に | ドランクデイズド！ |  | Drunk-Dazed!"],
+             ["FEVER","サビで一緒に | フィーバー！ |  | FEVER!"],
+             ["Tamed-Dashed","サビで一緒に | テイムドダッシュド！ |  | Tamed-Dashed!"],
+             ["Blessed-Cursed","サビで一緒に | ブレスドカーズド！ |  | Blessed-Cursed!"],
+             ["Bite Me","サビで一緒に | バイトミー！ |  | Bite Me!"],
+             ["Sweet Venom","サビで一緒に | スウィートヴェノム！ |  | Sweet Venom!"]]},
+    txt:{call:"최수빈! 최연준! 최범규! 강태현! 휴닝카이! 투모로우바이투게더!",kana:"チェスビン！チェヨンジュン！チェボムギュ！カンテヒョン！ヒュニンカイ！トゥモローバイトゥゲザー！",
+      songs:[["Sugar Rush Ride","0:01で名前コール |  | 本名を年齢順に | 최수빈! 최연준! 최범규! 강태현! 휴닝카이! Let's Go!" + NL + "合いの手 | ユー！バック！ |  | you! back!" + NL + "サビで一緒に | シュガーラッシュラッシュ |  | Sugar rush-ush"],
+             ["0X1=LOVESONG","サビで一緒に | アイノウアイラブユー |  | I know I love you"],
+             ["Good Boy Gone Bad","イントロで名前コール |  | 本名を年齢順に | 최수빈! 최연준! 최범규! 강태현! 휴닝카이!"],
+             ["LO$ER=LO♡ER","サビで一緒に | ルーザーラバー！ |  | LO$ER=LO♡ER!"],
+             ["Chasing That Feeling","サビで一緒に | チェイシングザットフィーリング |  | Chasing that feeling"],
+             ["Deja Vu","サビで一緒に | デジャヴ！ |  | Deja Vu!"]]},
+    newjeans:{call:"김민지! 하니! 다니엘! 강해린! 이혜인! 뉴진스!",kana:"キムミンジ！ハニ！ダニエル！カンヘリン！イヘイン！ニュージーンズ！",
+      songs:[["Attention","サビで一緒に | アテンション！ |  | Attention!"],
+             ["Hype Boy","サビで一緒に | ハイプボーイ！ |  | Hype Boy!"],
+             ["OMG","サビで一緒に | オーマイゴッド！ |  | Oh my God!"],
+             ["Super Shy","サビで一緒に | スーパーシャイ！ |  | Super Shy!"],
+             ["ETA","サビで一緒に | イーティーエー！ |  | ETA!"],
+             ["How Sweet","サビで一緒に | ハウスウィート！ |  | How Sweet!"]]},
+    lesserafim:{call:"김채원! 사쿠라! 허윤진! 카즈하! 홍은채! 르세라핌!",kana:"キムチェウォン！サクラ！ホユンジン！カズハ！ホンウンチェ！ルセラフィム！",
+      songs:[["FEARLESS","イントロで名前コール |  | 活動名を年齢順に | 김채원! 사쿠라! 허윤진! 카즈하! 홍은채! 르세라핌!" + NL + "サビで一緒に | フィアレス！ |  | FEARLESS!"],
+             ["ANTIFRAGILE","サビの合いの手 | ル・セ・ラ・ピム！ |  | 르.세.라.핌!" + NL + "一緒に | アンチティティティ フラジャイル |  | Anti-ti-ti-ti fragile"],
+             ["UNFORGIVEN","サビで一緒に | アンフォーギヴン！ |  | UNFORGIVEN!"],
+             ["Eve, Psyche & The Bluebeard's wife","サビで一緒に | アイムアメッスメッスメッス |  | I'm a mess mess mess"],
+             ["Perfect Night","サビで一緒に | パーフェクトナイト！ |  | Perfect Night!"],
+             ["EASY","サビで一緒に | イージー！ |  | EASY!"],
+             ["CRAZY","サビで一緒に | クレイジー！ |  | CRAZY!"]]},
     illit:{call:"윤아! 민주! 모카! 원희! 이로하! 아일릿!",kana:"ユナ！ミンジュ！モカ！ウォンヒ！イロハ！アイリット！",
-      songs:[["Tick-Tack","イントロで1人ずつ名前コール | ユナ→ミンジュ→モカ→ウォンヒ→イロハ→ILLIT | 公式応援方法 | 윤아! 민주! 모카! 원희! 이로하! ILLIT!"]]},
-    riize:{call:"쇼타로! 송은석! 정성찬! 박원빈! 이소희! 이찬영! 라이즈!",kana:"ショウタロウ！ソンウンソク！チョンソンチャン！パクウォンビン！イソヒ！イチャニョン！ライズ！",songs:[]},
-    redvelvet:{call:"배주현! 강슬기! 손승완! 박수영! 김예림! 레드벨벳!",kana:"ペジュヒョン！カンスルギ！ソンスンワン！パクスヨン！キムイェリム！レッドベルベット！",songs:[]},
-    itzy:{call:"황예지! 최지수! 신류진! 이채령! 신유나! 있지!",kana:"ファンイェジ！チェジス！シンリュジン！イチェリョン！シンユナ！イッチ！",songs:[]},
-    gidle:{call:"조미연! 민니! 전소연! 송우기! 예슈화! 아이들!",kana:"チョミヨン！ミンニ！チョンソヨン！ソンウギ！イェシュファ！アイドゥル！",songs:[]},
-    zerobaseone:{call:"성한빈! 김지웅! 장하오! 석매튜! 김태래! 리키! 김규빈! 박건욱! 한유진! 제로베이스원!",kana:"ソンハンビン！キムジウン！チャンハオ！ソクメテュ！キムテレ！リッキー！キムギュビン！パクゴヌク！ハンユジン！ゼロベースワン！",songs:[]},
-    ateez:{call:"김홍중! 박성화! 정윤호! 강여상! 최산! 송민기! 정우영! 최종호! 에이티즈!",kana:"キムホンジュン！パクソンファ！チョンユンホ！カンヨサン！チェサン！ソンミンギ！チョンウヨン！チェジョンホ！エイティーズ！",songs:[]},
-    nct:{call:"문태일! 서영호! 이태용! 유타! 김동영! 정재현! 김정우! 마크! 이해찬! 엔시티일이칠!",kana:"ムンテイル！ソヨンホ！イテヨン！ユウタ！キムドンヨン！チョンジェヒョン！キムジョンウ！マーク！イヘチャン！エヌシティイリチル！",songs:[]},
-    exo:{call:"김민석! 김준면! 장이씽! 변백현! 김종대! 박찬열! 도경수! 김종인! 오세훈! 엑소!",kana:"キムミンソク！キムジュンミョン！チャンイシン！ビョンベッキョン！キムジョンデ！パクチャニョル！トギョンス！キムジョンイン！オセフン！エクソ！",songs:[]}
+      songs:[["Magnetic","プレコーラスのあと叫ぶ | アイリット！ |  | 아일릿!" + NL + "終盤に一緒に | ネバーホールディングバック |  | Never holding back" + NL + "最後に叫ぶ | マ・グ・ネ・ティック！ |  | 마.그.네.틱!"],
+             ["Tick-Tack","イントロで1人ずつ名前コール | ユナ→ミンジュ→モカ→ウォンヒ→イロハ→ILLIT | 公式応援方法 | 윤아! 민주! 모카! 원희! 이로하! ILLIT!"],
+             ["Cherish (My Love)","サビで一緒に | チェリッシュ！ |  | Cherish!"],
+             ["빌려온 고양이 (Do the Dance)","サビで一緒に | ドゥザダンス！ |  | Do the Dance!"]]},
+    riize:{call:"쇼타로! 송은석! 정성찬! 박원빈! 이소희! 이찬영! 라이즈!",kana:"ショウタロウ！ソンウンソク！チョンソンチャン！パクウォンビン！イソヒ！イチャニョン！ライズ！",
+      songs:[["Get A Guitar","合いの手 | ゲットアギター！ |  | get a guitar!" + NL + "終盤に叫ぶ | ライズ！×6 |  | 라이즈! 라이즈! 라이즈! 라이즈! 라이즈! 라이즈!"],
+             ["Love 119","サビで一緒に | ラブワンワンナイン！ |  | Love 119!"],
+             ["Impossible","サビで一緒に | インポッシブル！ |  | Impossible!"],
+             ["Boom Boom Bass","サビで一緒に | ブンブンベース！ |  | Boom Boom Bass!"],
+             ["Fly Up","サビで一緒に | フライアップ！ |  | Fly Up!"]]},
+    redvelvet:{call:"배주현! 강슬기! 손승완! 박수영! 김예림! 레드벨벳!",kana:"ペジュヒョン！カンスルギ！ソンスンワン！パクスヨン！キムイェリム！レッドベルベット！",
+      songs:[["빨간 맛 (Red Flavor)","イントロで名前コール |  | 本名を年齢順に | 배주현! 강슬기! 손승완! 박수영! 김예림! 레드벨벳!" + NL + "サビで一緒に | パルガンマッ！ | 赤い味 | 빨간 맛!"],
+             ["Bad Boy","サビで一緒に | バッドボーイ！ |  | Bad Boy!"],
+             ["Psycho","イントロで名前コール |  | 本名を年齢順に | 배주현! 강슬기! 손승완! 박수영! 김예림! 레.드.벨.벳!" + NL + "サビで一緒に | サイコサイコ！ |  | Psycho psycho!"],
+             ["Feel My Rhythm","サビで一緒に | フィールマイリズム！ |  | Feel My Rhythm!"],
+             ["Chill Kill","サビで一緒に | チルキル！ |  | Chill Kill!"],
+             ["Cosmic","サビで一緒に | コズミック！ |  | Cosmic!"]]},
+    itzy:{call:"황예지! 최지수! 신류진! 이채령! 신유나! 있지!",kana:"ファンイェジ！チェジス！シンリュジン！イチェリョン！シンユナ！イッチ！",
+      songs:[["달라달라 (DALLA DALLA)","イントロで活動名コール | イェジ！リア！リュジン！チェリョン！ユナ！ITZY！ | 活動名で年齢順 | 예지! 리아! 류진! 채령! 유나! 있지!" + NL + "サビで一緒に | タラタラ！ | 違う違う | 달라달라!"],
+             ["WANNABE","0:10で活動名コール | イェジ！リア！リュジン！チェリョン！ユナ！ITZY！WANNABE！ |  | 예지! 리아! 류진! 채령! 유나! 있지! WANNABE!" + NL + "合いの手 | ウー！イェー！ |  | whoo! yeah!"],
+             ["Not Shy","サビで一緒に | ノットシャイ！ |  | Not Shy!"],
+             ["마.피.아. In the morning","サビで一緒に | マフィア！ |  | 마피아!"],
+             ["LOCO","サビで一緒に | ロコ！ |  | LOCO!"],
+             ["SNEAKERS","サビで一緒に | スニーカーズ！ |  | SNEAKERS!"],
+             ["CAKE","サビで一緒に | ケーキケーキケーキ！ |  | CAKE CAKE CAKE!"]]},
+    gidle:{call:"조미연! 민니! 전소연! 송우기! 예슈화! 아이들!",kana:"チョミヨン！ミンニ！チョンソヨン！ソンウギ！イェシュファ！アイドゥル！",
+      songs:[["TOMBOY","サビの合いの手 | トムボーイ！ |  | TOMBOY!" + NL + "ブリッジで叫ぶ | アイドゥル！トムボーイ！ |  | 아이들! TOMBOY!" + NL + "最後に活動名コール | ミヨン！ミンニ！ソヨン！ウギ！シュファ！アイドゥル トムボーイ！ |  | 미연! 민니! 소연! 우기! 슈화! 아이들 TOMBOY!"],
+             ["Nxde","サビで一緒に | ヌード！ |  | Nxde!"],
+             ["Queencard","サビで一緒に | クイーンカード！ |  | Queencard!"],
+             ["Super Lady","サビで一緒に | スーパーレディ！ |  | Super Lady!"],
+             ["Klaxon","サビで一緒に | クラクション！ |  | Klaxon!"],
+             ["LATATA","サビで一緒に | ラタタ！ |  | LATATA!"]]},
+    zerobaseone:{call:"성한빈! 김지웅! 장하오! 석매튜! 김태래! 리키! 김규빈! 박건욱! 한유진! 제로베이스원!",kana:"ソンハンビン！キムジウン！チャンハオ！ソクメテュ！キムテレ！リッキー！キムギュビン！パクゴヌク！ハンユジン！ゼロベースワン！",
+      songs:[["In Bloom","間奏で名前コール |  | 本名を年齢順に | 성한빈! 김지웅! 장하오! 석매튜! 김태래! 리키! 김규빈! 박건욱! 한유진! In Bloom! 내 모든! 사랑을!" + NL + "合いの手 | アイラブユー！ |  | I love you!"],
+             ["CRUSH (가시)","サビで一緒に | クラッシュ！ |  | CRUSH!"],
+             ["Feel the POP","サビで一緒に | フィールザポップ！ |  | Feel the POP!"],
+             ["GOOD SO BAD","サビで一緒に | グッドソーバッド！ |  | GOOD SO BAD!"],
+             ["Doctor! Doctor!","サビで一緒に | ドクタードクター！ |  | Doctor! Doctor!"]]},
+    ateez:{call:"김홍중! 박성화! 정윤호! 강여상! 최산! 송민기! 정우영! 최종호! 에이티즈!",kana:"キムホンジュン！パクソンファ！チョンユンホ！カンヨサン！チェサン！ソンミンギ！チョンウヨン！チェジョンホ！エイティーズ！",
+      songs:[["BOUNCY (K-HOT CHILLI PEPPERS)","合いの手 | フライ！ライトナウ！ |  | fly! right now!" + NL + "サビで一緒に | バウンスバウンス フライフライ |  | Bounce bounce Fly fly" + NL + "終盤に名前コール |  | 本名を年齢順に | 김홍중! 박성화! 정윤호! 강여상! 최산! 송민기! 정우영! 최종호!"],
+             ["멋 (The Real)","サビで一緒に | オルッス！ | よっしゃ | 얼쑤!"],
+             ["Guerrilla","サビで一緒に | ゲリラ！ |  | Guerrilla!"],
+             ["미친 폼 (Crazy Form)","サビで一緒に | クレイジーフォーム！ |  | Crazy Form!"],
+             ["WORK","サビで一緒に | ワーク！ |  | WORK!"],
+             ["Ice On My Teeth","サビで一緒に | アイスオンマイティース |  | Ice On My Teeth"]]},
+    nct:{call:"문태일! 서영호! 이태용! 유타! 김동영! 정재현! 김정우! 마크! 이해찬! 엔시티일이칠!",kana:"ムンテイル！ソヨンホ！イテヨン！ユウタ！キムドンヨン！チョンジェヒョン！キムジョンウ！マーク！イヘチャン！エヌシティイリチル！",
+      songs:[["영웅 (Kick It)","イントロでカウントコール | ワン・トゥー・スリー・フォー・ファイブ・シックス エヌシティイリチル キックイット！ |  | 1, 2, 3, 4, 5, 6 N-C-T 일이칠 Kick It!" + NL + "合いの手 | ニュータンズ！ブルースリー！ |  | new thangs! Bruce Lee!" + NL + "間奏で叫ぶ | エヌシティイリチル！×3 |  | N-C-T 일이칠! N-C-T 일이칠! N-C-T 일이칠!"],
+             ["질주 (2 Baddies)","サビで一緒に | トゥーバディーズ！ |  | 2 Baddies!"],
+             ["Fact Check (불가사의; 不可思議)","サビで一緒に | ファクトチェック！ |  | Fact Check!"],
+             ["Walk","サビで一緒に | ウォーク！ |  | Walk!"],
+             ["Sticker","サビで一緒に | スティッカー！ |  | Sticker!"]]},
+    exo:{call:"김민석! 김준면! 장이씽! 변백현! 김종대! 박찬열! 도경수! 김종인! 오세훈! 엑소!",kana:"キムミンソク！キムジュンミョン！チャンイシン！ビョンベッキョン！キムジョンデ！パクチャニョル！トギョンス！キムジョンイン！オセフン！エクソ！",
+      songs:[["으르렁 (Growl)","合いの手 | セクシー！チャルドゥロ！ソーデンジャラス！ |  | Sexy! 잘 들어! So Dangerous!" + NL + "サビで一緒に | ウルロンウルロンウルロンデ | うなり声 | 으르렁 으르렁 으르렁 대"],
+             ["Call Me Baby","サビで一緒に | コールミーベイビー！ |  | Call Me Baby!"],
+             ["Love Shot","サビで一緒に | ラブショット！ |  | Love Shot!"],
+             ["Monster","サビで一緒に | モンスター！ |  | Monster!"],
+             ["Ko Ko Bop","サビで一緒に | ココバップ！ |  | Ko Ko Bop!"],
+             ["Tempo","サビで一緒に | テンポ！ |  | Tempo!"],
+             ["Cream Soda","サビで一緒に | クリームソーダ！ |  | Cream Soda!"]]}
   };
   function builtinChants(){
     var m=selectedOshi(); if(!m) return [];

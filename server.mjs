@@ -290,7 +290,7 @@ const server = http.createServer(async (req, res) => {
     const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "?").split(",")[0];
     // メンバー写真は1画面で人数分（最大13）引くので緩めに
     if (!boardRate("img:" + ip, 90)) { json({ results: [], error: "rate" }, 429); return; }
-    const cacheKey = "v5:" + kind + ":" + q.toLowerCase();
+    const cacheKey = "v6-btsreselect-face:" + kind + ":" + q.toLowerCase();
     const cached = imgSearchCache.get(cacheKey);
     if (cached && Date.now() - cached.at < 10 * 60 * 1000) { json({ results: cached.results }); return; }
     const shopDomains = ["mercari.com","rakuten.co.jp","amazon.co.jp","amazon.com","weverseshop.io","weverse.io","universal-music.co.jp","tower.jp","hmv.co.jp","qoo10.jp","fril.jp","shopping.yahoo.co.jp","store.line.me","linefriends","bts-official.jp","smglobalshop.com","ygselect.com","jyp.shop","kpopmart","ktown4u.com","yes24.com","aladin.co.kr","suruga-ya.jp","animate-onlineshop.jp","amiami.jp","ebay.com","buyee.jp"];
@@ -321,6 +321,9 @@ const server = http.createServer(async (req, res) => {
       if (containsPersonalInfo(title)) return;
       // 空港ファッション・報道系は完全除外（グッズ検索以外）
       if (kind !== "goods" && /airport|incheon|gimpo|departure|arrival|street[ -]?style|fashion[ -]?week|press[ -]?conference|red[ -]?carpet|空港/i.test(title + " " + link)) return;
+      // 顔が見えない写真は除外（後ろ姿・顔隠れ・マスク・遠い写真）
+      if ((kind === "candid" || kind === "profile") && /wallpaper|stock photo|free stock/i.test(title + " " + link)) return;
+      if ((kind === "candid" || kind === "profile") && /back view|from behind|rear view|back of|turned away|face hidden|hidden face|covered face|face covered|masked|silhouette|far away|distant|wide shot|long shot|full body|crowd|audience|後ろ姿|顔隠|マスク|遠景/i.test(title + " " + link)) return;
       // トレカ図鑑: ショッピング画面（販売サイトの商品画像・出品写真）は完全除外
       if (kind === "photocard") {
         const all = (title + " " + link + " " + thumb + " " + (img || "")).toLowerCase();
@@ -434,7 +437,7 @@ const server = http.createServer(async (req, res) => {
     // 4) 最終フォールバック: Deezer公式画像（空枠にしない。タイトルにqを含めクライアント判定を通す）
     if (kind !== "photocard" && results.length < 8) {
       try {
-        const term = q.replace(/selfie|selca|fansite|stage|concert|pretty|aesthetic|cute|mirror|instagram|weverse|group photo|concept photo|トレカ|グッズ|公式/gi, "").trim() || q;
+        const term = q.replace(/selfie|selca|fansite|stage|concert|pretty|aesthetic|cute|mirror|instagram|weverse|group photo|concept photo|close up|portrait|smile|20(24|25|26)|トレカ|グッズ|公式/gi, "").trim() || q;
         const toks = term.split(/\s+/).filter(Boolean);
         const candidates = [term, toks[0], toks[toks.length - 1]].filter((v, i, a) => v && a.indexOf(v) === i);
         let artists = [];
@@ -471,6 +474,9 @@ const server = http.createServer(async (req, res) => {
       const profileScore = (r) => { const t = r.title.toLowerCase(); let s = 0;
         if (/concept|teaser|profile|official|photoshoot|photo ?shoot|pictorial|season'?s greetings|photo-?folio/.test(t)) s += 30;
         if (/dbkpop|kprofiles|kpopping|pinterest/.test(r.host)) s += 10;
+        if (/close ?up|portrait|face|looking at camera|eye contact|smile|smiling/.test(t)) s += 28;
+        const ym = t.match(/20(1[3-9]|2[0-9])/); if (ym) { const y = Number(ym[0]); s += y >= 2026 ? 42 : y === 2025 ? 36 : y === 2024 ? 30 : y === 2023 ? 10 : y <= 2021 ? -55 : y === 2022 ? -28 : 0; }
+        if (r.w && r.h && r.w / r.h > 1.9) s -= 35;
         if (/selfie|selca|fansite|fancam|instagram|mirror|concert|fanart|drawing|news|dispatch|press|street|fashion/.test(t)) s -= 40;
         if (/wallpaper|photo ?card|trading|slogan|merch|poster|album cover/.test(t)) s -= 25;
         if (r.shop === 0) s -= 40; s += Math.min(r.w||0,2000)/25; if (r.w && r.w < 600) s -= 80; else if (r.w && r.w < 900) s -= 25; if (r.w >= 1200) s += 30; return s; };
@@ -480,6 +486,10 @@ const server = http.createServer(async (req, res) => {
         if (/selfie|selca|mirror/.test(t)) s += 35;
         if (/fansite|fancam|stage|concert|music bank|inkigayo|showcase/.test(t)) s += 30;
         if (/pretty|aesthetic|cute|beautiful|visual|icon|pfp/.test(t)) s += 20;
+        if (/close ?up|portrait|face|looking at camera|eye contact|smile|smiling/.test(t)) s += 34;
+        const ym = t.match(/20(1[3-9]|2[0-9])/); if (ym) { const y = Number(ym[0]); s += y >= 2026 ? 48 : y === 2025 ? 42 : y === 2024 ? 34 : y === 2023 ? 12 : y <= 2021 ? -70 : y === 2022 ? -35 : 0; }
+        if (r.w && r.h && r.w / r.h > 2.1) s -= 40;
+        if (r.w && r.h && r.h / r.w >= 0.85 && r.h / r.w <= 1.8) s += 14;
         if (/instagram|insta|twitter|weverse|behind|daily|update/.test(t)) s += 12;
         if (/pinterest|koreaboo|allkpop|soompi|idntimes|dbkpop/.test(r.host)) s += 10;
         if (/wallpaper|profile|teaser|album|concept photo|photo ?card|trading|slogan|merch|poster|fanart|drawing|edit|news|dispatch|press|street|fashion/.test(t)) s -= 45;
@@ -540,11 +550,13 @@ const server = http.createServer(async (req, res) => {
     // 画質厳選: 幅が判明していて600px未満の小画像は、候補が足りる限り除外
     let pool = results;
     if (kind !== "goods") {
-      const hi = results.filter((r) => !r.w || r.w >= (kind === "photocard" ? 350 : 600));
+      const hi = results.filter((r) => !r.w || r.w >= (kind === "photocard" ? 350 : 800));
       if (hi.length >= 12) pool = hi;
       if (kind !== "photocard") {
-        const hi2 = pool.filter((r) => !r.w || r.w >= 900);
+        const hi2 = pool.filter((r) => !r.w || r.w >= 1000);
         if (hi2.length >= 20) pool = hi2;
+        const hi3 = pool.filter((r) => !r.w || r.w >= 1200);
+        if (hi3.length >= 24) pool = hi3;
       }
     }
     const out = pool.slice(0, 40).map(({ title, link, thumb, img, host, w, h, series }) => ({ title, link, thumb, img, host, w, h, series: series || "" }));
