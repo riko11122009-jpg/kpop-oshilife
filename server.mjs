@@ -170,6 +170,51 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
+  // 掛け声の共有投稿（メモリ保持・みんなが見れる）
+  if (url.pathname === "/api/chant") {
+    const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "?").split(",")[0];
+    if (!globalThis.__chants) globalThis.__chants = [];
+    const chants = globalThis.__chants;
+    if (req.method === "GET") {
+      const group = String(url.searchParams.get("group") || "").slice(0, 40);
+      const token = url.searchParams.get("token") || "";
+      const items = chants.filter((it) => !group || it.group === group).slice(0, 100)
+        .map((it) => ({ id: it.id, group: it.group, artist: it.artist, title: it.title, body: it.body, at: it.at, mine: !!token && it.token === token }));
+      json({ items });
+      return;
+    }
+    if (req.method === "POST") {
+      if (!boardRate("chant:" + ip, 5)) { json({ error: "投稿が速すぎるよ。少し待ってね" }, 429); return; }
+      let body = {};
+      try { let raw = ""; for await (const ch of req) { raw += ch; if (raw.length > 20000) break; } body = JSON.parse(raw || "{}"); } catch {}
+      const token = String(body.token || "").slice(0, 60);
+      if (!token) { json({ error: "入力を確認してね" }, 400); return; }
+      if (body.del) {
+        globalThis.__chants = chants.filter((it) => !(it.id === String(body.del) && it.token === token));
+        json({ ok: true }); return;
+      }
+      const clean = (v, n) => String(v || "").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "").trim().slice(0, n);
+      const item = {
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+        token, at: Date.now(),
+        group: clean(body.group, 40),
+        artist: clean(body.artist, 40),
+        title: clean(body.title, 60),
+        body: clean(body.body, 4000).split("\n").slice(0, 100).join("\n"),
+      };
+      if (!item.group || !item.title || !item.body) { json({ error: "曲名と掛け声を入れてね" }, 400); return; }
+      if (containsPersonalInfo(item.artist + " " + item.title + " " + item.body)) {
+        json({ error: "個人情報（連絡先・SNS ID等）は書けないよ" }, 400); return;
+      }
+      chants.unshift(item);
+      globalThis.__chants = chants.slice(0, 500);
+      json({ ok: true, id: item.id });
+      return;
+    }
+    json({ error: "bad method" }, 405);
+    return;
+  }
+
   const DZ = { headers: { "Accept": "application/json", "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15" } };
   const dzFetch = (u) => fetch(u, { ...DZ, signal: AbortSignal.timeout(8000) });
   if (url.pathname === "/healthz") { json({ ok: true }); return; }

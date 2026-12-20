@@ -5109,7 +5109,11 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       +(song&&!song.builtin?"<button type='button' class='btn btn-sub' id='chantDel'>この曲を削除</button>":"")
       +"<div class='fx-form'><input id='chantTitle' type='text' maxlength='60' placeholder='曲名（自分の練習用に追加）'>"
       +"<textarea class='fx-ta' id='chantBody' style='min-height:120px' placeholder='タイミング | カナルビ | 日本語訳 | 掛け声（1行ずつ）'></textarea>"
-      +"<button type='button' class='btn' id='chantAdd'>曲を追加して保存</button></div>";
+      +"<button type='button' class='btn' id='chantAdd'>曲を追加して保存</button>"
+      +"<button type='button' class='btn btn-sub' id='chantShare'>みんなに共有して投稿</button>"
+      +"<div class='life-meta'>共有投稿は同じ推しのページでみんなが見れるよ。連絡先・SNS IDなどの個人情報は書けないよ。</div></div>"
+      +"<div class='oshi-sec-title'>みんなの掛け声投稿</div>"
+      +"<div id='chantShared'><div class='life-meta'>読み込み中…</div></div>";
     Array.prototype.forEach.call(document.querySelectorAll("[data-chantsong]"),function(b){
       b.addEventListener("click",function(){ storeSet("krt_chant_cur",b.getAttribute("data-chantsong")); lifeChant(); }); });
     Array.prototype.forEach.call(document.querySelectorAll("[data-fctgl]"),function(b){
@@ -5143,6 +5147,62 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       if(!$("chantTitle").value.trim()||!$("chantBody").value.trim()){ alert("曲名と掛け声を入れてね"); return; }
       userSongs.push({title:$("chantTitle").value.trim(),body:$("chantBody").value});
       saveJSON("krt_chant",userSongs); storeSet("krt_chant_cur",String(builtinCount+userSongs.length-1)); lifeChant();
+    });
+    // 掛け声の共有投稿（サーバー保存・みんなが見れる）
+    function chantSharedLoad(){
+      var box=$("chantShared"); if(!box) return;
+      fetch("/api/chant?group="+encodeURIComponent(tk||"")+"&token="+encodeURIComponent(lifeToken()))
+        .then(function(r){ return r.json(); })
+        .then(function(d){
+          var el=$("chantShared"); if(!el) return;
+          var items=(d&&d.items)||[];
+          if(!items.length){ el.innerHTML="<div class='life-meta'>まだ共有投稿が無いよ。最初の1曲を投稿してみてね✦</div>"; return; }
+          el.innerHTML=items.map(function(it,i){
+            var lines=String(it.body||"").split(NL).filter(function(l){ return l.trim(); });
+            var when=new Date(it.at||Date.now());
+            var dateStr=(when.getMonth()+1)+"/"+when.getDate();
+            return "<div class='life-item'><b>"+esc(it.title)+"</b> <span class='life-meta'>"+esc(it.artist||"")+"・"+dateStr+"・"+lines.length+"行</span>"
+              +"<div class='life-meta' style='white-space:pre-wrap;margin-top:4px'>"+esc(lines.slice(0,3).join(NL))+(lines.length>3?NL+"…":"")+"</div>"
+              +"<div style='margin-top:6px;display:flex;gap:8px;flex-wrap:wrap'>"
+              +"<button type='button' class='btn btn-sub' data-chantimport='"+i+"'>練習に追加</button>"
+              +(it.mine?"<button type='button' class='life-del' data-chantdel='"+esc(it.id)+"'>自分の投稿を削除</button>":"")
+              +"</div></div>";
+          }).join("");
+          Array.prototype.forEach.call(el.querySelectorAll("[data-chantimport]"),function(b){
+            b.addEventListener("click",function(){
+              var it=items[+b.getAttribute("data-chantimport")]; if(!it) return;
+              userSongs.push({title:it.title,body:it.body});
+              saveJSON("krt_chant",userSongs);
+              storeSet("krt_chant_cur",String(builtinCount+userSongs.length-1));
+              lifeChant();
+            });
+          });
+          Array.prototype.forEach.call(el.querySelectorAll("[data-chantdel]"),function(b){
+            b.addEventListener("click",function(){
+              fetch("/api/chant",{method:"POST",headers:{"Content-Type":"application/json"},
+                body:JSON.stringify({del:b.getAttribute("data-chantdel"),token:lifeToken()})})
+                .then(function(){ chantSharedLoad(); }).catch(function(){});
+            });
+          });
+        })
+        .catch(function(){ var el=$("chantShared"); if(el) el.innerHTML="<div class='life-meta'>共有投稿を読み込めなかったよ。少し待って開き直してね。</div>"; });
+    }
+    chantSharedLoad();
+    $("chantShare").addEventListener("click",function(){
+      var title=$("chantTitle").value.trim(), body=$("chantBody").value.trim();
+      if(!title||!body){ alert("曲名と掛け声を入れてね"); return; }
+      if(!tk){ alert("先に推しを登録してね"); return; }
+      var btn=this; btn.disabled=true;
+      fetch("/api/chant",{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({token:lifeToken(),group:tk||"",artist:oshiName(),title:title,body:body})})
+        .then(function(r){ return r.json().then(function(d){ return {ok:r.ok,d:d}; }); })
+        .then(function(res){
+          btn.disabled=false;
+          if(!res.ok||res.d.error){ alert((res.d&&res.d.error)||"投稿できなかったよ"); return; }
+          alert("みんなに共有したよ✦");
+          chantSharedLoad();
+        })
+        .catch(function(){ btn.disabled=false; alert("投稿できなかったよ。少し待って試してね"); });
     });
     // 試聴プレイヤー（公式音源の30秒プレビュー）
     var playBtn=$("fcPlay"), audioEl=$("fcAudio");
