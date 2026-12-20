@@ -529,8 +529,11 @@ a{color:#ec4899}
   body[data-home-layout] .collage{display:grid;gap:10px}
   body[data-home-layout] .collage .big-photo{grid-area:photo}
   body[data-home-layout] .collage .about-card{grid-area:about}
-  body[data-home-layout] .collage .badges{grid-area:badges}
-  body[data-home-layout] .collage .members{grid-area:members}
+  /* grid-template-areasの各名前は必ず矩形にすること（L字だと宣言全体が無効になり
+     バッジとメンバー写真が重なって崩れる。NewJeans/y2kで発生） */
+  body[data-home-layout] .collage .badges{grid-area:badges;align-self:start;align-content:flex-start}
+  body[data-home-layout] .collage .badge{flex:none}
+  body[data-home-layout] .collage .members{grid-area:members;align-self:start}
   body[data-home-layout] .photo-strip{grid-area:strip}
 
 body[data-home-layout="diamond"]{background:radial-gradient(circle at 15% 8%,rgba(249,168,212,.7),transparent 42%),radial-gradient(circle at 88% 30%,rgba(125,211,252,.75),transparent 45%),linear-gradient(180deg,#fff7fb,#e0f2fe)}
@@ -663,7 +666,7 @@ body[data-home-layout="elegant"] .gradbar{order:2;border-radius:999px}
 body[data-home-layout="elegant"] .cover{order:3;border-radius:120px 120px 34px 34px;}
 body[data-home-layout="elegant"] .cover-img{height:360px;border-radius:120px 120px 34px 34px;}
 body[data-home-layout="elegant"] .avatar{border-radius:50%;transform:rotate(0.0deg)}
-body[data-home-layout="elegant"] .collage{grid-template-columns:1fr 1fr;grid-template-areas:"badges badges" "photo badges" "members members" "strip strip"}
+body[data-home-layout="elegant"] .collage{grid-template-columns:1fr 1fr;grid-template-areas:"badges badges" "photo photo" "members members" "strip strip"}
 body[data-home-layout="elegant"] .collage .big-photo{width:104%;margin-left:0;transform:rotate(-1.5deg)}
 body[data-home-layout="elegant"] .collage .big-photo img{height:370px;border-radius:999px 999px 36px 36px;}
 body[data-home-layout="elegant"] .collage .about-card{width:100%;margin:0;border-radius:36px;transform:rotate(0deg);}
@@ -679,7 +682,7 @@ body[data-home-layout="velvet"] .gradbar{order:2;border-radius:999px;transform:r
 body[data-home-layout="velvet"] .cover{order:3;border-radius:999px 999px 34px 34px;}
 body[data-home-layout="velvet"] .cover-img{height:360px;border-radius:999px 999px 34px 34px;}
 body[data-home-layout="velvet"] .avatar{border-radius:50%;transform:rotate(0.0deg)}
-body[data-home-layout="velvet"] .collage{grid-template-columns:.95fr 1.05fr;grid-template-areas:"photo badges" "badges badges" "strip strip" "members members"}
+body[data-home-layout="velvet"] .collage{grid-template-columns:.95fr 1.05fr;grid-template-areas:"photo photo" "badges badges" "strip strip" "members members"}
 body[data-home-layout="velvet"] .collage .big-photo{width:104%;margin-left:-4%;transform:rotate(1.5deg)}
 body[data-home-layout="velvet"] .collage .big-photo img{height:370px;border-radius:999px 999px 36px 36px;}
 body[data-home-layout="velvet"] .collage .about-card{width:112%;margin:24px 0 0 -10%;border-radius:36px;transform:rotate(0deg);}
@@ -735,7 +738,7 @@ body[data-home-layout="y2k"] .gradbar{order:2;border-radius:14px;transform:rotat
 body[data-home-layout="y2k"] .cover{order:3;border-radius:22px;}
 body[data-home-layout="y2k"] .cover-img{height:350px;border-radius:22px;}
 body[data-home-layout="y2k"] .avatar{border-radius:26px;transform:rotate(3.2deg)}
-body[data-home-layout="y2k"] .collage{grid-template-columns:1fr 1fr;grid-template-areas:"photo badges" "badges badges" "members members" "strip strip"}
+body[data-home-layout="y2k"] .collage{grid-template-columns:1fr 1fr;grid-template-areas:"photo badges" "photo badges" "members members" "strip strip"}
 body[data-home-layout="y2k"] .collage .big-photo{width:108%;margin-left:-6%;transform:rotate(-2.5deg)}
 body[data-home-layout="y2k"] .collage .big-photo img{height:340px;border-radius:26px;}
 body[data-home-layout="y2k"] .collage .about-card{width:100%;margin:0;border-radius:22px;transform:rotate(1deg);background:#ffffff;}
@@ -826,7 +829,7 @@ body[data-home-layout="silver"] .gradbar{order:2;border-radius:999px;background:
 body[data-home-layout="silver"] .cover{order:3;border-radius:20px;}
 body[data-home-layout="silver"] .cover-img{height:360px;border-radius:20px;filter:saturate(.4);}
 body[data-home-layout="silver"] .avatar{border-radius:50%;transform:rotate(0.0deg)}
-body[data-home-layout="silver"] .collage{grid-template-columns:1fr 1fr;grid-template-areas:"badges badges" "badges photo" "members members" "strip strip"}
+body[data-home-layout="silver"] .collage{grid-template-columns:1fr 1fr;grid-template-areas:"badges photo" "badges photo" "members members" "strip strip"}
 body[data-home-layout="silver"] .collage .big-photo{width:104%;margin-left:0;transform:rotate(1.5deg)}
 body[data-home-layout="silver"] .collage .big-photo img{height:360px;border-radius:50% 50% 22px 22px;filter:saturate(.4);}
 body[data-home-layout="silver"] .collage .about-card{width:100%;margin:0;border-radius:24px;transform:rotate(0deg);background:linear-gradient(135deg,#e2e8f0,#f8fafc);}
