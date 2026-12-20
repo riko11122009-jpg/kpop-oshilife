@@ -1385,6 +1385,7 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     u = String(u || "").trim();
     if(u.indexOf("//") === 0) u = "https:" + u;
     if(u.indexOf("http://") === 0) u = "https://" + u.slice(7);
+    if(u.indexOf("/photos/") === 0) return u;
     if(u.indexOf("data:image/jpeg;") === 0 || u.indexOf("data:image/png;") === 0
       || u.indexOf("data:image/webp;") === 0) return u;
     if(u.indexOf("https://") !== 0) return "";
@@ -1452,17 +1453,21 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       Array.prototype.forEach.call(root.querySelectorAll("img"), function(img){ releasePhoto(img); });
     }
   }
-  // アーティスト背景（coverImg）とアイコン（profAvatar）はどちらもアー写。
-  // 同じアー写のこの2枠だけは同一表示として共有を許し、他枠との重複は禁止する。
+  // アーティスト背景（coverImg）・アイコン（profAvatar）・推しページ（oshiImg）は
+  // どれもアー写。切替アイコン等の __artistIconUrl も同じアー写の同一表示なので、
+  // この範囲だけ共有を許す（推しページ写真が重複判定で弾かれて空になる防止）。
+  // 他枠（コラージュ/ストリップ/アーカイブ/メンバー/ID）との重複は禁止する。
   function isArtistSharePair(owner, other, u){
     if(!owner || !other || owner === other) return false;
-    var pair = (owner.id === "coverImg" && other.id === "profAvatar")
-      || (owner.id === "profAvatar" && other.id === "coverImg");
+    var shareIds = { coverImg: 1, profAvatar: 1, oshiImg: 1 };
+    var pair = (shareIds[owner.id] && shareIds[other.id])
+      || (shareIds[owner.id] && !!other.__artistIconUrl)
+      || (shareIds[other.id] && !!owner.__artistIconUrl);
     if(!pair) return false;
     var otherUrl = other.__artistIconUrl || other.__fixedPhotoUrl || other.__photoUrl || "";
     if(!otherUrl && other.getAttribute) otherUrl = other.getAttribute("src") || "";
     if(!otherUrl && other.style && other.style.backgroundImage){
-      var m = other.style.backgroundImage.match(/url\("([^"]+)"\)/);
+      var m = other.style.backgroundImage.match(/url\\("([^"]+)"\\)/);
       if(m) otherUrl = m[1];
     }
     if(!otherUrl) return false;
@@ -2230,6 +2235,14 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
   // あるため、グループ名だけのタイトルでは別グループ（ITZY/NMIXX等と一緒の
   // 写真やME:I等）が混ざった。TWICE/트와이스＋集合写真を示す語があり、
   // 他グループ名が入っていない候補だけを最初の1枚に使う。他の枠は従来どおり。
+  // ユーザーが送ってくれたTWICE写真（全員/ダヒョン/ナヨン）。
+  // 最初の全員写真とメンバー一覧の該当枠だけをこの写真に置き換え、
+  // 他の固定写真・位置は一切変えない。実体はserver.mjsが配信する。
+  var TWICE_USER_PHOTOS = {
+    all: "/photos/twice-all-20261220.jpg",
+    DAHYUN: "/photos/twice-dahyun-20261220.jpg",
+    NAYEON: "/photos/twice-nayeon-20261220.jpg"
+  };
   var TWICE_FIRST_QUERIES = [
     "TWICE ot9 group selfie",
     "TWICE members group selca",
@@ -2553,9 +2566,9 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     // 枠別）は使わず、厳格判定で選び直した写真だけを v2 キーに固定する。
     // 他の枠の固定・位置は一切変えない。
     var twiceFirst = themeKey === "twice" && !soloMember;
-    var firstFixedEarly = readFixedPhotos(
-      twiceFirst ? ["krt_photo_fixed_first_twice_v2"]
-      : themeKey === "aespa" && !soloMember
+    // 全員写真はユーザーが送ってくれた写真を最優先で使う（旧固定は上書きしない）
+    var firstFixedEarly = twiceFirst ? [TWICE_USER_PHOTOS.all]
+      : readFixedPhotos(themeKey === "aespa" && !soloMember
         ? ["krt_photo_fixed_first_aespa", "krt_photo_fixed_first_" + themeKey + soloSuffix]
         : ["krt_photo_fixed_first_" + themeKey + soloSuffix]);
     var twiceOldFirstUrls = [];
@@ -2604,6 +2617,8 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
 
     // メンバー固定（重複・禁止写真は使わず再検索へ）
     var memberFixedRaw = members.map(function(mname){
+      // ダヒョン/ナヨンはユーザーが送ってくれた写真に置き換える（他メンバーは固定維持）
+      if(themeKey === "twice" && TWICE_USER_PHOTOS[mname]) return TWICE_USER_PHOTOS[mname];
       var fixed = readFixedPhotos(memberFixedKeys(themeKey, mname, soloMember));
       var banned = bannedKeysFor(themeKey, mname);
       if(fixed.length && !banned[imgKey(fixed[0])]
@@ -3215,6 +3230,12 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         readFixedPhotos(["krt_photo_fixed_first_" + tk + suffix]).forEach(add);
         if(tk === "aespa" && !solo) readFixedPhotos(["krt_photo_fixed_first_aespa"]).forEach(add);
         if(tk === "twice" && !solo) readFixedPhotos(["krt_photo_fixed_first_twice_v2"]).forEach(add);
+        if(tk === "twice"){
+          if(!solo) add(TWICE_USER_PHOTOS.all);
+          (solo ? [solo] : ["DAHYUN", "NAYEON"]).forEach(function(m){
+            if(TWICE_USER_PHOTOS[m]) add(TWICE_USER_PHOTOS[m]);
+          });
+        }
         if(tk === "bts" && !solo){
           readFixedPhotos(["krt_photo_fixed_log_bts"]).forEach(add);
           readFixedPhotos(["krt_photo_fixed_venue_bts"]).forEach(add);
@@ -3852,9 +3873,15 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     $("oshiImg").__rescueQuery = soloO ? groupO + " " + soloO + " photo" : groupO + " photo";
     $("oshiImg").__photoCacheKey = "krt_photo_fixed_oshi_" + String(a.id);
     var oshiFixed = readFixedPhotos([$("oshiImg").__photoCacheKey]);
-    var oshiPic = oshiFixed[0] || a.picture;
-    paintInterimPhoto($("oshiImg"), oshiPic, a.name, themeFor(a.name), $("oshiImg").__rescueQuery);
-    setImgWhenReady($("oshiImg"), oshiPic, homePhotoSeq, function(el, url){
+    // 固定写真が読めない/使えない時はアー写へ落として空枠にしない
+    // （固定キャッシュ自体は上書きしない）。
+    var oshiPics = [];
+    [oshiFixed[0] || "", a.picture || ""].forEach(function(u){
+      var p = hiRes(u);
+      if(p && oshiPics.indexOf(p) === -1) oshiPics.push(p);
+    });
+    paintInterimPhoto($("oshiImg"), oshiPics[0] || "", a.name, themeFor(a.name), $("oshiImg").__rescueQuery);
+    setImgWhenReady($("oshiImg"), oshiPics, homePhotoSeq, function(el, url){
       if(!storeGet(el.__photoCacheKey)){
         try { storeSet(el.__photoCacheKey, JSON.stringify([url])); } catch(e){}
       }
@@ -7432,9 +7459,16 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
           null, null);
       }
       var imgs = document.querySelectorAll(
-        "[data-arch-img],[data-strip-img],#collageImg,#idImg,#profAvatar,.member img");
+        "[data-arch-img],[data-strip-img],#collageImg,#idImg,#profAvatar,#oshiImg,.member img");
       Array.prototype.forEach.call(imgs, function(img){
         if(!img.isConnected || !img.__personTheme) return;
+        // 推しページ写真は表示中・今の推しの時だけ救済する
+        // （ホーム表示中に写真を掴んで固定枠を弾かない）。
+        if(img.id === "oshiImg"){
+          var oshiScreen = $("oshiScreen");
+          if(!oshiScreen || oshiScreen.classList.contains("hidden")) return;
+          if(img.__personName && img.__personName !== cur.name) return;
+        }
         var src = img.getAttribute("src");
         var broken = src && img.complete && !img.naturalWidth;
         if(src && !broken) return;
