@@ -893,7 +893,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
   .goods-hit .add{display:block;text-align:center;font-size:11px;font-weight:800;color:#db2777;margin-top:6px}
   .goods-thumb{width:56px;height:56px;object-fit:cover;border-radius:12px;flex:none;background:#f3e8ff}
   .pc-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:10px}
-  .pc-hit{background:#fff;border:1px solid var(--line);border-radius:16px;padding:6px;text-align:left}
+  .pc-hit{background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px;text-align:left;box-shadow:0 6px 16px rgba(60,30,90,.14)}
   .pc-hit img{width:100%;aspect-ratio:55/85;object-fit:cover;object-position:center 20%;border-radius:12px;display:block;background:#f3e8ff}
   .pc-series{display:inline-block;background:linear-gradient(90deg,var(--t-accent,#ec4899),var(--t-accent2,#a855f7));color:#fff;border-radius:999px;padding:2px 8px;font-size:10px;font-weight:900;margin-top:6px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .pc-hit b{display:block;font-size:10px;line-height:1.4;margin-top:4px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -2564,7 +2564,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       return "<button type='button' class='fx-chip' data-pc-member='"+esc(n)+"' data-pc-prefix='"+prefix+"'>"+esc(n)+"</button>";
     }).join("")+"</div>":"";
     return "<div class='oshi-sec-title'>トレカ図鑑 ✦</div>"
-      +"<div class='life-meta'>メンバー名で調べると、その人のトレカ一覧が写真で出るよ。シリーズ名つき。タップで所持・求め・譲りに追加</div>"
+      +"<div class='life-meta'>メンバー名で調べると、その人のトレカが1枚ずつカードで並ぶよ。シリーズ名つき。タップで所持・求め・譲りに追加</div>"
       +chips
       +"<div class='life-row'><input id='"+prefix+"Query' type='text' maxlength='60' placeholder='例：グク / JUNGKOOK / KARINA' value='"+esc(defQ)+"'></div>"
       +"<button type='button' class='btn' id='"+prefix+"Search'>トレカ図鑑で探す</button>"
@@ -2579,8 +2579,10 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         .then(function(r){ return r.ok?r.json():null; })
         .then(function(data){
           var rs=(data&&data.results)||[];
+          var single=rs.filter(function(r){ return !/template|wishlist|checklist|一覧|まとめ|コンプ|collection/i.test(r.title||""); });
+          if(single.length>=9) rs=single;
           if(!rs.length){ box.innerHTML="<div class='music-empty'>見つからなかった。メンバー名を変えてみてね</div>"; return; }
-          box.innerHTML="<div class='pc-grid'></div><div class='life-meta' style='margin-top:8px'>シリーズ名はタイトルから自動判定。写真はファンの一覧・テンプレート画像だよ</div>";
+          box.innerHTML="<div class='pc-grid'></div><div class='life-meta' style='margin-top:8px'>シリーズ名はタイトルから自動判定。1枚ずつのトレカ画像だよ</div>";
           var grid=box.querySelector(".pc-grid");
           rs.forEach(function(r){
             var card=document.createElement("div"); card.className="pc-hit";

@@ -290,7 +290,7 @@ const server = http.createServer(async (req, res) => {
     const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "?").split(",")[0];
     // メンバー写真は1画面で人数分（最大13）引くので緩めに
     if (!boardRate("img:" + ip, 90)) { json({ results: [], error: "rate" }, 429); return; }
-    const cacheKey = "v4:" + kind + ":" + q.toLowerCase();
+    const cacheKey = "v5:" + kind + ":" + q.toLowerCase();
     const cached = imgSearchCache.get(cacheKey);
     if (cached && Date.now() - cached.at < 10 * 60 * 1000) { json({ results: cached.results }); return; }
     const shopDomains = ["mercari.com","rakuten.co.jp","amazon.co.jp","amazon.com","weverseshop.io","weverse.io","universal-music.co.jp","tower.jp","hmv.co.jp","qoo10.jp","fril.jp","shopping.yahoo.co.jp","store.line.me","linefriends","bts-official.jp","smglobalshop.com","ygselect.com","jyp.shop","kpopmart","ktown4u.com","yes24.com","aladin.co.kr","suruga-ya.jp","animate-onlineshop.jp","amiami.jp","ebay.com","buyee.jp"];
@@ -348,7 +348,7 @@ const server = http.createServer(async (req, res) => {
       while ((m = re.exec(htmlText)) && n < 60) {
         try {
           const d = JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/&#39;/g, "'"));
-          add(d.t, d.purl, d.turl, d.murl); n++;
+          add(d.t, d.purl, d.turl, d.murl, d.mw || d.width || 0, d.mh || d.height || 0); n++;
         } catch {}
       }
     };
@@ -409,7 +409,7 @@ const server = http.createServer(async (req, res) => {
         if (vm) {
           const txt = await fetchText("https://duckduckgo.com/i.js?l=us-en&o=json&q=" + encodeURIComponent(query) + "&vqd=" + vm[1] + "&f=,,,&p=1", UA_DESK, "https://duckduckgo.com/");
           const data = JSON.parse(txt);
-          for (const r of (data.results || []).slice(0, 30)) add(r.title, r.url, r.thumbnail, r.image);
+          for (const r of (data.results || []).slice(0, 30)) add(r.title, r.url, r.thumbnail, r.image, r.width || 0, r.height || 0);
         }
       } catch {}
     };
@@ -419,12 +419,12 @@ const server = http.createServer(async (req, res) => {
       let base = q.replace(/photocard|photo card|トレカ|一覧|template|公式|グッズ/gi, " ").replace(/\s+/g, " ").trim() || q;
       if (ALIAS[base]) base = ALIAS[base];
       else for (const k of Object.keys(ALIAS)) { if (base === k || base.endsWith(" " + k)) { base = ALIAS[k]; break; } }
-      const queries = [base + " photocard template", base + " photocard", base + " トレカ 一覧", base + " pc template wishlist"];
+      const queries = [base + " photocard", base + " トレカ", base + " 포카", base + " photocard -template -wishlist", base + " poca"];
       for (const query of queries) {
-        if (results.length >= 28) break;
+        if (results.length >= 48) break;
         await fetchYahoo(query);
-        if (results.length < 20) await fetchBing(query);
-        if (results.length < 12) await fetchDDG(query);
+        if (results.length < 36) await fetchBing(query);
+        if (results.length < 20) await fetchDDG(query);
       }
     } else {
       await fetchBing(q);
@@ -517,12 +517,22 @@ const server = http.createServer(async (req, res) => {
         return series || "トレカ";
       };
       const pcScore = (r) => { const t = r.title.toLowerCase(); let s = 0;
-        if (/template|wishlist|一覧|collection|checklist/.test(t)) s += 40;
-        if (/photocard|photo card|トレカ|\bpc\b/.test(t)) s += 35;
+        // 集合画像（テンプレート/一覧シート）は1枚ずつ表示に合わないので大きく下げる
+        if (/template|wishlist|wish list|checklist|一覧|まとめ|コンプ|全種|collection|all photocards|photocard set|set of|binder|grid|collage|printable|free to print|print set|set \d|a4 size|sticker sheet/.test(t)) s -= 85;
+        if (/wikipedia|news|herald|times|dispatch|soompi|koreaboo/.test(r.host)) s -= 60;
+        if (/photocard|photo card|トレカ|포카|\bpoca\b|\bpc\b/.test(t)) s += 35;
         if (/pinterest|x\.com|twitter|tiktok|reddit|instagram/.test(r.host)) s += 12;
         if (/selfie|selca|wallpaper|fanart|drawing|poster|album cover|concept photo|teaser/.test(t)) s -= 35;
+        // トレカは縦長（55:85 ≒ 高さ/幅1.55）。比率が近い単体カードを優先
+        if (r.w && r.h) { const ratio = r.h / r.w;
+          if (ratio >= 1.3 && ratio <= 1.8) s += 50;
+          else if ((ratio >= 1.15 && ratio < 1.3) || (ratio > 1.8 && ratio <= 2.1)) s += 18;
+          else if (ratio < 0.95) s -= 65;
+          else if (ratio < 1.15) s -= 40;
+          else s -= 35;
+        }
         if (r.shop === 0) s -= 100;
-        s += Math.min(r.w || 0, 1600) / 40; if (r.w && r.w < 300) s -= 30;
+        s += Math.min(r.w || 0, 1200) / 60; if (r.w && r.w < 250) s -= 30;
         return s; };
       results.forEach((r) => { r.series = seriesOf(r); });
       results.sort((a, b) => pcScore(b) - pcScore(a));
@@ -530,10 +540,12 @@ const server = http.createServer(async (req, res) => {
     // 画質厳選: 幅が判明していて600px未満の小画像は、候補が足りる限り除外
     let pool = results;
     if (kind !== "goods") {
-      const hi = results.filter((r) => !r.w || r.w >= 600);
+      const hi = results.filter((r) => !r.w || r.w >= (kind === "photocard" ? 350 : 600));
       if (hi.length >= 12) pool = hi;
-      const hi2 = pool.filter((r) => !r.w || r.w >= 900);
-      if (hi2.length >= 20) pool = hi2;
+      if (kind !== "photocard") {
+        const hi2 = pool.filter((r) => !r.w || r.w >= 900);
+        if (hi2.length >= 20) pool = hi2;
+      }
     }
     const out = pool.slice(0, 40).map(({ title, link, thumb, img, host, w, h, series }) => ({ title, link, thumb, img, host, w, h, series: series || "" }));
     if (out.length) imgSearchCache.set(cacheKey, { at: Date.now(), results: out });
