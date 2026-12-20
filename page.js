@@ -2829,6 +2829,102 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         };
         tryLogQuery();
       };
+
+      // aespaコラージュ1枚目（アー写以外）だけ高画質な別写真に差し替えて固定する。
+      // 固定セット・他枠の写真と位置には触らず、この枠の表示だけを上書きする。
+      var aespaFirstImg = $("collageImg");
+      var isAespaFirst = themeKey === "aespa" && !!aespaFirstImg;
+      var aespaFirstApplied = false;
+      var applyAespaFirstOverride = function(){
+        if(!isAespaFirst || aespaFirstApplied) return;
+        aespaFirstApplied = true;
+        var aKey = "krt_photo_fixed_first_aespa" + (soloCandid ? "_solo_" + normArtistName(soloCandid) : "");
+        var oldPic = aespaFirstImg.__candidPic || null;
+        var setFirst = function(pic){
+          if(!pic || !pic.i || candidSeq !== window.__candidSeq || photoSeq !== homePhotoSeq) return;
+          setImgWhenReady(aespaFirstImg, pic.i, photoSeq, fitFace, function(){
+            if(candidSeq !== window.__candidSeq || photoSeq !== homePhotoSeq) return;
+            if(pic.t) setImgWhenReady(aespaFirstImg, thumbHi2(pic.t), photoSeq, fitFace);
+          });
+        };
+        try {
+          var fixedFirst = JSON.parse(storeGet(aKey) || "null");
+          if(fixedFirst && fixedFirst.i && !isSyntheticOrDeezerPic(fixedFirst)){
+            var fk2 = imgKeysOf(fixedFirst.i, fixedFirst.k || "").concat(imgKeysOf(fixedFirst.t, ""));
+            var dupFirst = fk2.some(function(k){ return window.__imgUsed && window.__imgUsed[k]; });
+            if(!dupFirst){
+              fk2.forEach(function(k){ if(window.__imgUsed) window.__imgUsed[k] = 1; });
+              setFirst(fixedFirst); return;
+            }
+          }
+        } catch(e){}
+        var aQueries = soloCandid
+          ? ["aespa " + soloCandid + " 2025 pretty selfie portrait", "aespa " + soloCandid + " fansite stage portrait", "aespa " + soloCandid + " aesthetic selfie smile"]
+          : ["aespa 2025 group selfie pretty portrait", "aespa fansite stage group portrait", "aespa 2026 group photo aesthetic selfie", "aespa mirror selfie group pretty"];
+        var collected = [];
+        var aqi = 0;
+        var scoreFirst = function(r){
+          var title = String(r.title || "").toLowerCase();
+          if(resultIsSyntheticOrDeezer(r)) return -999;
+          if(!titleHasGroup(r.title, themeKey, cGroup)) return -999;
+          if(soloCandid){
+            if(!titleHasMember(r.title, themeKey, soloCandid)) return -999;
+            for(var oi2=0;oi2<cAllMembers.length;oi2++){
+              if(cAllMembers[oi2] !== soloCandid && titleHasMember(r.title, themeKey, cAllMembers[oi2])) return -999;
+            }
+            if(/group photo|group selfie|all members|full group/.test(title)) return -999;
+          }
+          if(/calendar|icon|pfp|poster|wallpaper|merch|album cover|concept photo|teaser|profile|news|dispatch|airport|incheon|press|photocall|backdrop|red carpet|back view|face hidden|masked|silhouette|distant|wide shot|full body|crowd|audience|photo ?card|fanart/.test(title)) return -999;
+          var score = 0;
+          if(/selfie|selca|mirror/.test(title)) score += 35;
+          if(/fansite|stage|concert/.test(title)) score += 30;
+          if(/pretty|aesthetic|cute|visual|portrait|smile/.test(title)) score += 25;
+          if(/group/.test(title) && !soloCandid) score += 20;
+          var ym2 = title.match(/20(1[3-9]|2[0-9])/);
+          if(ym2){ var y2 = Number(ym2[0]); score += y2 >= 2026 ? 48 : y2 === 2025 ? 42 : y2 === 2024 ? 34 : y2 <= 2021 ? -70 : y2 === 2022 ? -35 : 0; }
+          if(r.w && r.h){ var ratio2 = r.h / r.w; if(ratio2 >= 0.7 && ratio2 <= 1.8) score += 20; else if(ratio2 < 0.55) score -= 40; }
+          if(r.w) score += Math.min(r.w, 2400) / 20;
+          if(r.w && r.w < 900) score -= 120; else if(r.w && r.w < 1200) score -= 40;
+          if(r.w && r.w >= 1600) score += 50; else if(r.w && r.w >= 1200) score += 30;
+          return score;
+        };
+        var finishFirst = function(){
+          if(candidSeq !== window.__candidSeq || photoSeq !== homePhotoSeq) return;
+          collected.sort(function(x, y){ return y.score - x.score; });
+          // 高画質優先: 幅1200px以上があればそれだけから選ぶ
+          var hi = collected.filter(function(c){ return c.r.w && c.r.w >= 1200; });
+          var pool = hi.length ? hi : collected;
+          for(var ci=0; ci<pool.length; ci++){
+            var r = pool[ci].r;
+            var pic = r.img || thumbHi2(r.thumb);
+            var keys = imgKeysOf(pic, r.title || "").concat(imgKeysOf(r.thumb, ""));
+            if(keys.some(function(k){ return window.__imgUsed && window.__imgUsed[k]; })) continue;
+            keys.forEach(function(k){ if(window.__imgUsed) window.__imgUsed[k] = 1; });
+            var chosen = { i: pic, t: r.thumb || "", k: r.title || "" };
+            storeSet(aKey, JSON.stringify(chosen));
+            setFirst(chosen);
+            return;
+          }
+          if(oldPic && oldPic.i) setFirst(oldPic);
+        };
+        var tryFirstQuery = function(){
+          if(candidSeq !== window.__candidSeq || photoSeq !== homePhotoSeq) return;
+          if(aqi >= aQueries.length){ finishFirst(); return; }
+          var q = aQueries[aqi++];
+          fetch("/api/imgsearch?kind=candid&q=" + encodeURIComponent(q), { headers: { "Accept": "application/json" } })
+            .then(function(res){ return res.ok ? res.json() : null; })
+            .then(function(data){
+              if(candidSeq !== window.__candidSeq || photoSeq !== homePhotoSeq) return;
+              ((data && data.results) || []).forEach(function(r){
+                if(!(r.img || r.thumb)) return;
+                var sc = scoreFirst(r);
+                if(sc > 0) collected.push({ r: r, score: sc });
+              });
+              tryFirstQuery();
+            }).catch(function(){ tryFirstQuery(); });
+        };
+        tryFirstQuery();
+      };
       var cachedCandid = readFixedCandid(main, themeKey);
       var candidApplied = false;
       // BTS表示でグク枠だけ差し替え待ちの場合: 他枠は固定のまま表示し、
@@ -3017,7 +3113,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         candidApplied = true;
         replacePendingJungkook();
         replacePendingCandid();
-        applyVenueOverride(); applyLogOverride();
+        applyVenueOverride(); applyLogOverride(); applyAespaFirstOverride();
       }
       if(!candidApplied){
         var candidScore = function(r){
@@ -3201,7 +3297,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
             var fixedSet = pics.slice(0, targetPics);
             // 既に固定済みなら保存済みセットを表示する（表示だけ別セットにしない）
             applyCandid(saveFixedCandid(main, themeKey, fixedSet).pics);
-            applyVenueOverride(); applyLogOverride();
+            applyVenueOverride(); applyLogOverride(); applyAespaFirstOverride();
             return;
           }
           // セルカ＋マスター両方から選べるよう、メンバー別2周分は最低限検索する
@@ -3214,7 +3310,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
               savedCandid.pics.forEach(function(pic){ if(pic) preloadImg(pic.i, "low"); });
               applyCandid(savedCandid.pics);
             }
-            applyVenueOverride(); applyLogOverride();
+            applyVenueOverride(); applyLogOverride(); applyAespaFirstOverride();
             return;
           }
           var batch = queries.slice(qi, qi + 4);
