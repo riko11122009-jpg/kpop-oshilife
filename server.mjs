@@ -371,6 +371,7 @@ const server = http.createServer(async (req, res) => {
     if (!boardRate("img:" + ip, 90)) { json({ results: [], error: "rate" }, 429); return; }
     const cacheKey = "imgsearch:" + kind + ":" + q.toLowerCase(); // 版数で全消ししない安定キー
     const isJungkookProfile = kind === "profile" && /jungkook|jung kook/i.test(q);
+    const isJungkookCandid = kind === "candid" && /jungkook|jung kook/i.test(q);
     const cached = imgSearchCache.get(cacheKey);
     if (cached && Date.now() - cached.at < 10 * 60 * 1000) { json({ results: cached.results }); return; }
     const shopDomains = ["mercari.com","rakuten.co.jp","amazon.co.jp","amazon.com","weverseshop.io","weverse.io","universal-music.co.jp","tower.jp","hmv.co.jp","qoo10.jp","fril.jp","shopping.yahoo.co.jp","store.line.me","linefriends","bts-official.jp","smglobalshop.com","ygselect.com","jyp.shop","kpopmart","ktown4u.com","yes24.com","aladin.co.kr","suruga-ya.jp","animate-onlineshop.jp","amiami.jp","ebay.com","buyee.jp"];
@@ -405,6 +406,8 @@ const server = http.createServer(async (req, res) => {
       if (kind !== "goods" && /airport|incheon|gimpo|departure|arrival|street[ -]?style|fashion[ -]?week|press[ -]?conference|red[ -]?carpet|空港/i.test(title + " " + link)) return;
       // グクメンバー一覧: 紫背景イベントの顔アップ写真自体を候補から外す
       if (isJungkookProfile && /purple (background|backdrop|wall)|photocall|photo ?call|press|awards?|ceremony|event|backdrop|step and repeat|media day|interview|close ?up|closeup|face close|zoom/i.test(title + " " + link)) return;
+      // グク非宣材（コラージュ等）も紫背景・フォトコール・報道イベント系は候補から外す
+      if (isJungkookCandid && /purple (background|backdrop|wall)|photocall|photo ?call|press conference|red carpet|awards?|ceremony|backdrop|step and repeat|media day/i.test(title + " " + link)) return;
       // 顔が見えない写真は除外（後ろ姿・顔隠れ・マスク・遠い写真）
       if ((kind === "candid" || kind === "profile") && /wallpaper|stock photo|free stock/i.test(title + " " + link)) return;
       if ((kind === "candid" || kind === "profile") && /back view|from behind|rear view|back of|turned away|face hidden|hidden face|covered face|face covered|masked|silhouette|far away|distant|wide shot|long shot|full body|crowd|audience|後ろ姿|顔隠|マスク|遠景/i.test(title + " " + link)) return;
@@ -539,6 +542,21 @@ const server = http.createServer(async (req, res) => {
         if (results.length < 36) await fetchBing(query);
         if (results.length < 20) await fetchDDG(query);
       }
+    } else if (isJungkookCandid) {
+      // グク写真全部選び直し用: 1クエリだけだと旧写真中心の候補になりやすいので、
+      // かっこいい高画質・顔が枠内に収まるポートレート系の関連クエリも集める
+      const jkQueries = [q,
+        "BTS Jungkook 2026 handsome portrait selfie",
+        "BTS Jungkook cool fansite stage portrait",
+        "BTS Jungkook handsome mirror selfie"];
+      for (const query of jkQueries) {
+        if (results.length >= 48) break;
+        addLimit = results.length + 20;
+        await fetchBing(query, addLimit);
+        if (results.length < addLimit - 4) await fetchYahoo(query);
+        if (results.length < 16) await fetchDDG(query);
+      }
+      addLimit = Infinity;
     } else {
       await fetchBing(q);
       if (results.length < 20) await fetchYahoo(q);
@@ -622,13 +640,16 @@ const server = http.createServer(async (req, res) => {
         if (/selfie|selca|mirror/.test(t)) s += 35;
         if (/fansite|fancam|stage|concert|music bank|inkigayo|showcase/.test(t)) s += 30;
         if (/pretty|aesthetic|cute|beautiful|visual|icon|pfp/.test(t)) s += 20;
+        if (/handsome|cool|charisma|hot/.test(t)) s += isJungkookCandid ? 45 : 15;
         if (/close ?up|portrait|face|looking at camera|eye contact|smile|smiling/.test(t)) s += 34;
+        if (isJungkookCandid && /upper body|half body|waist up|medium shot/.test(t)) s += 25;
         const ym = t.match(/20(1[3-9]|2[0-9])/); if (ym) { const y = Number(ym[0]); s += y >= 2026 ? 48 : y === 2025 ? 42 : y === 2024 ? 34 : y === 2023 ? 12 : y <= 2021 ? -70 : y === 2022 ? -35 : 0; }
         if (r.w && r.h && r.w / r.h > 2.1) s -= 40;
         if (r.w && r.h && r.h / r.w >= 0.85 && r.h / r.w <= 1.8) s += 14;
         if (/instagram|insta|twitter|weverse|behind|daily|update/.test(t)) s += 12;
         if (/pinterest|koreaboo|allkpop|soompi|idntimes|dbkpop/.test(r.host)) s += 10;
         if (/wallpaper|profile|teaser|album|concept photo|photo ?card|trading|slogan|merch|poster|fanart|drawing|edit|news|dispatch|press|street|fashion/.test(t)) s -= 45;
+        if (isJungkookCandid && /facebook|rollingstone|billboard|pinkvilla|allkpop|soompi|koreaboo|dispatch|teenvogue|bazaar|vogue|elle|gq|cosmopolitan/.test(r.host)) s -= 120;
         if (r.shop === 0) s -= 40; s += Math.min(r.w||0,2000)/25; if (r.w && r.w < 600) s -= 80; else if (r.w && r.w < 900) s -= 25; if (r.w >= 1200) s += 30; return s; };
       results.sort((a, b) => faceScore(b) - faceScore(a));
     } else if (kind === "photocard") {

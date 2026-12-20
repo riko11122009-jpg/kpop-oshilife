@@ -1672,8 +1672,63 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     try { localStorage.removeItem(fixedMemberKey(tk, mn)); } catch(e){}
     storeSet("krt_jungkook_member_reset_20261220b", "1");
   }
+  // グク写真を全部選び直す（2026-12-20依頼・一度だけ）:
+  // メンバー一覧／ソロのコラージュ・ストリップ・アーカイブ・ID／ソロ会場メモ／
+  // BTS表示中のグク個人枠をすべて対象にし、既存写真をブラックリスト化して二度と選ばない。
+  // 他メンバー・他アーティストの固定写真には触らない。BTS表示中の他枠は位置も写真もそのままにし、
+  // グク枠だけ jkPending にして後から同じ位置へ新しいグク写真を入れる。
+  function forceResetAllJungkookPhotos(){
+    if(storeGet("krt_jungkook_all_reset_20261220c") === "1") return;
+    var banned = jungkookBannedKeys();
+    var banPic = function(pic){
+      if(!pic || !pic.i) return;
+      imgKeysOf(pic.i, pic.k || "").concat(imgKeysOf(pic.t, "")).forEach(function(x){
+        if(banned.indexOf(x) === -1) banned.push(x);
+      });
+    };
+    var readJson = function(k){ try { return JSON.parse(storeGet(k) || "null"); } catch(e){ return null; } };
+    var suffix = "bts_" + normArtistName("JUNGKOOK");
+    // メンバー一覧（固定＋旧キャッシュ全部）
+    [fixedMemberKey("bts", "JUNGKOOK"),
+     "krt_member_profile9_jungkook_official_upper_" + suffix,
+     "krt_member_profile8_jungkook_cool_" + suffix,
+     "krt_member_profile7_latest_official_" + suffix,
+     "krt_member_profile6_btsreselect_" + suffix,
+     "krt_member_profile5_" + suffix].forEach(function(k){ banPic(readJson(k)); });
+    try { localStorage.removeItem(fixedMemberKey("bts", "JUNGKOOK")); } catch(e){}
+    // ソロ表示の非宣材セット（コラージュ／ストリップ／アーカイブ／ID）は全部グクなので丸ごと破棄。
+    // 旧キャッシュも消さないと移行で戻ってしまうため、グクのキーだけ削除する
+    ["krt_photo_fixed_candid_solo_" + suffix,
+     "krt_candid13_jungkook_cool_" + suffix,
+     "krt_candid12_solo_" + suffix].forEach(function(k){
+      var c = readJson(k);
+      if(c && c.pics) c.pics.forEach(banPic);
+      try { localStorage.removeItem(k); } catch(e){}
+    });
+    // ソロ会場メモ
+    banPic(readJson("krt_photo_fixed_venue_solo_" + normArtistName("JUNGKOOK")));
+    try { localStorage.removeItem("krt_photo_fixed_venue_solo_" + normArtistName("JUNGKOOK")); } catch(e){}
+    // BTS表示の非宣材セット: グク個人写真（タイトルで判定・集合写真は除く）だけ pending 化。
+    // 他メンバー／グループ写真は同じ位置・同じ写真のまま残す
+    ["krt_photo_fixed_candid_bts", "krt_candid11_groupfirst_bts"].forEach(function(k){
+      var c = readJson(k);
+      if(!c || !c.pics || !c.pics.length) return;
+      var changed = false;
+      c.pics = c.pics.map(function(pic){
+        if(pic && pic.i && !pic.g && titleHasMember(pic.k || "", "bts", "JUNGKOOK")){
+          banPic(pic); changed = true;
+          return { i:"", t:"", k:"", g:0, jkPending:1 };
+        }
+        return pic;
+      });
+      if(changed) storeSet(k, JSON.stringify(c));
+    });
+    storeSet("krt_jungkook_member_banned_keys", JSON.stringify(banned));
+    storeSet("krt_jungkook_all_reset_20261220c", "1");
+  }
   function readFixedMember(tk, mn){
     forceResetJungkookMember(tk, mn);
+    if(tk === "bts") forceResetAllJungkookPhotos();
     var key = fixedMemberKey(tk, mn);
     try {
       var fixed = JSON.parse(storeGet(key) || "null");
@@ -1713,6 +1768,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     return pic;
   }
   function readFixedCandid(a, tk){
+    if(tk === "bts") forceResetAllJungkookPhotos();
     var key = fixedCandidKey(a, tk);
     try {
       var fixed = JSON.parse(storeGet(key) || "null");
@@ -2476,6 +2532,12 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         var setEl = function(el){
           if(!el || candidSeq !== window.__candidSeq || photoSeq !== homePhotoSeq) return;
           var pic = queue.shift();
+          el.__candidPic = pic || null;
+          if(pic && pic.jkPending){
+            // グク枠の差し替え待ち: 旧写真は出さずアーティスト写真を表示し、他枠は一切ずらさない
+            if(!el.__candidSet) setImgWhenReady(el, placeholder, photoSeq, fitFace);
+            sparePics = queue; return;
+          }
           if(!pic){
             // 1枚目などグループ写真が無い枠はプレースホルダー（アーティスト写真）のまま。
             // 部分キャッシュで既に写真が入った枠は上書きしない
@@ -2525,7 +2587,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         } catch(e){}
         // 他の全枠（固定candid含む）で使われていない写真だけを選ぶので、前の会場メモ写真とも必ず別になる
         var vQueries = soloCandid
-          ? [cGroup + " " + soloCandid + " 2025 handsome selfie close up", cGroup + " " + soloCandid + " fansite stage close up"]
+          ? [cGroup + " " + soloCandid + " 2026 handsome portrait selfie", cGroup + " " + soloCandid + " cool fansite stage portrait"]
           : ["BTS 2025 group selfie pretty close up", "BTS fansite stage close up", "BTS 2026 group photo aesthetic portrait"];
         var vqi = 0;
         var tryVenueQuery = function(){
@@ -2543,6 +2605,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
                 var keys = imgKeysOf(pic, r.title || "").concat(imgKeysOf(r.thumb, ""));
                 if(keys.some(function(k){ return window.__imgUsed && window.__imgUsed[k]; })) continue;
                 if(soloCandid && !titleHasMember(r.title, themeKey, soloCandid)) continue;
+                if(soloCandid === "JUNGKOOK" && isJungkookBannedPic({ i: pic, t: r.thumb || "", k: r.title || "" })) continue;
                 var vt = String(r.title || "").toLowerCase();
                 if(/calendar|calendario|icon|pfp|poster|wallpaper|merch|album cover|concept photo|teaser|profile|news|dispatch|airport|press/.test(vt)) continue;
                 if(!soloCandid && !/selfie|selca|group|fansite|stage|concert|mirror|weverse|instagram/.test(vt)) continue;
@@ -2559,10 +2622,96 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       };
       var cachedCandid = readFixedCandid(main, themeKey);
       var candidApplied = false;
+      // BTS表示でグク枠だけ差し替え待ちの場合: 他枠は固定のまま表示し、
+      // 新しいかっこいい高画質グク写真（顔が枠内・旧写真ブラックリスト除外）を同じ位置に入れる
+      var replacePendingJungkook = function(){
+        if(themeKey !== "bts" || soloCandid) return;
+        var pendingIdx = [];
+        cachedCandid.pics.forEach(function(pic, idx){ if(pic && pic.jkPending) pendingIdx.push(idx); });
+        if(!pendingIdx.length) return;
+        var usedKeys = {};
+        cachedCandid.pics.forEach(function(pic){
+          if(pic && pic.i) imgKeysOf(pic.i, pic.k || "").concat(imgKeysOf(pic.t, "")).forEach(function(k){ usedKeys[k] = 1; });
+        });
+        if(window.__imgUsed) Object.keys(window.__imgUsed).forEach(function(k){ usedKeys[k] = 1; });
+        var jkScore = function(r){
+          var title = String(r.title || "").toLowerCase();
+          if(!titleHasMember(r.title, "bts", "JUNGKOOK")) return -999;
+          for(var oi=0;oi<cAllMembers.length;oi++){
+            if(cAllMembers[oi] !== "JUNGKOOK" && titleHasMember(r.title, "bts", cAllMembers[oi])) return -999;
+          }
+          if(/group photo|group selfie|all members|all 7|ot7|full group|members together/.test(title)) return -999;
+          if(/airport|incheon|gimpo|departure|arrival|street style|fashion week|press|red carpet|photocall|backdrop|purple background|awards?|ceremony|back view|from behind|face hidden|masked|silhouette|far away|distant|wide shot|long shot|full body|crowd|audience|wallpaper|concept|teaser|profile|album|photo ?card|poster|merch|fanart|news|dispatch/.test(title)) return -999;
+          if(isJungkookBannedPic({ i:r.img || "", t:r.thumb || "", k:r.title || "" })) return -999;
+          if(/facebook|rollingstone|billboard|pinkvilla|allkpop|soompi|koreaboo|dispatch|teenvogue|bazaar|vogue|elle|gq|cosmopolitan/.test(String(r.host || "").toLowerCase())) return -999;
+          var score = 0;
+          if(/handsome|cool|charisma|hot/.test(title)) score += 45;
+          if(/selfie|selca|mirror/.test(title)) score += 35;
+          if(/fansite|fancam|stage|concert/.test(title)) score += 30;
+          if(/portrait|looking at camera|eye contact|smile|smiling|upper body|half body/.test(title)) score += 30;
+          if(/close ?up/.test(title)) score += 10;
+          var ym = title.match(/20(1[3-9]|2[0-9])/);
+          if(ym){ var y = Number(ym[0]); score += y >= 2026 ? 48 : y === 2025 ? 42 : y === 2024 ? 34 : y <= 2021 ? -70 : y === 2022 ? -35 : 0; }
+          if(r.w && r.h){ var ratio = r.h / r.w; if(ratio >= 0.8 && ratio <= 1.8) score += 20; else if(ratio < 0.6) score -= 40; }
+          if(r.w) score += Math.min(r.w, 2000) / 25;
+          if(r.w && r.w < 800) score -= 90; else if(r.w && r.w < 1000) score -= 30;
+          if(r.w && r.w >= 1200) score += 36;
+          return score;
+        };
+        var jkQueries = ["BTS JUNGKOOK 2026 handsome portrait selfie", "BTS JUNGKOOK 2025 cool fansite stage portrait",
+          "BTS JUNGKOOK handsome mirror selfie 2025", "BTS JUNGKOOK aesthetic portrait smile 2024",
+          "BTS JUNGKOOK concert handsome portrait", "BTS JUNGKOOK weverse selfie handsome",
+          "BTS JUNGKOOK instagram selfie cool", "BTS JUNGKOOK stage charisma portrait"];
+        var collectedJk = [];
+        var qpos = 0;
+        var finishJk = function(){
+          if(candidSeq !== window.__candidSeq || photoSeq !== homePhotoSeq) return;
+          var ranked = collectedJk.filter(function(x){ return x.s >= 30; }).sort(function(a,b){ return b.s - a.s; });
+          var chosen = [];
+          ranked.forEach(function(x){
+            if(chosen.length >= pendingIdx.length) return;
+            var pic = x.r.img || thumbHi2(x.r.thumb);
+            var keys = imgKeysOf(pic, x.r.title || "").concat(imgKeysOf(x.r.thumb, ""));
+            if(keys.some(function(k){ return usedKeys[k]; })) return;
+            keys.forEach(function(k){ usedKeys[k] = 1; if(window.__imgUsed) window.__imgUsed[k] = 1; });
+            chosen.push({ i:pic, t:x.r.thumb || "", k:x.r.title || "", g:0 });
+          });
+          if(!chosen.length) return; // 見つからなければ pending のまま次回再試行（旧写真は出さない）
+          pendingIdx.forEach(function(idx, n){
+            if(chosen[n]) cachedCandid.pics[idx] = chosen[n];
+          });
+          storeSet(fixedCandidKey(main, themeKey), JSON.stringify(cachedCandid));
+          var ci = 0;
+          slotEls.forEach(function(el){
+            if(el.__candidPic && el.__candidPic.jkPending && chosen[ci]){
+              var pic = chosen[ci++];
+              el.__candidPic = pic; el.__candidSet = true;
+              setImgWhenReady(el, pic.i, photoSeq, fitFace, function(){
+                if(candidSeq !== window.__candidSeq || photoSeq !== homePhotoSeq) return;
+                if(pic.t) setImgWhenReady(el, thumbHi2(pic.t), photoSeq, fitFace);
+              });
+            }
+          });
+        };
+        var nextJkBatch = function(){
+          if(candidSeq !== window.__candidSeq || photoSeq !== homePhotoSeq) return;
+          var enough = collectedJk.filter(function(x){ return x.s >= 60; }).length >= pendingIdx.length * 3;
+          if((enough && qpos >= 4) || qpos >= jkQueries.length){ finishJk(); return; }
+          var batch = jkQueries.slice(qpos, qpos + 4); qpos += batch.length;
+          Promise.all(batch.map(function(q){
+            return fetch("/api/imgsearch?kind=candid&q=" + encodeURIComponent(q), { headers: { "Accept": "application/json" } })
+              .then(function(res){ return res.ok ? res.json() : null; })
+              .then(function(data){ ((data && data.results) || []).forEach(function(r){ if(r.img || r.thumb) collectedJk.push({ r:r, s:jkScore(r) }); }); })
+              .catch(function(){});
+          })).then(nextJkBatch);
+        };
+        nextJkBatch();
+      };
       if(cachedCandid && cachedCandid.pics && cachedCandid.pics.length){
         // 固定済みの写真は期限切れにせず、そのまま表示して再検索しない
         applyCandid(cachedCandid.pics);
         candidApplied = true;
+        replacePendingJungkook();
         applyVenueOverride();
       }
       if(!candidApplied){
@@ -2579,6 +2728,8 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
             }
             if(/group photo|group selfie|all members|all 7|ot7|full group|members together|group picture|group shot/.test(title)) return -999;
           }
+          if(themeKey === "bts" && isJungkookBannedPic({ i:r.img || "", t:r.thumb || "", k:r.title || "" })) return -999;
+          if(soloCandid === "JUNGKOOK" && /facebook|rollingstone|billboard|pinkvilla|allkpop|soompi|koreaboo|dispatch|teenvogue|bazaar|vogue|elle|gq|cosmopolitan/.test(String(r.host || "").toLowerCase())) return -999;
           var hit = false;
           var names = soloCandid ? [soloCandid, main.name] : [cGroup, main.name].concat(cMembers);
           for(var i=0;i<names.length && !hit;i++){
@@ -2645,10 +2796,10 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         if(soloCandid){
           // ソロ選択時: 本人検索だけを多めに回し、グループ検索は一切しない
           (soloCandid === "JUNGKOOK"
-            ? [" 2025 handsome selfie close up", " 2026 fansite stage handsome close up", " 2025 cool portrait close up",
-               " handsome mirror selfie", " 2024 aesthetic handsome selfie", " fansite stage close up handsome",
-               " concert handsome close up", " instagram handsome selfie", " weverse selfie handsome",
-               " close up portrait handsome smile", " 2026 handsome selfie", " stage handsome close up"]
+            ? [" 2026 handsome portrait selfie", " 2025 cool fansite stage portrait", " handsome mirror selfie 2025",
+               " aesthetic portrait smile 2024", " concert handsome portrait", " weverse selfie handsome",
+               " instagram selfie cool", " stage charisma portrait", " handsome selfie smile portrait",
+               " fansite handsome portrait", " cool portrait looking at camera", " 2026 stage handsome portrait"]
             : [" 2025 pretty selfie close up", " 2026 fansite stage close up", " 2024 aesthetic selfie portrait",
            " mirror selfie close up smile", " pretty selfie", " fansite stage", " aesthetic selfie",
            " concert pretty close up", " instagram selfie", " weverse selfie", " close up portrait smile",
