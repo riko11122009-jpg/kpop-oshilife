@@ -505,11 +505,11 @@ const server = http.createServer(async (req, res) => {
       // 古い宣材だけが候補に残らないよう複数クエリを均等に拾う
       const base = q.replace(/official profile photo|official artist photo|concept photo|profile photo|artist photo|official|upper body|20(23|24|25|26)/gi, " ").replace(/\s+/g, " ").trim() || q;
       const queries = isJungkookProfile ? [
-        "BTS Jungkook official artist photo upper body",
-        "Jung Kook official profile photo HYBE upper body",
-        "BTS Jungkook 2025 official profile photo",
+        "BTS Jungkook ARIRANG concept photo official",
+        "Jung Kook HYBE official profile photo 2025",
         "BTS Jungkook concept photo official upper body",
-        "BTS Jungkook kpopping dbkpop profile",
+        "Jungkook dbkpop profile photo",
+        "BTS Jungkook official photo portrait upper body",
       ] : [
         base + " 2026 official profile photo",
         base + " profile photos official",
