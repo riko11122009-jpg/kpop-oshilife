@@ -1772,7 +1772,34 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     var key = fixedCandidKey(a, tk);
     try {
       var fixed = JSON.parse(storeGet(key) || "null");
-      if(fixed && fixed.pics && fixed.pics.length) return fixed;
+      if(fixed && fixed.pics && fixed.pics.length){
+        // BTSグループ表示の復旧: 固定セットの欠けた枠（jkPending/空）だけ、
+        // 旧キャッシュの同じ位置にグク以外の写真が残っていればそこから戻す。
+        // 既にある写真は位置も含め一切触らない（グク枠は差し替え待ちのまま）。
+        if(tk === "bts" && a && !soloMemberFor(a.name, tk) &&
+           fixed.pics.some(function(p){ return !p || !p.i; })){
+          var legacyKeys = ["krt_candid11_groupfirst_bts",
+            "krt_candid10_btsreselect_bts", "krt_candid9_bts", "krt_candid8_bts",
+            "krt_candid7_bts", "krt_candid6_bts", "krt_candid5_bts", "krt_candid4_bts"];
+          var restored = false;
+          for(var li = 0; li < legacyKeys.length && fixed.pics.some(function(p){ return !p || !p.i; }); li++){
+            try {
+              var legacySet = JSON.parse(storeGet(legacyKeys[li]) || "null");
+              if(!legacySet || !legacySet.pics) continue;
+              legacySet.pics.forEach(function(lp, idx){
+                var cur = fixed.pics[idx];
+                if((!cur || !cur.i) && lp && lp.i && !lp.jkPending &&
+                   (lp.g || !titleHasMember(lp.k || "", "bts", "JUNGKOOK")) &&
+                   !isJungkookBannedPic(lp)){
+                  fixed.pics[idx] = lp; restored = true;
+                }
+              });
+            } catch(e){}
+          }
+          if(restored) storeSet(key, JSON.stringify(fixed));
+        }
+        return fixed;
+      }
     } catch(e){}
     try {
       var legacy = JSON.parse(storeGet(candidCacheKeyFor(a, tk)) || "null");
@@ -2439,8 +2466,9 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
               if(mname === "JUNGKOOK" && themeKey === "bts" && isJungkookBannedPic({ i: pic, t: best.thumb || "", k: best.title || "" })) continue;
               if(pKeys.some(function(k){ return window.__imgUsed && window.__imgUsed[k]; })) continue;
               pKeys.forEach(function(k){ if(window.__imgUsed) window.__imgUsed[k] = 1; });
-              saveFixedMember(themeKey, mname, { i: pic, t: best.thumb || "" });
-              usePic(pic, best.thumb);
+              // 既に固定済みなら保存済みの写真を表示する（表示だけ別写真にしない）
+              var savedMember = saveFixedMember(themeKey, mname, { i: pic, t: best.thumb || "", k: best.title || "" });
+              usePic(savedMember.i, savedMember.t);
               break;
             }
           }).catch(function(){});
@@ -2503,63 +2531,53 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       var sparePics = [];
       var applyCandid = function(pics){
         if(!pics || !pics.length || candidSeq !== window.__candidSeq || photoSeq !== homePhotoSeq) return;
-        // 使用済み（カバー・メンバー一覧・他枠）と重複するものは使わない
-        var fresh = [];
+        // 【写真固定の要】保存された順序＝枠の順序として、そのまま index 対応で表示する。
+        // 以前は表示のたびにグループ/メンバーで振り分け直して再配置し、さらに
+        // カバー・メンバー一覧と重複する写真を除外していたため、グク枠が pending に
+        // なった瞬間やメンバー写真の取得タイミング次第で後ろの枠が全部ずれて
+        // 「写真が全部変わった」ように見えていた。再配置も除外も二度としない。
+        // 配置パターン（1枚目グループ・ストリップ3枚目グループ等）は保存前の
+        // dedupePics で決まっているので、ここでは一切並べ替えない。
         pics.forEach(function(pic){
-          var keys = imgKeysOf(pic.i, pic.k || "").concat(imgKeysOf(pic.t, ""));
-          if(keys.some(function(k){ return window.__imgUsed && window.__imgUsed[k]; })) return;
-          keys.forEach(function(k){ if(window.__imgUsed) window.__imgUsed[k] = 1; });
-          fresh.push(pic);
+          if(!pic) return;
+          imgKeysOf(pic.i, pic.k || "").concat(imgKeysOf(pic.t, "")).forEach(function(k){
+            if(window.__imgUsed) window.__imgUsed[k] = 1;
+          });
         });
-        // 配置順: 1枚目（コラージュ大写真）=グループ全員写真、ストリップ1・2枚目=メンバー、
-        // ストリップ3枚目=グループ固定。以降は程よく混合（全体でグループ約4割・メンバー約6割）
-        var gQueue = fresh.filter(function(pic){ return pic.g; });
-        var mQueue = fresh.filter(function(pic){ return !pic.g; });
-        var queue = [];
-        var pattern = soloCandid ? [0] : [1,0,0,1,0,1,0];
-        while(gQueue.length || mQueue.length){
-          var wantG = pattern[queue.length % pattern.length] === 1;
-          if(wantG && gQueue.length) queue.push(gQueue.shift());
-          else if(wantG && queue.length === 0){
-            // 1枚目はグループ写真が無ければメンバー写真で埋めず、
-            // アーティスト写真（グループ）のプレースホルダーのままにする
-            queue.push(null);
-          }
-          else if(!wantG && mQueue.length) queue.push(mQueue.shift());
-          else if(gQueue.length) queue.push(gQueue.shift());
-          else queue.push(mQueue.shift());
-        }
-        var setEl = function(el){
+        sparePics = pics.slice(slotEls.length).filter(function(pic){ return pic && pic.i && !pic.jkPending; });
+        var setEl = function(el, slotIdx){
           if(!el || candidSeq !== window.__candidSeq || photoSeq !== homePhotoSeq) return;
-          var pic = queue.shift();
+          var pic = pics[slotIdx] || null;
           el.__candidPic = pic || null;
           if(pic && pic.jkPending){
-            // グク枠の差し替え待ち: 旧写真は出さずアーティスト写真を表示し、他枠は一切ずらさない
+            // グク枠の差し替え待ち: その枠だけプレースホルダー。他枠は一切ずらさない
             if(!el.__candidSet) setImgWhenReady(el, placeholder, photoSeq, fitFace);
-            sparePics = queue; return;
+            return;
           }
-          if(!pic){
-            // 1枚目などグループ写真が無い枠はプレースホルダー（アーティスト写真）のまま。
-            // 部分キャッシュで既に写真が入った枠は上書きしない
+          if(!pic || !pic.i){
             if(!el.__candidSet) setImgWhenReady(el, placeholder, photoSeq, fitFace);
-            sparePics = queue; return;
+            return;
           }
           el.__candidSet = true;
+          var useSpare = function(){
+            if(candidSeq !== window.__candidSeq || photoSeq !== homePhotoSeq) return;
+            var spare = sparePics.shift();
+            if(spare){
+              el.__candidPic = spare;
+              setImgWhenReady(el, spare.i, photoSeq, fitFace, function(){
+                if(spare.t) setImgWhenReady(el, thumbHi2(spare.t), photoSeq, fitFace, useSpare);
+                else useSpare();
+              });
+            } else setImgWhenReady(el, placeholder, photoSeq, fitFace);
+          };
           // 読込完了までは新アーティストのアー写のまま、完了したら即差替（旧写真・空白を出さない）
           setImgWhenReady(el, pic.i, photoSeq, fitFace, function(){
             if(candidSeq !== window.__candidSeq || photoSeq !== homePhotoSeq) return;
-            if(pic.t) setImgWhenReady(el, thumbHi2(pic.t), photoSeq, fitFace, function(){
-              if(candidSeq !== window.__candidSeq || photoSeq !== homePhotoSeq) return;
-              if(queue.length) setEl(el);
-              else setImgWhenReady(el, placeholder, photoSeq, fitFace);
-            });
-            else if(queue.length) setEl(el);
-            else setImgWhenReady(el, placeholder, photoSeq, fitFace);
+            if(pic.t) setImgWhenReady(el, thumbHi2(pic.t), photoSeq, fitFace, useSpare);
+            else useSpare();
           });
-          sparePics = queue;
         };
         slotEls.forEach(setEl);
-        sparePics = queue;
         // カバー用アーティスト写真が無い場合だけ、予備の1枚をカバーに使う
         if(!main.picture && sparePics.length){
           var coverPic = sparePics.shift();
@@ -2901,8 +2919,8 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
           if(!candidApplied && pics.length >= needPics){
             candidApplied = true;
             var fixedSet = pics.slice(0, targetPics);
-            saveFixedCandid(main, themeKey, fixedSet);
-            applyCandid(fixedSet);
+            // 既に固定済みなら保存済みセットを表示する（表示だけ別セットにしない）
+            applyCandid(saveFixedCandid(main, themeKey, fixedSet).pics);
             applyVenueOverride();
             return;
           }
@@ -2912,9 +2930,9 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
             pics = pics.slice(0, targetPics);
             if(pics.length && !candidApplied){
               candidApplied = true;
-              saveFixedCandid(main, themeKey, pics);
-              pics.forEach(function(pic){ preloadImg(pic.i, "low"); });
-              applyCandid(pics);
+              var savedCandid = saveFixedCandid(main, themeKey, pics);
+              savedCandid.pics.forEach(function(pic){ if(pic) preloadImg(pic.i, "low"); });
+              applyCandid(savedCandid.pics);
             }
             applyVenueOverride();
             return;
