@@ -1175,7 +1175,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         <button type="button" class="arch" data-go="life:venue"><span class="ph"><img data-arch-img alt=""><span class="tag">VENUE</span><span class="heart">♡</span></span><b>会場メモ</b><small>見え方・アクセス</small></button>
       </div>
     </div>
-    <div class="note" style="margin-top:18px">投稿は16歳以上のみ。個人情報（連絡先・SNS ID等）の交換は禁止です。</div>
+    <div class="note" style="margin-top:18px">投稿は16歳以上のみ。みんなが見える場所では個人情報・SNS IDの交換は禁止です（SNS ID交換は取引ルームのDMの中だけOK）。</div>
   </section>
 
   <section id="oshiScreen" class="card hidden">
@@ -1265,7 +1265,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       <input type="file" id="backupFile" accept="application/json,.json" class="hidden">
       <div class="life-meta" id="backupMsg" style="margin-top:8px"></div>
     </div>
-    <div class="note">投稿は16歳以上のみ。個人情報（連絡先・SNS ID等）の交換は禁止です。連絡はサイト内で完結させてください。</div>
+    <div class="note">投稿は16歳以上のみ。みんなが見える場所では個人情報・SNS IDの交換は禁止です（SNS ID交換は取引ルームのDMの中だけOK）。</div>
   </section>
 
   <footer>
@@ -3805,7 +3805,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
   // 3. トレカ交換（掲示板＋DM取引ルーム）
   function lifeTrade(){
     $("lifeBody").innerHTML=lifeTitle("トレカ交換掲示板","気になる募集から、2人だけの取引ルーム（DM）を開けるよ")
-      +"<div class='trade-note'><b>取引ルームの注意</b><br>DMでも住所・電話番号・SNS IDなどの個人情報は書けないよ（自動でブロックされるよ）。未成年の人は、取引を進める前に必ず保護者に相談してね。相手をよく確認して、怪しいと感じたら「通報して終了」を押してね。トラブルが起きてもサイト側では対応できないよ。</div>"
+      +"<div class='trade-note'><b>取引ルームの注意</b><br>DM（取引ルーム）の中だけSNS ID交換OKだよ（LINE・インスタ・X・TikTokなど）。ただし住所・郵便番号・電話番号・本名・学校名・メールアドレスはDMでも書けないよ（自動でブロックされるよ）。掲示板などみんなが見える場所ではSNS IDも書けないよ。未成年の人は、取引やSNSでの連絡を進める前に必ず保護者に相談してね。相手をよく確認して、怪しいと感じたら「通報して終了」を押してね。トラブルが起きてもサイト側では対応できないよ。</div>"
       +"<input id='trGroup' type='text' maxlength='30' placeholder='グループ名'>"
       +"<div class='life-row'><input id='trGive' type='text' maxlength='40' placeholder='譲：メンバー名'><input id='trWant' type='text' maxlength='40' placeholder='求：メンバー名'></div>"
       +"<div class='life-row'><input id='trNote' type='text' maxlength='60' placeholder='一言（任意）'></div>"
@@ -3858,7 +3858,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
           var keep=$("trMsg")?$("trMsg").value:"";
           box.innerHTML="<div class='life-item' style='margin-top:10px'><b>取引ルーム</b> <span class='life-meta'>"+esc(t.group)+" 譲："+esc(t.give)+" ／ 求："+esc(t.want)+(closed?"（終了）":"")+"</span>"
             +"<div style='margin-top:8px'>"+(msgs||"<div class='music-empty'>まだメッセージがないよ</div>")+"</div>"
-            +(closed?"":"<div class='life-row' style='margin-top:10px'><input id='trMsg' type='text' maxlength='300' placeholder='メッセージ（個人情報は書けないよ）'></div>"
+            +(closed?"":"<div class='life-row' style='margin-top:10px'><input id='trMsg' type='text' maxlength='300' placeholder='メッセージ（SNS ID交換OK／住所・電話はNG）'></div>"
               +"<button type='button' class='btn' id='trSend'>送信する</button>"
               +"<div class='life-row' style='margin-top:8px'><button type='button' class='life-del' id='trClose'>取引を終了</button><button type='button' class='life-del' id='trReport'>通報して終了</button></div>")
             +"</div>";

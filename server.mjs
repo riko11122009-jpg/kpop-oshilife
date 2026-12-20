@@ -77,6 +77,24 @@ function containsPersonalInfo(text) {
   if (/(インスタ|instagram|twitter|x\.com|tiktok|カカオ|kakao)(id|アカウント|交換|教えて)/i.test(t)) return true;
   return false;
 }
+// DM取引ルーム専用フィルタ: SNS ID交換（LINE・インスタ・X・TikTok等、@ハンドル、SNSプロフィールURL）はOK。
+// 住所・郵便番号・電話番号・本名・学校名・メールアドレス・SNS以外のURLは引き続きブロック。
+// 公開掲示板・共有投稿などは従来どおり containsPersonalInfo でSNS IDも禁止のまま。
+function containsBlockedTradeInfo(text) {
+  const normalized = String(text).replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/－/g, "-");
+  const compact = normalized.replace(/[\s　]/g, "");
+  if (/\d{3}-\d{4}/.test(normalized)) return true;
+  if (/(住所|郵便番号|電話番号|携帯番号|本名|学校名|メールアドレス)/.test(compact)) return true;
+  if (/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/.test(compact)) return true;
+  if (/(?:\+?81|0)\d{9,10}/.test(compact.replace(/-/g, ""))) return true;
+  const snsHost = "(?:instagram\\.com|x\\.com|twitter\\.com|tiktok\\.com|line\\.me|discord\\.com|discord\\.gg|open\\.kakao\\.com)";
+  const urls = normalized.match(/https?:\/\/[^\s]+|www\.[^\s]+/gi) || [];
+  for (const u of urls) {
+    if (!new RegExp("^https?:\/\/(?:www\\.)?" + snsHost + "(?:\/|$)", "i").test(u)
+      && !new RegExp("^www\\." + snsHost + "(?:\/|$)", "i").test(u)) return true;
+  }
+  return false;
+}
 const boardRateMap = new Map();
 const imgSearchCache = new Map();
 const gachaCache = new Map(); // artistId -> {at, pool, albums}
@@ -218,7 +236,7 @@ const server = http.createServer(async (req, res) => {
           status: "open", reported: false,
           createdAt: Date.now(), updatedAt: Date.now(),
           readAt: { [token]: Date.now() },
-          messages: [{ id: "sys" + Date.now().toString(36), from: "", at: Date.now(), text: "取引ルームが開いたよ。住所・電話番号・SNS IDなどの個人情報はここでも書かないでね。未成年の人は保護者に相談してから取引してね。" }],
+          messages: [{ id: "sys" + Date.now().toString(36), from: "", at: Date.now(), text: "取引ルームが開いたよ。ここ（DMの中）だけSNS ID交換OKだよ。住所・電話番号・本名・学校名・メールアドレスは書かないでね。未成年の人は保護者に相談してから取引してね。" }],
         };
         rooms.unshift(room);
         globalThis.__tradeRooms = rooms.slice(0, 500);
@@ -241,10 +259,8 @@ const server = http.createServer(async (req, res) => {
       if (!boardRate("room-send:" + ip, 20)) { json({ error: "送信が速すぎるよ。少し待ってね" }, 429); return; }
       const text = clean(body.text, 300);
       if (!text) { json({ error: "メッセージを入れてね" }, 400); return; }
-      const compact = text.replace(/[\s　]/g, "");
-      const looksLikeAddress = /\d{3}-\d{4}/.test(text) || /(住所|郵便番号|電話番号|携帯番号|本名|学校名|LINE|ライン|インスタ|instagram|twitter|tiktok|カカオ|kakao|discord|メール|@)/i.test(compact);
-      if (containsPersonalInfo(text) || looksLikeAddress) {
-        json({ error: "個人情報（住所・連絡先・SNS ID等）は書けないよ" }, 400); return;
+      if (containsBlockedTradeInfo(text)) {
+        json({ error: "住所・電話番号・本名・学校名・メールアドレスなどの個人情報は書けないよ（SNS ID交換はOK）" }, 400); return;
       }
       room.messages.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), from: token, at: Date.now(), text });
       room.messages = room.messages.slice(-200);
