@@ -963,6 +963,11 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
   .cover-img{background-size:cover !important;background-position:50% 18% !important;height:300px !important}
   .photo-strip img{height:142px !important}
   .arch-grid{grid-auto-rows:142px !important}
+  /* 推し活カレンダーのカードは横2列ぶんの全幅なのに高さ1行で
+     パノラマ枠になり、顔の上下が切れていた。2行ぶんの高さにして
+     写真比率に近づけ、枠いっぱいcoverのまま顔が収まるようにする */
+  .arch[data-go="life:cal"]{grid-row:span 2 !important}
+  .arch[data-go="life:cal"] .ph img{object-fit:cover !important;object-position:50% 12% !important}
   .pc-hit img{object-fit:cover !important;object-position:50% 15% !important;background:none !important}
   .goods-hit img,.goods-thumb{object-position:50% 18% !important}
   @media (max-width:400px){
