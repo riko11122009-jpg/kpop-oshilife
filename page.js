@@ -1290,9 +1290,10 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     try {
       var tk = (typeof themeFor === "function") ? themeFor(a.name) : "";
       var norm = function(x){ return String(x || "").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9]/g, ""); };
-      var candid = JSON.parse(storeGet("krt_candid11_groupfirst_" + (tk || norm(a.name))) || "null");
+      var candid = JSON.parse(storeGet(candidCacheKeyFor(a, tk)) || "null");
       if(candid && candid.pics) candid.pics.slice(0, 24).forEach(function(pic){ if(pic) preloadImg(pic.i, pri || "low"); });
-      var members = (typeof MEMBERS !== "undefined" && tk && MEMBERS[tk]) || [];
+      var soloPre = (typeof soloMemberFor === "function") ? soloMemberFor(a.name, tk) : "";
+      var members = soloPre ? [soloPre] : ((typeof MEMBERS !== "undefined" && tk && MEMBERS[tk]) || []);
       members.forEach(function(mn){
         var c = JSON.parse(storeGet("krt_member_profile7_latest_official_" + tk + "_" + norm(mn)) || "null");
         if(c && c.i) preloadImg(c.i, pri || "low");
@@ -1376,7 +1377,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       accent:"#9333ea",accent2:"#c026d3",accentSoft:"#d8b4fe",accent2Soft:"#f0abfc",softBg:"rgba(216,180,254,.55)",glow:"rgba(168,85,247,.45)",
       bg1:"#2e1065",bg2:"#7e22ce",bg3:"#f3e8ff",gradbar:"linear-gradient(90deg,#7e22ce,#a855f7 55%,#e879f9)",poster:"#d8b4fe",posterShadow:"#7e22ce",
       gb:"BORAHAE ♡ ARMY",sticker:"borahae ♡",sub:"i purple you ♡ ARMYの毎日を、もっと楽しく",flowers:"☾ ★ ☾ ★ ☾",idSub:"ARMY 会員証 ♡ BORAHAE"},
-    seventeen:{match:["seventeen","セブチ","세븐틴","svt","s.coups","エスクプス","jeonghan","ジョンハン","joshua","ジョシュア","jun","ジュン","hoshi","ホシ","wonwoo","ウォヌ","woozi","ウジ","dk","ドギョム","mingyu","ミンギュ","the8","ミンハオ","seungkwan","スングァン","vernon","バーノン","dino","ディノ"],
+    seventeen:{match:["seventeen","セブチ","세븐틴","svt","s.coups","エスクプス","jeonghan","ジョンハン","joshua","ジョシュア","jun","ジュン","hoshi","ホシ","wonwoo","ウォヌ","woozi","ウジ","dk","ドギョム","the 8","minghao","mingyu","ミンギュ","the8","ミンハオ","seungkwan","スングァン","vernon","バーノン","dino","ディノ"],
       accent:"#f472b6",accent2:"#7dd3fc",accentSoft:"#fbcfe8",accent2Soft:"#bae6fd",softBg:"rgba(251,207,232,.6)",glow:"rgba(244,114,182,.35)",
       bg1:"#bae6fd",bg2:"#fbcfe8",bg3:"#fff7fb",gradbar:"linear-gradient(90deg,#f9a8d4,#fbcfe8 45%,#7dd3fc)",poster:"#f472b6",posterShadow:"#bae6fd",
       gb:"SAY THE NAME ♡ CARAT",sticker:"rose quartz ♡ serenity",sub:"say the name! CARATの毎日を、もっと楽しく",flowers:"✿ ♡ ✿ ♡ ✿",idSub:"CARAT 会員証 ♡"},
@@ -1392,7 +1393,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       accent:"#f97316",accent2:"#d946ef",accentSoft:"#fdba74",accent2Soft:"#f0abfc",softBg:"rgba(253,186,116,.55)",glow:"rgba(249,115,22,.4)",
       bg1:"#ffedd5",bg2:"#fae8ff",bg3:"#fff7fb",gradbar:"linear-gradient(90deg,#fdba74,#f0abfc)",poster:"#fb923c",posterShadow:"#f0abfc",
       gb:"ONE IN A MILLION ♡ ONCE",sticker:"once ♡ twice",sub:"feel special ♡ ONCEの毎日を、もっと楽しく",flowers:"✿ ♡ ✿ ♡ ✿",idSub:"ONCE 会員証 ♡"},
-    straykids:{match:["stray kids","straykids","スキズ","스트레이 키즈","bang chan","バンチャン","lee know","リノ","changbin","チャンビン","hyunjin","ヒョンジン","han","ハン","felix","フィリックス","seungmin","スンミン","i.n","アイエン"],
+    straykids:{match:["stray kids","straykids","スキズ","스트레이 키즈","bang chan","バンチャン","lee know","リノ","changbin","チャンビン","hyunjin","ヒョンジン","han","ハン","felix","フィリックス","seungmin","スンミン","i.n","jeongin","アイエン"],
       accent:"#dc2626",accent2:"#111111",accentSoft:"#fca5a5",accent2Soft:"#525252",softBg:"rgba(252,165,165,.55)",glow:"rgba(220,38,38,.45)",
       bg1:"#18181b",bg2:"#7f1d1d",bg3:"#fef2f2",gradbar:"linear-gradient(90deg,#111,#dc2626)",poster:"#f87171",posterShadow:"#111111",
       gb:"STRAY KIDS EVERYWHERE ✦ STAY",sticker:"stay ✦ skz",sub:"god's menu ✦ STAYの毎日を、もっと楽しく",flowers:"✦ ★ ✦ ★ ✦",idSub:"STAY 会員証 ✦"},
@@ -1424,11 +1425,11 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       accent:"#f59e0b",accent2:"#f97316",accentSoft:"#fcd34d",accent2Soft:"#fdba74",softBg:"rgba(252,211,77,.55)",glow:"rgba(245,158,11,.4)",
       bg1:"#fffbeb",bg2:"#ffedd5",bg3:"#fff7fb",gradbar:"linear-gradient(90deg,#fcd34d,#fb923c)",poster:"#f59e0b",posterShadow:"#fed7aa",
       gb:"RISE & REALIZE ✦ BRIIZE",sticker:"briize ✦",sub:"get a guitar ✦ BRIIZEの毎日を、もっと楽しく",flowers:"★ ♡ ★ ♡ ★",idSub:"BRIIZE 会員証 ✦"},
-    nct:{match:["nct","イリチル","엔시티","taeyong","テヨン","mark","マーク","haechan","ヘチャン","jaehyun","ジェヒョン","doyoung","ドヨン","jungwoo","ジョンウ","yuta","ユウタ"],
+    nct:{match:["nct","イリチル","엔시티","johnny","taeil","taeyong","テヨン","mark","マーク","haechan","ヘチャン","jaehyun","ジェヒョン","doyoung","ドヨン","jungwoo","ジョンウ","yuta","ユウタ"],
       accent:"#16a34a",accent2:"#65a30d",accentSoft:"#86efac",accent2Soft:"#bef264",softBg:"rgba(134,239,172,.55)",glow:"rgba(22,163,74,.4)",
       bg1:"#f0fdf4",bg2:"#ecfccb",bg3:"#fff7fb",gradbar:"linear-gradient(90deg,#4ade80,#a3e635)",poster:"#22c55e",posterShadow:"#bbf7d0",
       gb:"NEO CULTURE ✦ NCTZEN",sticker:"nctzen ✦",sub:"neo got my back ✦ シズニの毎日を、もっと楽しく",flowers:"✦ ♡ ✦ ♡ ✦",idSub:"NCTzen 会員証 ✦"},
-    exo:{match:["exo","エクソ","엑소","baekhyun","ベッキョン","chanyeol","チャニョル","sehun","セフン","kai","カイ","suho","スホ","chen","チェン","xiumin","シウミン","d.o.","ギョンス"],
+    exo:{match:["exo","エクソ","엑소","lay","do kyungsoo","kyungsoo","baekhyun","ベッキョン","chanyeol","チャニョル","sehun","セフン","kai","カイ","suho","スホ","chen","チェン","xiumin","シウミン","d.o.","ギョンス"],
       accent:"#64748b",accent2:"#94a3b8",accentSoft:"#cbd5e1",accent2Soft:"#e2e8f0",softBg:"rgba(203,213,225,.6)",glow:"rgba(100,116,139,.4)",
       bg1:"#f1f5f9",bg2:"#e2e8f0",bg3:"#fff7fb",gradbar:"linear-gradient(90deg,#94a3b8,#cbd5e1)",poster:"#64748b",posterShadow:"#e2e8f0",
       gb:"WE ARE ONE ✦ EXO-L",sticker:"exo-l ✦",sub:"love shot ✦ EXO-Lの毎日を、もっと楽しく",flowers:"✦ ★ ✦ ★ ✦",idSub:"EXO-L 会員証 ✦"},
@@ -1501,11 +1502,96 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
   var LAYOUTS = {bts:"blob",aespa:"sharp",seventeen:"diamond",blackpink:"noir",twice:"pop",straykids:"slash",ive:"elegant",enhypen:"darkmoon",txt:"dream",newjeans:"y2k",lesserafim:"mono",illit:"candy",riize:"fresh",nct:"neon",exo:"silver",redvelvet:"velvet",itzy:"midzy",gidle:"crown",zerobaseone:"bloom",ateez:"pirate"};
   // メンバー写真検索用グループ名（短いメンバー名でも本人に当たるよう必ず付ける）
   var GROUP_SEARCH = {bts:"BTS",aespa:"aespa",seventeen:"SEVENTEEN",blackpink:"BLACKPINK",twice:"TWICE",straykids:"Stray Kids",ive:"IVE",enhypen:"ENHYPEN",txt:"TXT",newjeans:"NewJeans",lesserafim:"LE SSERAFIM",illit:"ILLIT",riize:"RIIZE",redvelvet:"Red Velvet",itzy:"ITZY",gidle:"(G)I-DLE",zerobaseone:"ZEROBASEONE",ateez:"ATEEZ",nct:"NCT",exo:"EXO"};
+
+  // ===== ソロメンバー判定 =====
+  // グループ名そのものではなく、所属グループのメンバー1人を選んだ場合を判定する。
+  // テーマ（所属グループの色・レイアウト）はそのまま、写真はその人だけにするため。
+  var SOLO_ALIASES = {
+    bts:{"RM":["kim namjoon","namjoon","ナムジュン","김남준"],"JIN":["kim seokjin","seokjin","ジン","김석진","진"],"SUGA":["min yoongi","yoongi","agust d","シュガ","민윤기","슈가"],"J-HOPE":["jhope","jung hoseok","hoseok","ジェイホープ","ホビ","정호석","제이홉"],"JIMIN":["park jimin","ジミン","박지민","지민"],"V":["kim taehyung","taehyung","テテ","テヒョン","김태형","뷔"],"JUNGKOOK":["jung kook","jeon jungkook","jeon jung kook","ジョングク","グク","전정국","정국"]},
+    aespa:{"KARINA":["yu jimin","カリナ","카리나"],"GISELLE":["ジゼル","지젤"],"WINTER":["kim minjeong","ウィンター","윈터"],"NINGNING":["ニンニン","닝닝"]},
+    seventeen:{"S.COUPS":["choi seungcheol","seungcheol","エスクプス"],"JEONGHAN":["yoon jeonghan","ジョンハン"],"JOSHUA":["hong jisoo","ジョシュア"],"JUN":["wen junhui","junhui","ジュン","ミンジュン"],"HOSHI":["kwon soonyoung","soonyoung","ホシ"],"WONWOO":["jeon wonwoo","ウォヌ"],"WOOZI":["lee jihoon","jihoon","ウジ"],"THE 8":["the8","xu minghao","minghao","ミンハオ"],"MINGYU":["kim mingyu","ミンギュ"],"DK":["dokyeom","lee seokmin","seokmin","ドギョム"],"SEUNGKWAN":["boo seungkwan","スングァン"],"VERNON":["chwe hansol","hansol","バーノン"],"DINO":["lee chan","ディノ"]},
+    blackpink:{"JISOO":["kim jisoo","ジス"],"JENNIE":["jennie kim","kim jennie","ジェニ"],"ROSÉ":["rose","roseanne park","park chaeyoung","ロゼ"],"LISA":["lalisa","lisa manoban","リサ"]},
+    twice:{"NAYEON":["im nayeon","ナヨン"],"JEONGYEON":["yoo jeongyeon","ジョンヨン"],"MOMO":["hirai momo","モモ"],"SANA":["minatozaki sana","サナ"],"JIHYO":["park jihyo","ジヒョ"],"MINA":["myoi mina","ミナ"],"DAHYUN":["kim dahyun","ダヒョン"],"CHAEYOUNG":["son chaeyoung","チェヨン"],"TZUYU":["chou tzuyu","ツウィ"]},
+    straykids:{"Bang Chan":["christopher bang","バンチャン"],"Lee Know":["lee minho","minho","リノ"],"Changbin":["seo changbin","チャンビン"],"Hyunjin":["hwang hyunjin","ヒョンジン"],"HAN":["han jisung","jisung","ハン"],"Felix":["lee felix","yongbok","フィリックス"],"Seungmin":["kim seungmin","スンミン"],"I.N":["yang jeongin","jeongin","アイエン"]},
+    ive:{"YUJIN":["an yujin","ユジン"],"GAEUL":["kim gaeul","ガウル"],"REI":["naoi rei","レイ"],"WONYOUNG":["jang wonyoung","ウォニョン"],"LIZ":["kim jiwon","リズ"],"LEESEO":["lee hyunseo","イソ"]},
+    enhypen:{"JUNGWON":["yang jungwon","ジョンウォン"],"HEESEUNG":["lee heeseung","ヒスン"],"JAY":["park jongseong","jongseong","ジェイ"],"JAKE":["sim jaeyun","jaeyun","ジェイク"],"SUNGHOON":["park sunghoon","ソンフン"],"SUNOO":["kim sunoo","ソヌ"],"NI-KI":["nishimura riki","riki","ニキ"]},
+    txt:{"SOOBIN":["choi soobin","スビン"],"YEONJUN":["choi yeonjun","ヨンジュン"],"BEOMGYU":["choi beomgyu","ボムギュ"],"TAEHYUN":["kang taehyun","テヒョン"],"HUENINGKAI":["huening kai","ヒュニンカイ"]},
+    newjeans:{"MINJI":["kim minji","ミンジ"],"HANNI":["pham hanni","ハニ"],"DANIELLE":["danielle marsh","mo jihye","ダニエル"],"HAERIN":["kang haerin","ヘリン"],"HYEIN":["lee hyein","ヘイン"]},
+    lesserafim:{"SAKURA":["miyawaki sakura","サクラ"],"CHAEWON":["kim chaewon","チェウォン"],"YUNJIN":["huh yunjin","jennifer huh","ユンジン"],"KAZUHA":["nakamura kazuha","カズハ"],"EUNCHAE":["hong eunchae","ウンチェ"]},
+    illit:{"YUNAH":["noh yunah","ユナ"],"MINJU":["park minju","ミンジュ"],"MOKA":["sakai moka","モカ"],"WONHEE":["lee wonhee","ウォンヒ"],"IROHA":["hokazono iroha","イロハ"]},
+    riize:{"SHOTARO":["osaki shotaro","ショウタロウ"],"EUNSEOK":["song eunseok","ウンソク"],"SUNGCHAN":["jung sungchan","ソンチャン"],"WONBIN":["park wonbin","ウォンビン"],"SOHEE":["lee sohee","ソヒ"],"ANTON":["anton lee","lee chanyoung","アントン"]},
+    redvelvet:{"IRENE":["bae joohyun","joohyun","アイリーン"],"SEULGI":["kang seulgi","スルギ"],"WENDY":["son seungwan","seungwan","ウェンディ"],"JOY":["park sooyoung","sooyoung","ジョイ"],"YERI":["kim yerim","yerim","イェリ"]},
+    itzy:{"YEJI":["hwang yeji","イェジ"],"LIA":["choi jisu","jisu","リア"],"RYUJIN":["shin ryujin","リュジン"],"CHAERYEONG":["lee chaeryeong","チェリョン"],"YUNA":["shin yuna","ユナ"]},
+    gidle:{"MIYEON":["cho miyeon","ミヨン"],"MINNIE":["nicha yontararak","ミンニ"],"SOYEON":["jeon soyeon","ソヨン"],"YUQI":["song yuqi","ウギ"],"SHUHUA":["yeh shuhua","シュファ"]},
+    zerobaseone:{"HANBIN":["sung hanbin","ハンビン"],"JIWOONG":["kim jiwoong","ジウン"],"ZHANG HAO":["ジャンハオ"],"MATTHEW":["seok matthew","マシュー"],"TAERAE":["kim taerae","テレ"],"RICKY":["shen ricky","リッキー"],"GYUVIN":["kim gyuvin","ギュビン"],"GUNWOOK":["park gunwook","ゴヌク"],"YUJIN":["han yujin","ユジン"]},
+    ateez:{"HONGJOONG":["kim hongjoong","ホンジュン"],"SEONGHWA":["park seonghwa","ソンファ"],"YUNHO":["jeong yunho","ユンホ"],"YEOSANG":["kang yeosang","ヨサン"],"SAN":["choi san","サン"],"MINGI":["song mingi","ミンギ"],"WOOYOUNG":["jung wooyoung","ウヨン"],"JONGHO":["choi jongho","ジョンホ"]},
+    nct:{"TAEYONG":["lee taeyong","テヨン"],"JOHNNY":["johnny suh","seo youngho","ジャニー"],"TAEIL":["moon taeil","テイル"],"YUTA":["nakamoto yuta","ユウタ"],"DOYOUNG":["kim doyoung","ドヨン"],"JAEHYUN":["jeong jaehyun","ジェヒョン"],"JUNGWOO":["kim jungwoo","ジョンウ"],"MARK":["mark lee","マーク"],"HAECHAN":["lee haechan","lee donghyuck","donghyuck","ヘチャン"]},
+    exo:{"XIUMIN":["kim minseok","minseok","シウミン"],"SUHO":["kim junmyeon","junmyeon","スホ"],"LAY":["zhang yixing","yixing","レイ"],"BAEKHYUN":["byun baekhyun","ベッキョン"],"CHEN":["kim jongdae","jongdae","チェン"],"CHANYEOL":["park chanyeol","チャニョル"],"D.O.":["do kyungsoo","kyungsoo","ギョンス"],"KAI":["kim jongin","jongin","カイ"],"SEHUN":["oh sehun","セフン"]}
+  };
+  function normArtistName(x){
+    var s = String(x || "").toLowerCase().normalize("NFD");
+    var out = "";
+    for(var i=0;i<s.length;i++){
+      var c = s.charCodeAt(i);
+      if((c>=97 && c<=122) || (c>=48 && c<=57) || c>=0x3040) out += s.charAt(i);
+    }
+    return out;
+  }
+  function soloMemberFor(name, themeKey){
+    var tk = themeKey || themeFor(name);
+    if(!tk || !MEMBERS[tk]) return "";
+    var n = normArtistName(name);
+    if(!n) return "";
+    var groupNorms = [normArtistName(GROUP_SEARCH[tk] || ""), normArtistName(tk)];
+    // グループ名そのもの（BTS / aespa等）はソロではない
+    if(groupNorms.indexOf(n) !== -1) return "";
+    var found = "";
+    MEMBERS[tk].forEach(function(mn){
+      var aliases = [mn].concat((SOLO_ALIASES[tk] && SOLO_ALIASES[tk][mn]) || []);
+      aliases.forEach(function(al){
+        var a = normArtistName(al);
+        if(!a) return;
+        if(n === a) found = mn;
+        // "BTS JUNGKOOK" / "Jung Kook (BTS)" のようなグループ名付き表記
+        groupNorms.forEach(function(g){
+          if(g && (n === g + a || n === a + g)) found = mn;
+        });
+      });
+    });
+    return found;
+  }
+  function candidCacheKeyFor(a, themeKey){
+    if(!a) return "krt_candid11_groupfirst_";
+    var tk = themeKey || themeFor(a.name);
+    var solo = soloMemberFor(a.name, tk);
+    // ソロはグループ用キャッシュ（他メンバー・集合写真入り）を絶対に再利用しない
+    if(solo) return "krt_candid12_solo_" + tk + "_" + normArtistName(solo);
+    return "krt_candid11_groupfirst_" + (tk || normArtistName(a.name));
+  }
+  // タイトルにそのメンバー名（別名含む）があるか。短い名前は単語一致で誤判定を避ける
+  function titleHasMember(title, themeKey, mn){
+    var t = String(title || "").toLowerCase().normalize("NFD");
+    var words = t.split(/[^a-z0-9]+/).filter(Boolean);
+    var normTitle = normArtistName(title);
+    var aliases = [mn].concat((SOLO_ALIASES[themeKey] && SOLO_ALIASES[themeKey][mn]) || []);
+    for(var i=0;i<aliases.length;i++){
+      var a = normArtistName(aliases[i]);
+      if(!a) continue;
+      if(a.length >= 4 && normTitle.indexOf(a) !== -1) return true;
+      if(words.indexOf(a) !== -1) return true;
+      // 日本語・韓国語の別名はそのまま部分一致
+      if(/[^a-z0-9]/.test(aliases[i]) && String(title || "").indexOf(aliases[i]) !== -1) return true;
+    }
+    return false;
+  }
   var BDAY_PREFIX = {bts:"BTS",seventeen:"SEVENTEEN",aespa:"aespa",blackpink:"BLACKPINK",twice:"TWICE",straykids:"Stray Kids",ive:"IVE",enhypen:"ENHYPEN",txt:"TXT"};
   function oshiBirthdays(){
     var main = mainOshi();
     if(!main || typeof BIRTHDAYS === "undefined") return [];
-    var prefix = BDAY_PREFIX[themeFor(main.name)];
+    var tkB = themeFor(main.name);
+    var soloB = soloMemberFor(main.name, tkB);
+    var prefix = BDAY_PREFIX[tkB];
+    if(soloB) return BIRTHDAYS.filter(function(b){ return b[0].toUpperCase().indexOf(soloB.toUpperCase()) !== -1 && b[0].indexOf("デビュー") === -1; });
     if(prefix) return BIRTHDAYS.filter(function(b){ return b[0].indexOf(prefix + " ") === 0; });
     var n = main.name.toLowerCase();
     return BIRTHDAYS.filter(function(b){ return b[0].toLowerCase().indexOf(n) !== -1; });
@@ -1514,6 +1600,10 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
   function themeFor(name){
     var n = String(name || "").toLowerCase().trim();
     var tokens = n.split(/[^a-z0-9]+/).filter(Boolean);
+    // 完全一致を先に見る（RYUJINがIVEのYUJINに吸われる等の誤判定防止）
+    for(var key0 in THEMES){
+      if(THEMES[key0].match.indexOf(n) !== -1) return key0;
+    }
     for(var key in THEMES){
       var list = THEMES[key].match;
       for(var i=0;i<list.length;i++){
@@ -1976,7 +2066,9 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     if(main){
       var t = themeKey ? THEMES[themeKey] : null;
       $("collageSticker").textContent = main.name + " ★";
-      var members = MEMBERS[themeKey] || [];
+      var soloMember = soloMemberFor(main.name, themeKey);
+      var allMembers = MEMBERS[themeKey] || [];
+      var members = soloMember ? [soloMember] : allMembers;
       var bdays = oshiBirthdays();
       var nextB = null;
       if(bdays.length && typeof daysUntil === "function"){
@@ -1984,7 +2076,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       }
       $("badgeRow").innerHTML = "";
       [[String(oshiList.length) + "組","登録中の推し"],
-       [members.length ? members.length + "人" : main.name, members.length ? "メンバー" : "メイン推し"],
+       [soloMember ? "1人" : (members.length ? members.length + "人" : main.name), soloMember ? "ソロ推し" : (members.length ? "メンバー" : "メイン推し")],
        [nextB ? "あと" + nextB.left + "日" : "—", nextB ? "次の誕生日" : "誕生日"]].forEach(function(pair){
         var d = document.createElement("div"); d.className = "badge";
         var bb = document.createElement("b"); bb.textContent = pair[0];
@@ -2042,11 +2134,15 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         if(r.w) score += Math.min(r.w, 1600) / 80;
         if(r.w && r.w < 600) score -= 60;
         if(r.w && r.w >= 1000) score += 15;
-        members.forEach(function(other){
+        allMembers.forEach(function(other){
           if(other === mname) return;
           var ow = other.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter(Boolean);
-          if(ow.length && ow.every(function(w){ return w.length >= 3 && words.indexOf(w) !== -1; })) score -= 25;
+          if(ow.length && ow.every(function(w){ return w.length >= 3 && words.indexOf(w) !== -1; })){
+            // ソロ選択時は他メンバーが写る写真（集合写真含む）を採用しない
+            if(soloMember) score = -999; else score -= 25;
+          }
         });
+        if(soloMember && /group photo|group selfie|all members|ot7|full group|members together|group picture/.test(title)) score = -999;
         return score;
       };
       members.forEach(function(mname){
@@ -2160,7 +2256,9 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       var normKey = function(x){ return String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, ""); };
       var thumbHi2 = function(u){ return u && u.indexOf("bing.net/th?") !== -1 ? u + "&w=800&h=800&c=7&rs=1" : u; };
       var cGroup = GROUP_SEARCH[themeKey] || main.name;
-      var cMembers = MEMBERS[themeKey] || [];
+      var soloCandid = soloMemberFor(main.name, themeKey);
+      var cAllMembers = MEMBERS[themeKey] || [];
+      var cMembers = soloCandid ? [soloCandid] : cAllMembers;
       // 私の推しはセクションの写真ストリップ3枚目（slot 3）をグループ写真に固定
       var slotEls = [$("collageImg")]
         .concat(Array.prototype.slice.call(stripImgs))
@@ -2183,7 +2281,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         var gQueue = fresh.filter(function(pic){ return pic.g; });
         var mQueue = fresh.filter(function(pic){ return !pic.g; });
         var queue = [];
-        var pattern = [1,0,0,1,0,1,0];
+        var pattern = soloCandid ? [0] : [1,0,0,1,0,1,0];
         while(gQueue.length || mQueue.length){
           var wantG = pattern[queue.length % pattern.length] === 1;
           if(wantG && gQueue.length) queue.push(gQueue.shift());
@@ -2230,7 +2328,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
           pre.src = coverPic.i;
         }
       };
-      var candidCacheKey = "krt_candid11_groupfirst_" + (themeKey || normKey(main.name));
+      var candidCacheKey = candidCacheKeyFor(main, themeKey);
       var cachedCandid = null;
       try { cachedCandid = JSON.parse(storeGet(candidCacheKey) || "null"); } catch(e){}
       var candidFresh = false;
@@ -2246,8 +2344,17 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
           var title = String(r.title || "").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "");
           var words = title.split(/[^a-z0-9]+/).filter(Boolean);
           var normTitle = normKey(title);
+          if(soloCandid){
+            // ソロ選択時: 本人名がタイトルに無い写真、他メンバー名がある写真、
+            // グループ集合写真はすべて不採用（グループ名だけの写真も出さない）
+            if(!titleHasMember(r.title, themeKey, soloCandid)) return -999;
+            for(var oi=0;oi<cAllMembers.length;oi++){
+              if(cAllMembers[oi] !== soloCandid && titleHasMember(r.title, themeKey, cAllMembers[oi])) return -999;
+            }
+            if(/group photo|group selfie|all members|all 7|ot7|full group|members together|group picture|group shot/.test(title)) return -999;
+          }
           var hit = false;
-          var names = [cGroup, main.name].concat(cMembers);
+          var names = soloCandid ? [soloCandid, main.name] : [cGroup, main.name].concat(cMembers);
           for(var i=0;i<names.length && !hit;i++){
             var nw = String(names[i]).toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").split(/[^a-z0-9]+/).filter(Boolean);
             if(nw.length && nw.every(function(w){ return words.indexOf(w) !== -1; })) hit = true;
@@ -2260,7 +2367,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
           // メンバー個人写真を最優先: タイトルに1人だけ名前があるものを上げ、
           // 複数メンバー/グループ写真は下げる（BTSは7人の個人写真中心に）
           var memberHits = 0;
-          cMembers.forEach(function(mn){
+          cAllMembers.forEach(function(mn){
             var mk = normKey(mn);
             var hitM = mk.length >= 4 ? normTitle.indexOf(mk) !== -1 : words.indexOf(mk) !== -1;
             if(hitM) memberHits++;
@@ -2308,13 +2415,23 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
              cGroup + " all members selfie", cGroup + " pretty selfie", cGroup + " fansite stage",
              cGroup + " aesthetic selfie", cGroup + " concert pretty", cGroup + " instagram selfie",
              cGroup + " weverse selfie", cGroup + " group mirror selfie"];
-        (isBts ? [" 2025 pretty selfie close up", " 2026 fansite stage close up", " 2024 aesthetic selfie portrait", " mirror selfie close up smile"]
-               : [" pretty selfie", " fansite stage", " aesthetic selfie", " mirror selfie"]).forEach(function(suffix, round){
-          cMembers.forEach(function(mn){ queries.push({ q:cGroup + " " + mn + suffix, m:mn }); });
-          // 各ラウンドの後にグループ検索を2件ずつ挟む（グループ約4割分を確保）
-          groupQueries.slice(round * 2, round * 2 + 2).forEach(function(q){ queries.push({ q:q, m:"" }); });
-        });
-        groupQueries.slice(8).forEach(function(q){ queries.push({ q:q, m:"" }); });
+        if(soloCandid){
+          // ソロ選択時: 本人検索だけを多めに回し、グループ検索は一切しない
+          [" 2025 pretty selfie close up", " 2026 fansite stage close up", " 2024 aesthetic selfie portrait",
+           " mirror selfie close up smile", " pretty selfie", " fansite stage", " aesthetic selfie",
+           " concert pretty close up", " instagram selfie", " weverse selfie", " close up portrait smile",
+           " 2025 selfie", " 2026 selfie", " stage close up"].forEach(function(suffix){
+            queries.push({ q:cGroup + " " + soloCandid + suffix, m:soloCandid });
+          });
+        } else {
+          (isBts ? [" 2025 pretty selfie close up", " 2026 fansite stage close up", " 2024 aesthetic selfie portrait", " mirror selfie close up smile"]
+                 : [" pretty selfie", " fansite stage", " aesthetic selfie", " mirror selfie"]).forEach(function(suffix, round){
+            cMembers.forEach(function(mn){ queries.push({ q:cGroup + " " + mn + suffix, m:mn }); });
+            // 各ラウンドの後にグループ検索を2件ずつ挟む（グループ約4割分を確保）
+            groupQueries.slice(round * 2, round * 2 + 2).forEach(function(q){ queries.push({ q:q, m:"" }); });
+          });
+          groupQueries.slice(8).forEach(function(q){ queries.push({ q:q, m:"" }); });
+        }
         var targetPics = needPics + 14; // 枠数＋読み込み失敗時の予備
         var collected = [];
         var collectFrom = function(list, member){
@@ -2326,8 +2443,8 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
             // タイトルに複数メンバー名、または全員/グループを明示する語があるものだけ
             var tLow = String(r.title || "").toLowerCase();
             var hits = 0;
-            cMembers.forEach(function(mn){ if(tLow.indexOf(String(mn).toLowerCase()) !== -1) hits++; });
-            var isGroup = hits >= 3 || /group photo|group selfie|all members|all 7|ot7|full group|members together|group picture/.test(tLow);
+            cAllMembers.forEach(function(mn){ if(tLow.indexOf(String(mn).toLowerCase()) !== -1) hits++; });
+            var isGroup = !soloCandid && (hits >= 3 || /group photo|group selfie|all members|all 7|ot7|full group|members together|group picture/.test(tLow));
             if(s > -999) collected.push({ s:s, i:r.img || thumbHi2(r.thumb), t:r.thumb || "", k:r.title || "", m:isGroup ? "" : (member || ""), g:isGroup ? 1 : 0 });
           });
         };
@@ -2362,7 +2479,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
           memberPool = memberPool.concat(memberLoose);
           // 配置パターン G,M,M,G,M,G,M（1枚目=グループ全員、ストリップ3枚目=グループ固定）
           var pics = [], gi = 0, mi = 0;
-          var pattern = [1,0,0,1,0,1,0];
+          var pattern = soloCandid ? [0] : [1,0,0,1,0,1,0];
           var nextFrom = function(pool, idxRef){
             while(idxRef.v < pool.length){
               var pic = pool[idxRef.v++];
@@ -2403,7 +2520,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
             applyCandid(pics.slice(0, targetPics));
           }
           // セルカ＋マスター両方から選べるよう、メンバー別2周分は最低限検索する
-          var minQueries = Math.min(queries.length, cMembers.length * 2 + 4);
+          var minQueries = soloCandid ? Math.min(queries.length, 8) : Math.min(queries.length, cMembers.length * 2 + 4);
           if((pics.length >= targetPics && qi >= minQueries) || qi >= queries.length){
             pics = pics.slice(0, targetPics);
             if(pics.length){
@@ -3057,7 +3174,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
   function loadJSON(k,def){ try{ var v=JSON.parse(storeGet(k)||"null"); return v==null?def:v; }catch(e){ return def; } }
   function saveJSON(k,v){ return storeSet(k,JSON.stringify(v)); }
   function oshiName(){ var m=selectedOshi(); return m?m.name:"推し"; }
-  function memberNames(){ var m=selectedOshi(); if(!m) return []; var tk=themeKeyOf(m); return (tk&&MEMBERS[tk])||[]; }
+  function memberNames(){ var m=selectedOshi(); if(!m) return []; var tk=themeKeyOf(m); var solo=soloMemberFor(m.name,tk); return solo?[solo]:((tk&&MEMBERS[tk])||[]); }
   function themeKeyOf(m){ try{ return themeFor(m.name); }catch(e){ return ""; } }
   function copyText(t,btn){ if(navigator.clipboard) navigator.clipboard.writeText(t); if(btn) btn.textContent="コピーしたよ ✦"; }
   var TZ_OFF={JST:9,KST:9,EST:-5,EDT:-4,PST:-8,PDT:-7,UTC:0,GMT:0,CET:1,CEST:2};
@@ -3648,6 +3765,130 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     nct:[["영웅 (Kick It)",64,"1:04ごろ","ダンス","武術を思わせる振り付けが決まるサビ"],["질주 (2 Baddies)",58,"0:58ごろ","サビ","スピード感のある反復フレーズ"],["Fact Check (불가사의; 不可思議)",66,"1:06ごろ","サビ","自信に満ちたパフォーマンス"]],
     exo:[["으르렁 (Growl)",60,"1:00ごろ","ダンス","ワンテイク風の移動と群舞が伝説的なサビ"],["Love Shot",72,"1:12ごろ","ダンス","色気のある振り付けが印象的なサビ"],["Call Me Baby",56,"0:56ごろ","サビ","爽やかでキャッチーな代表サビ"]]
   };
+
+  // 神パート追加分（各グループ計6件に増量）
+  var GODPARTS_EXTRA={
+    bts:[["작은 것들을 위한 시 (Boy With Luv)",58,"0:58ごろ","サビ","明るく弾けるサビとHalseyとの掛け合い"],["봄날 (Spring Day)",84,"1:24ごろ","感情","切なさが深まるサビの歌唱"],["MIC Drop",96,"1:36ごろ","ダンス","自信に満ちた振り付けと表情の切り替え"]],
+    aespa:[["Supernova",54,"0:54ごろ","サビ","爆発するような反復フレーズが耳に残るサビ"],["Drama",62,"1:02ごろ","ダンス","ドラマチックに展開するサビの群舞"],["Armageddon",70,"1:10ごろ","演出","強い自我を宣言するようなサビ"]],
+    seventeen:[["HOT",60,"1:00ごろ","サビ","太陽のような熱量が全開になるサビ"],["MAESTRO",72,"1:12ごろ","ダンス","指揮者のように音を操る振り付け"],["음악의 신 (God of Music)",58,"0:58ごろ","掛け合い","音楽への愛を全員で歌う多幸感"]],
+    blackpink:[["Kill This Love",66,"1:06ごろ","サビ","行進のような力強さで進むサビ"],["Shut Down",58,"0:58ごろ","ラップ","クラシックの引用と余裕のあるラップ"],["Lovesick Girls",74,"1:14ごろ","感情","恋に傷つきながらも進むサビの歌唱"]],
+    twice:[["What is Love?",62,"1:02ごろ","サビ","映画の場面みたいに可愛いサビ"],["YES or YES",58,"0:58ごろ","サビ","選択肢はYESだけ、という勢いのサビ"],["Dance The Night Away",66,"1:06ごろ","雰囲気","夏の夜の解放感が広がるサビ"]],
+    straykids:[["MANIAC",60,"1:00ごろ","ダンス","奇妙で中毒性のある振り付け"],["특 (S-Class)",68,"1:08ごろ","演出","曲調が次々に切り替わる構成の妙"],["락 (樂) (LALALALA)",72,"1:12ごろ","サビ","祭りのように盛り上がるサビ"]],
+    ive:[["ELEVEN",56,"0:56ごろ","サビ","神秘的な雰囲気で引き込むデビューサビ"],["Baddie",52,"0:52ごろ","ダンス","自信に満ちた表情と振り付け"],["해야 (HEYA)",64,"1:04ごろ","演出","太陽を呼ぶような力強いサビ"]],
+    enhypen:[["Given-Taken",58,"0:58ごろ","サビ","選ばれることへの問いが刺さるサビ"],["Tamed-Dashed",60,"1:00ごろ","ダンス","夏の疾走感があるサビの群舞"],["Sweet Venom",54,"0:54ごろ","雰囲気","甘い毒のようなグルーヴ"]],
+    txt:[["LO$ER=LO♡ER",66,"1:06ごろ","感情","負け犬の叫びが爆発するサビ"],["Good Boy Gone Bad",62,"1:02ごろ","ダンス","ダークに変わる表情と振り付け"],["Deja Vu",70,"1:10ごろ","感情","約束と再会を歌う切ないサビ"]],
+    newjeans:[["Super Shy",44,"0:44ごろ","ダンス","軽やかなステップが真似しやすいサビ"],["ETA",50,"0:50ごろ","サビ","疾走感のある反復フレーズ"],["How Sweet",56,"0:56ごろ","雰囲気","爽やかで自信のあるサビ"]],
+    lesserafim:[["FEARLESS",54,"0:54ごろ","サビ","恐れない姿勢がまっすぐ届くサビ"],["UNFORGIVEN",62,"1:02ごろ","ダンス","許されなくても進む宣言のサビ"],["CRAZY",56,"0:56ごろ","ダンス","大胆で自由な振り付け"]],
+    illit:[["Lucky Girl Syndrome",48,"0:48ごろ","サビ","幸運を信じる明るさが弾けるサビ"],["빌려온 고양이 (Do the Dance)",54,"0:54ごろ","ダンス","猫のような変身と可愛い振り付け"],["Almond Chocolate",58,"0:58ごろ","雰囲気","甘く切ない告白の空気"]],
+    riize:[["Impossible",56,"0:56ごろ","ダンス","限界に挑むような疾走感のサビ"],["Talk Saxy",52,"0:52ごろ","サビ","サックスの音色が印象的なサビ"],["Siren",48,"0:48ごろ","ダンス","鋭い群舞で引き込むパート"]],
+    redvelvet:[["Bad Boy",62,"1:02ごろ","雰囲気","大人っぽく余裕のあるサビ"],["Chill Kill",70,"1:10ごろ","演出","冬の緊張感が深まる場面"],["Cosmic",66,"1:06ごろ","高音","星空みたいに広がるサビの歌声"]],
+    itzy:[["Not Shy",56,"0:56ごろ","サビ","遠慮なしの自信がまっすぐ届くサビ"],["SNEAKERS",58,"0:58ごろ","ダンス","自分の道を走る軽快なサビ"],["CAKE",52,"0:52ごろ","サビ","可愛くて中毒性のある反復"]],
+    gidle:[["LATATA",58,"0:58ごろ","サビ","鮮烈なデビューのサビ"],["Super Lady",64,"1:04ごろ","演出","強い女性像を全開で見せるサビ"],["클락션 (Klaxon)",56,"0:56ごろ","サビ","夏の疾走感があるサビ"]],
+    zerobaseone:[["GOOD SO BAD",54,"0:54ごろ","サビ","甘くて危うい魅力のサビ"],["Doctor! Doctor!",58,"0:58ごろ","雰囲気","恋の病を歌う甘いサビ"],["BLUE",60,"1:00ごろ","感情","青い青春の切なさが広がるサビ"]],
+    ateez:[["미친 폼 (Crazy Form)",62,"1:02ごろ","ダンス","自由で勢いのあるサビの群舞"],["WORK",58,"0:58ごろ","サビ","働くことへのユーモアと勢い"],["Ice On My Teeth",64,"1:04ごろ","演出","冷たく鋭い雰囲気のサビ"]],
+    nct:[["Sticker",66,"1:06ごろ","ダンス","中毒性のある実験的なサビ"],["Walk",58,"0:58ごろ","ダンス","余裕のある歩き方の振り付け"],["Baggy Jeans",60,"1:00ごろ","サビ","NCT Uの自由なグルーヴ"]],
+    exo:[["Monster",64,"1:04ごろ","ダンス","ダークで力強いサビの群舞"],["Ko Ko Bop",58,"0:58ごろ","ダンス","レゲエ風のグルーヴと振り付け"],["Tempo",70,"1:10ごろ","高音","アカペラ風パートの歌声が際立つ場面"]]
+  };
+  Object.keys(GODPARTS_EXTRA).forEach(function(k){ GODPARTS[k]=(GODPARTS[k]||[]).concat(GODPARTS_EXTRA[k]); });
+  // ソロ曲の神パート（ソロ選択時はグループ曲ではなくこちらを表示）
+  var SOLO_GODPARTS={
+    bts:{
+      "JUNGKOOK":[["Standing Next to You",62,"1:02ごろ","サビ","マイケル・ジャクソンを思わせるダンスと歌唱のサビ"],["Seven",48,"0:48ごろ","サビ","軽やかなグルーヴで一気に掴むサビ"],["3D",54,"0:54ごろ","ダンス","2000年代R&Bの空気と余裕のある振り付け"],["Euphoria",72,"1:12ごろ","高音","透明感のある高音が広がるサビ"]],
+      "JIMIN":[["Like Crazy",58,"0:58ごろ","サビ","儚く酔うような雰囲気のサビ"],["Who",52,"0:52ごろ","サビ","探し続ける気持ちが反復するサビ"],["Filter",66,"1:06ごろ","演出","衣装と雰囲気が切り替わるステージ演出"],["Lie",70,"1:10ごろ","ダンス","現代舞踊の要素が濃いパフォーマンス"]],
+      "V":[["Slow Dancing",56,"0:56ごろ","雰囲気","ゆったりしたグルーヴと低音の歌声"],["Love Me Again",50,"0:50ごろ","感情","切ない願いがまっすぐ届くサビ"],["Singularity",64,"1:04ごろ","ダンス","仮面を使った妖艶なパフォーマンス"],["FRI(END)S",54,"0:54ごろ","サビ","友達以上への気持ちが弾けるサビ"]],
+      "RM":[["Wild Flower",74,"1:14ごろ","感情","野の花のように生きる宣言のサビ"],["Come Back To Me",68,"1:08ごろ","雰囲気","静かに深まる内省のパート"],["LOST!",56,"0:56ごろ","演出","迷いながらも進む姿のMV演出"],["Trivia 承: Love",62,"1:02ごろ","言葉","愛の言葉遊びが心に残るパート"]],
+      "JIN":[["The Astronaut",66,"1:06ごろ","感情","ARMYへの愛を宇宙に例えたサビ"],["Running Wild",54,"0:54ごろ","サビ","疾走感のある明るいサビ"],["Epiphany",78,"1:18ごろ","高音","自分を愛することへの気づきのサビ"],["Awake",72,"1:12ごろ","高音","切なく伸びる歌声"]],
+      "SUGA":[["Haegeum",58,"0:58ごろ","ラップ","伝統楽器の音と鋭いラップ"],["Daechwita",64,"1:04ごろ","演出","王と反逆者の二役が印象的なMV"],["People Pt.2",60,"1:00ごろ","感情","IUとの掛け合いが染みるサビ"],["First Love",70,"1:10ごろ","感情","ピアノへの愛を語るパート"]],
+      "J-HOPE":[["MORE",56,"0:56ごろ","ラップ","渇望が爆発するサビ"],["Arson",62,"1:02ごろ","演出","燃え上がる情熱のMV演出"],["Chicken Noodle Soup",58,"0:58ごろ","ダンス","世界中で真似されたダンスチャレンジの振り付け"],["on the street",66,"1:06ごろ","雰囲気","J. Coleとの共演が温かいパート"]]
+    },
+    blackpink:{
+      "JENNIE":[["SOLO",56,"0:56ごろ","サビ","一人で輝く宣言のサビ"],["Mantra",48,"0:48ごろ","サビ","自信に満ちた反復フレーズ"],["like JENNIE",52,"0:52ごろ","ダンス","自分らしくあることの宣言"]],
+      "ROSÉ":[["On The Ground",58,"0:58ごろ","サビ","すべてを持っても探し続ける気持ちのサビ"],["APT.",44,"0:44ごろ","掛け合い","Bruno Marsとの掛け合いが楽しいサビ"],["toxic till the end",54,"0:54ごろ","感情","切ない関係を歌うサビ"]],
+      "LISA":[["LALISA",54,"0:54ごろ","ダンス","名前を刻むような力強いサビ"],["MONEY",58,"0:58ごろ","ダンス","自信に満ちた振り付け"],["Rockstar",50,"0:50ごろ","サビ","ロックスターの自信が全開のサビ"]],
+      "JISOO":[["꽃 (FLOWER)",56,"0:56ごろ","ダンス","花の手の動きが象徴的なサビ"],["earthquake",52,"0:52ごろ","サビ","恋の衝撃を歌うサビ"]]
+    },
+    aespa:{
+      "KARINA":[["UP",50,"0:50ごろ","ダンス","ソロステージで披露された自信のサビ"]],
+      "WINTER":[["Spark",52,"0:52ごろ","サビ","火花のように弾けるソロ曲"]],
+      "GISELLE":[["Dopamine",50,"0:50ごろ","ラップ","中毒性のあるソロパート"]],
+      "NINGNING":[["Bored!",52,"0:52ごろ","高音","伸びやかな歌声が際立つソロ曲"]]
+    },
+    seventeen:{
+      "HOSHI":[["Spider",56,"0:56ごろ","ダンス","蜘蛛の糸のような振り付け"],["STAY",54,"0:54ごろ","感情","CARATへの気持ちを歌うサビ"]],
+      "WOOZI":[["Ruby",58,"0:58ごろ","高音","ロックな歌唱が爆発するサビ"],["어떤 미래 (What Kind of Future)",66,"1:06ごろ","感情","切ない未来への問い"]],
+      "VERNON":[["Black Eye",54,"0:54ごろ","ラップ","ロックな勢いのソロ曲"]],
+      "DINO":[["Wait",52,"0:52ごろ","ダンス","ダンスの実力が際立つソロ曲"]],
+      "JUN":[["LIMBO",56,"0:56ごろ","演出","夢と現実のあいだのMV演出"]],
+      "THE 8":[["海城 (Hai Cheng)",60,"1:00ごろ","雰囲気","静かで美しい世界観"]],
+      "DK":[["Happy Virus",54,"0:54ごろ","サビ","明るさが伝染するソロ曲"]],
+      "SEUNGKWAN":[["Dandelion",60,"1:00ごろ","感情","たんぽぽのように優しい歌声"]]
+    },
+    twice:{
+      "NAYEON":[["POP!",48,"0:48ごろ","サビ","弾けるような手の振り付け"],["ABCD",52,"0:52ごろ","ダンス","大人っぽい自信のサビ"]],
+      "JIHYO":[["Killin' Me Good",54,"0:54ごろ","サビ","力強い歌唱とダンス"]],
+      "TZUYU":[["Run Away",56,"0:56ごろ","サビ","疾走感のあるソロデビュー曲"]]
+    },
+    straykids:{
+      "HAN":[["Alien",58,"0:58ごろ","感情","孤独を歌う切ないサビ"],["Hold my hand",54,"0:54ごろ","サビ","まっすぐな気持ちのソロ曲"]],
+      "Felix":[["Unfair",56,"0:56ごろ","雰囲気","低音ボイスが際立つソロ曲"]],
+      "Hyunjin":[["Play With Fire",54,"0:54ごろ","ダンス","妖艶なダンスパフォーマンス"],["Long For You",58,"0:58ごろ","感情","切ない気持ちのソロ曲"]],
+      "Changbin":[["Ultra",52,"0:52ごろ","ラップ","高速ラップが全開のソロ曲"]],
+      "Lee Know":[["Youth",54,"0:54ごろ","サビ","青春の爽やかさがあるソロ曲"]],
+      "Seungmin":[["그렇게, 천천히, 우리 (As we are)",62,"1:02ごろ","高音","伸びやかな歌声のソロ曲"]],
+      "I.N":[["Hallucination",54,"0:54ごろ","雰囲気","幻想的な空気のソロ曲"]],
+      "Bang Chan":[["Railway",56,"0:56ごろ","演出","ダークな世界観のソロ曲"]]
+    },
+    txt:{
+      "YEONJUN":[["GGUM",50,"0:50ごろ","ダンス","ガムのように伸びる振り付けのソロ曲"]]
+    },
+    lesserafim:{
+      "YUNJIN":[["Raise y_our glass",58,"0:58ごろ","感情","自作曲の温かさが伝わるサビ"],["I ≠ DOLL",54,"0:54ごろ","演出","アイドルの現実を描くアニメMV"]]
+    },
+    redvelvet:{
+      "IRENE":[["Like A Flower",54,"0:54ごろ","サビ","花のように咲くソロデビュー曲"]],
+      "SEULGI":[["28 Reasons",56,"0:56ごろ","ダンス","善と悪の二面性を描くサビ"]],
+      "WENDY":[["Wish You Hell",54,"0:54ごろ","サビ","過去の自分への決別のサビ"],["Like Water",62,"1:02ごろ","高音","水のように優しい歌声"]],
+      "JOY":[["안녕 (Hello)",56,"0:56ごろ","サビ","爽やかなリメイク曲のサビ"]],
+      "YERI":[["Dear Diary",58,"0:58ごろ","感情","日記のような自作曲"]]
+    },
+    itzy:{
+      "YEJI":[["Air",52,"0:52ごろ","ダンス","空気のように自由なソロ曲"]],
+      "RYUJIN":[["Run Away",54,"0:54ごろ","サビ","疾走感のあるソロ曲"]],
+      "YUNA":[["Yet, but",52,"0:52ごろ","サビ","可愛く自信のあるソロ曲"]],
+      "CHAERYEONG":[["Mine",54,"0:54ごろ","感情","自分のものにしたい気持ち"]],
+      "LIA":[["Blossom",58,"0:58ごろ","感情","花が咲くような優しい歌声"]]
+    },
+    gidle:{
+      "MIYEON":[["Drive",56,"0:56ごろ","サビ","爽やかに走り出すソロ曲"]],
+      "MINNIE":[["HER",52,"0:52ごろ","雰囲気","ミンニらしい世界観のソロ曲"]],
+      "SOYEON":[["BEAM BEAM",52,"0:52ごろ","ラップ","夏の勢いが全開のソロ曲"]],
+      "YUQI":[["Radio (Dum-Dum)",54,"0:54ごろ","サビ","低音ボイスが魅力のソロ曲"],["Could It Be",56,"0:56ごろ","感情","切ない気持ちのソロ曲"]]
+    },
+    exo:{
+      "BAEKHYUN":[["Candy",54,"0:54ごろ","サビ","甘いR&Bの代表ソロ曲"],["UN Village",58,"0:58ごろ","雰囲気","夜のドライブ感があるサビ"]],
+      "KAI":[["Rover",52,"0:52ごろ","ダンス","放浪者のような自由な振り付け"],["Mmmh",56,"0:56ごろ","ダンス","色気のあるソロデビュー曲"]],
+      "CHANYEOL":[["Black Out",56,"0:56ごろ","感情","ロックな歌唱のソロ曲"]],
+      "D.O.":[["Rose",54,"0:54ごろ","サビ","温かいアコースティックのサビ"],["Somebody",56,"0:56ごろ","雰囲気","優しい歌声のソロ曲"]],
+      "SUHO":[["Hurdle",54,"0:54ごろ","サビ","爽やかに跳ぶようなサビ"]],
+      "CHEN":[["Hello",60,"1:00ごろ","高音","伸びやかな歌声のバラード"]],
+      "XIUMIN":[["Brand New",52,"0:52ごろ","ダンス","レトロで爽やかなソロ曲"]],
+      "LAY":[["莲 (Lit)",56,"0:56ごろ","演出","中国的な演出が壮大なMV"]],
+      "SEHUN":[["On Me",54,"0:54ごろ","ラップ","余裕のあるソロパート"]]
+    },
+    nct:{
+      "TAEYONG":[["TAP",52,"0:52ごろ","ダンス","軽やかなステップのソロ曲"],["SHALALA",54,"0:54ごろ","演出","カラフルな世界観のソロデビュー曲"]],
+      "MARK":[["1999",52,"0:52ごろ","サビ","ソロアルバムの代表曲"],["Golden Hour",56,"0:56ごろ","ラップ","目玉焼きの比喩が話題になった曲"]],
+      "DOYOUNG":[["Little Light",58,"0:58ごろ","高音","小さな光のような優しい歌声"]],
+      "JAEHYUN":[["Smoke",56,"0:56ごろ","雰囲気","煙のように色気のあるR&B"]],
+      "YUTA":[["Off The Mask",54,"0:54ごろ","演出","ロックなソロデビュー曲"]]
+    },
+    ateez:{
+      "HONGJOONG":[["NO1",54,"0:54ごろ","ラップ","自信に満ちたソロパート"]],
+      "SAN":[["Creep",54,"0:54ごろ","ダンス","妖しい魅力のソロ曲"]],
+      "WOOYOUNG":[["Sagittarius",54,"0:54ごろ","サビ","自由な射手座のソロ曲"]],
+      "JONGHO":[["Everything",62,"1:02ごろ","高音","圧倒的な歌唱力のバラード"]]
+    }
+  };
   function openOfficialMv(group,song,sec,btn){
     var win=window.open("about:blank","_blank");
     var q=group+" "+song+" Official MV";
@@ -3662,15 +3903,48 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         else fallback();
       }).catch(fallback);
   }
+  var SOLO_DYNAMIC={};
+  function fetchSoloDynamic(cb){
+    var a=selectedOshi(); if(!a){ cb(null); return; }
+    var id=String(a.id);
+    if(SOLO_DYNAMIC[id]){ cb(SOLO_DYNAMIC[id]); return; }
+    if(SOLO_DYNAMIC[id+"__loading"]) return;
+    SOLO_DYNAMIC[id+"__loading"]=1;
+    fetch("/api/artist?id="+encodeURIComponent(id),{headers:{"Accept":"application/json"}})
+      .then(function(r){ return r.ok?r.json():null; })
+      .then(function(d){
+        var tracks=(d&&d.tracks)||[];
+        var god=tracks.slice(0,6).map(function(t){ return [t.trackName,0,"冒頭","ソロ曲",a.name+"のソロ曲。公式MVの入口から神パートを探してみて"]; });
+        var vers=tracks.slice(0,6).map(function(t){
+          var v=[["通常版",a.name+"のソロ曲"]];
+          if(/remix/i.test(t.trackName)) v.push(["Remix","編曲違いのリミックス版"]);
+          if(/instrumental/i.test(t.trackName)) v.push(["Instrumental","歌なし版"]);
+          if(/japanese|日本語/i.test(t.trackName)) v.push(["Japanese Ver.","日本語歌詞版"]);
+          if(/english/i.test(t.trackName)) v.push(["English Ver.","英語歌詞版"]);
+          if(v.length===1) v.push(["配信表記を確認","Instrumentalやリミックスがある場合は曲名の後ろに表記されるよ"]);
+          return [t.trackName,v];
+        });
+        SOLO_DYNAMIC[id]={god:god,versions:vers};
+        delete SOLO_DYNAMIC[id+"__loading"];
+        cb(SOLO_DYNAMIC[id]);
+      }).catch(function(){ delete SOLO_DYNAMIC[id+"__loading"]; SOLO_DYNAMIC[id]={god:[],versions:[]}; cb(SOLO_DYNAMIC[id]); });
+  }
   function lifeGodpart(){
     var tk=curThemeKey();
-    var builtin=(tk&&GODPARTS[tk])||[];
-    var key="krt_godpart_"+(tk||oshiName());
+    var soloG=soloMemberFor(oshiName(),tk);
+    var builtin=soloG?(((SOLO_GODPARTS[tk]||{})[soloG])||[]):((tk&&GODPARTS[tk])||[]);
+    if(soloG&&!builtin.length){
+      var dynA=selectedOshi();
+      var dyn=dynA&&SOLO_DYNAMIC[String(dynA.id)];
+      if(dyn) builtin=dyn.god||[];
+      else fetchSoloDynamic(function(){ lifeGodpart(); });
+    }
+    var key=soloG?("krt_godpart_solo_"+tk+"_"+normArtistName(soloG)):("krt_godpart_"+(tk||oshiName()));
     var mine=loadJSON(key,[]);
     var tags=["すべて","MV","ダンス","サビ","掛け合い","雰囲気","演出"];
     var filter=storeGet("krt_god_filter")||"すべて";
     var shown=builtin.filter(function(g){ return filter==="すべて"||g[3]===filter; });
-    $ ("lifeBody").innerHTML=lifeTitle(oshiName()+" 神パートブックマーク帳","代表MVの神パートを最初から入れてあるよ。時刻は公式MVの目安だよ")
+    $ ("lifeBody").innerHTML=lifeTitle(oshiName()+" 神パートブックマーク帳",soloG?("ソロ曲の神パートを最初から入れてあるよ。時刻は公式MVの目安だよ"):"代表MVの神パートを最初から入れてあるよ。時刻は公式MVの目安だよ")
       +"<div class='fx-chips'>"+tags.map(function(t){ return "<button type='button' class='fx-chip"+(t===filter?" on":"")+"' data-godfilter='"+t+"'>"+t+"</button>"; }).join("")+"</div>"
       +(shown.length?shown.map(function(g,i){
           return "<div class='life-item'><span class='fx-tag'>"+esc(g[2])+"</span><span class='fx-tag'>"+esc(g[3])+"</span><b>"+esc(g[0])+"</b><br><span class='life-meta'>"+esc(g[4])+"</span>"
@@ -3688,7 +3962,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       +"<input id='godUrl' type='url' maxlength='300' placeholder='URL（任意）'>"
       +"<button type='button' class='btn btn-sub' id='godAdd'>ブックマークを追加</button></div>";
     Array.prototype.forEach.call(document.querySelectorAll("[data-godfilter]"),function(b){ b.addEventListener("click",function(){ storeSet("krt_god_filter",b.getAttribute("data-godfilter")); lifeGodpart(); }); });
-    Array.prototype.forEach.call(document.querySelectorAll("[data-godmv]"),function(b){ b.addEventListener("click",function(){ var g=shown[+b.getAttribute("data-godmv")]; openOfficialMv(groupLabel(tk),g[0],g[1],b); }); });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-godmv]"),function(b){ b.addEventListener("click",function(){ var g=shown[+b.getAttribute("data-godmv")]; openOfficialMv(soloG?oshiName():groupLabel(tk),g[0],g[1],b); }); });
     Array.prototype.forEach.call(document.querySelectorAll("[data-godcopy]"),function(b){ b.addEventListener("click",function(){ var g=shown[+b.getAttribute("data-godcopy")]; copyText(oshiName()+"「"+g[0]+"」の"+g[2]+"、"+g[4]+"。ここ見てほしい ✦",b); }); });
     Array.prototype.forEach.call(document.querySelectorAll("[data-goddel]"),function(b){ b.addEventListener("click",function(){ mine.splice(+b.getAttribute("data-goddel"),1); saveJSON(key,mine); lifeGodpart(); }); });
     $("godAdd").addEventListener("click",function(){
@@ -3719,10 +3993,93 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     nct:[["영웅 (Kick It)",[["通常版","NCT 127オリジナル"],["ライブ音源","公演盤では掛け声が加わる"]]],["질주 (2 Baddies)",[["通常版","オリジナル"],["Instrumental","歌なし版が配信される場合あり"]]]],
     exo:[["으르렁 (Growl)",[["韓国語版","オリジナル"],["中国語版","中国語歌詞版も発表されている"]]],["Love Shot",[["韓国語版","オリジナル"],["中国語版","中国語歌詞版"]]]]
   };
+
+  // バージョン比較追加分（各グループ計4曲に増量）
+  var VERSIONS_EXTRA={
+    bts:[["작은 것들을 위한 시 (Boy With Luv)",[["通常版 feat. Halsey","Halsey参加のオリジナル"],["Instrumental","歌なし版"]]],["Permission to Dance",[["通常版","英語歌詞のオリジナル"],["R&B Remix","編曲違いの公式リミックス"],["Instrumental","歌なし版"]]]],
+    aespa:[["Drama",[["通常版","韓国語オリジナル"],["Instrumental","歌なし版が配信される場合あり"]]],["Supernova",[["通常版","韓国語オリジナル"],["Instrumental","歌なし版。ダンス練習向け"]]]],
+    seventeen:[["손오공 (Super)",[["韓国語版","オリジナル"],["日本語版","日本語歌詞版が収録される場合あり。配信表記を確認"]]],["HOT",[["韓国語版","オリジナル"],["ライブ音源","公演盤では掛け声が加わる"]]]],
+    blackpink:[["Kill This Love",[["韓国語版","オリジナル"],["日本語版","日本語歌詞版"]]],["Pink Venom",[["通常版","オリジナル"],["Instrumental","歌なし版が配信される場合あり"]]]],
+    twice:[["I CAN'T STOP ME",[["韓国語版","オリジナル"],["English Ver.","英語歌詞版"]]],["Alcohol-Free",[["韓国語版","オリジナル"],["Japanese Ver.","日本語歌詞版"]]]],
+    straykids:[["MANIAC",[["韓国語版","オリジナル"],["Japanese Ver.","日本語歌詞版"]]],["CASE 143",[["韓国語版","オリジナル"],["Japanese Ver.","日本語歌詞版"]]]],
+    ive:[["After LIKE",[["韓国語版","オリジナル"],["Japanese Ver.","日本語歌詞版"]]],["I AM",[["韓国語版","オリジナル"],["Japanese Ver.","日本語歌詞版が収録される場合あり"]]]],
+    enhypen:[["Bite Me",[["韓国語版","オリジナル"],["Japanese Ver.","日本語歌詞版"]]],["Sweet Venom",[["韓国語版","オリジナル"],["English Ver.","英語歌詞版"]]]],
+    txt:[["어느 날 머리에서 뿔이 자랐다 (CROWN)",[["韓国語版","オリジナル"],["Japanese Ver.","日本語歌詞版"]]],["Magic",[["English Ver.","英語歌詞のオリジナル"],["Instrumental","歌なし版が配信される場合あり"]]]],
+    newjeans:[["Super Shy",[["通常版","オリジナル"],["Instrumental","歌なし版が配信される場合あり"]]],["OMG",[["通常版","オリジナル"],["Instrumental","歌なし版"]]]],
+    lesserafim:[["UNFORGIVEN",[["韓国語版 feat. Nile Rodgers","Nile Rodgers参加のオリジナル"],["Japanese Ver. feat. Ado","日本語版はAdo参加でパートが変わる"]]],["Perfect Night",[["English Ver.","英語歌詞のオリジナル"],["Sped Up / Slowed Down","速度違い版が配信される場合あり"]]]],
+    illit:[["Magnetic",[["韓国語版","オリジナル"],["Japanese Ver.","日本語歌詞版"],["Starlight / City Night Remix","編曲違いのリミックス"]]],["Tick-Tack",[["韓国語版","オリジナル"],["Japanese Ver.","日本語歌詞版が収録される場合あり"]]]],
+    riize:[["Talk Saxy",[["韓国語版","オリジナル"],["Instrumental","歌なし版が配信される場合あり"]]],["Impossible",[["韓国語版","オリジナル"],["English Ver.","英語歌詞版が配信される場合あり"]]]],
+    redvelvet:[["Bad Boy",[["韓国語版","オリジナル"],["English Ver.","英語歌詞版"]]],["Feel My Rhythm",[["通常版","オリジナル"],["Instrumental","歌なし版が配信される場合あり"]]]],
+    itzy:[["Not Shy",[["韓国語版","オリジナル"],["English Ver.","英語歌詞版"]]],["달라달라 (DALLA DALLA)",[["韓国語版","オリジナル"],["English Ver.","英語歌詞版"]]]],
+    gidle:[["LATATA",[["韓国語版","オリジナル"],["Japanese Ver.","日本語歌詞版"]]],["Nxde",[["通常版","オリジナル"],["Instrumental","歌なし版が配信される場合あり"]]]],
+    zerobaseone:[["CRUSH (가시)",[["韓国語版","オリジナル"],["Japanese Ver.","日本語歌詞版が収録される場合あり"]]],["GOOD SO BAD",[["韓国語版","オリジナル"],["Japanese Ver.","日本語歌詞版"]]]],
+    ateez:[["Guerrilla",[["通常版","オリジナル"],["Flag Ver.","編曲違いとして知られるバージョン"]]],["미친 폼 (Crazy Form)",[["通常版","オリジナル"],["ライブ音源","公演盤では掛け声が加わる"]]]],
+    nct:[["Cherry Bomb",[["通常版","NCT 127オリジナル"],["ライブ音源","公演盤では掛け声が加わる"]]],["Simon Says",[["通常版","オリジナル"],["Instrumental","歌なし版が配信される場合あり"]]]],
+    exo:[["Monster",[["韓国語版","オリジナル"],["中国語版","中国語歌詞版"]]],["Tempo",[["韓国語版","オリジナル"],["中国語版","中国語歌詞版"]]]]
+  };
+  Object.keys(VERSIONS_EXTRA).forEach(function(k){ VERSIONS[k]=(VERSIONS[k]||[]).concat(VERSIONS_EXTRA[k]); });
+  // ソロ曲のバージョン比較（ソロ選択時はグループ曲ではなくこちらを表示）
+  var SOLO_VERSIONS={
+    bts:{
+      "JUNGKOOK":[["Seven",[["Clean Ver. feat. Latto","歌詞が穏やかなクリーン版"],["Explicit Ver. feat. Latto","元の歌詞の版。配信表記を確認"],["Instrumental","歌なし版"]]],["Standing Next to You",[["通常版","オリジナル"],["Usher Remix","Usher参加のリミックス版"],["Instrumental","歌なし版"]]],["3D",[["通常版 feat. Jack Harlow","Jack Harlow参加のオリジナル"],["Justin Timberlake Remix","編曲・参加者が変わるリミックス"]]]],
+      "JIMIN":[["Like Crazy",[["韓国語版","オリジナル"],["English Ver.","英語歌詞版"],["Deep House Remix","編曲違いのリミックス"]]],["Who",[["通常版","オリジナル"],["Instrumental","歌なし版"],["Remix","編曲違い版が配信される場合あり"]]],["Set Me Free Pt.2",[["通常版","オリジナル"],["Instrumental","歌なし版"]]]],
+      "V":[["Slow Dancing",[["通常版","オリジナル"],["Piano Ver.","ピアノ中心の編曲版"],["FRNK Remix","編曲違いのリミックス"]]],["FRI(END)S",[["通常版","オリジナル"],["Instrumental","歌なし版"],["Sped Up / Slowed Down","速度違い版"]]]],
+      "RM":[["Wild Flower",[["通常版 feat. youjeen","youjeen参加のオリジナル"],["Instrumental","歌なし版が配信される場合あり"]]],["Come Back To Me",[["通常版","オリジナル"],["Instrumental","歌なし版が配信される場合あり"]]]],
+      "JIN":[["The Astronaut",[["通常版","Coldplayと共作のオリジナル"],["Instrumental","歌なし版"]]],["Running Wild",[["通常版","オリジナル"],["Instrumental","歌なし版"]]]],
+      "SUGA":[["Haegeum",[["通常版","Agust D名義のオリジナル"],["Instrumental","歌なし版が配信される場合あり"]]],["Daechwita",[["通常版","Agust D名義のオリジナル"],["Instrumental","歌なし版"]]]],
+      "J-HOPE":[["on the street",[["通常版 with J. Cole","J. Cole参加のオリジナル"],["solo version","j-hopeだけの版が収録される場合あり"]]],["MORE",[["通常版","オリジナル"],["Instrumental","歌なし版が配信される場合あり"]]]]
+    },
+    blackpink:{
+      "JENNIE":[["Mantra",[["通常版","オリジナル"],["Instrumental","歌なし版が配信される場合あり"]]],["like JENNIE",[["通常版","オリジナル"],["Peggy Gou Remix","編曲違いのリミックス"]]]],
+      "ROSÉ":[["APT.",[["通常版 with Bruno Mars","Bruno Marsとの共演版"],["Instrumental","歌なし版が配信される場合あり"]]],["On The Ground",[["通常版","オリジナル"],["Instrumental","歌なし版"]]]],
+      "LISA":[["Rockstar",[["通常版","オリジナル"],["Instrumental","歌なし版が配信される場合あり"]]],["MONEY",[["通常版","オリジナル"],["Instrumental","歌なし版"]]]],
+      "JISOO":[["꽃 (FLOWER)",[["通常版","オリジナル"],["Instrumental","歌なし版"]]]]
+    },
+    twice:{
+      "NAYEON":[["POP!",[["通常版","オリジナル"],["Instrumental","歌なし版が配信される場合あり"]]],["ABCD",[["通常版","オリジナル"],["Instrumental","歌なし版"]]]],
+      "JIHYO":[["Killin' Me Good",[["通常版","オリジナル"],["Instrumental","歌なし版"]]]],
+      "TZUYU":[["Run Away",[["通常版","オリジナル"],["Instrumental","歌なし版が配信される場合あり"]]]]
+    },
+    redvelvet:{
+      "SEULGI":[["28 Reasons",[["通常版","オリジナル"],["Instrumental","歌なし版が配信される場合あり"]]]],
+      "WENDY":[["Wish You Hell",[["通常版","オリジナル"],["Instrumental","歌なし版"]]]],
+      "IRENE":[["Like A Flower",[["通常版","オリジナル"],["Instrumental","歌なし版が配信される場合あり"]]]]
+    },
+    exo:{
+      "BAEKHYUN":[["Candy",[["通常版","オリジナル"],["Instrumental","歌なし版が配信される場合あり"]]],["Pineapple Slice",[["通常版","オリジナル"],["Instrumental","歌なし版"]]]],
+      "KAI":[["Rover",[["通常版","オリジナル"],["Instrumental","歌なし版"]]],["Mmmh",[["通常版","オリジナル"],["Instrumental","歌なし版が配信される場合あり"]]]],
+      "D.O.":[["Rose",[["韓国語版","オリジナル"],["English Ver.","英語歌詞版"]]]]
+    },
+    nct:{
+      "TAEYONG":[["TAP",[["通常版","オリジナル"],["Instrumental","歌なし版が配信される場合あり"]]]],
+      "MARK":[["1999",[["通常版","オリジナル"],["Instrumental","歌なし版が配信される場合あり"]]]],
+      "DOYOUNG":[["Little Light",[["通常版","オリジナル"],["Instrumental","歌なし版"]]]],
+      "JAEHYUN":[["Smoke",[["通常版","オリジナル"],["Instrumental","歌なし版が配信される場合あり"]]]]
+    },
+    gidle:{
+      "MIYEON":[["Drive",[["通常版","オリジナル"],["Instrumental","歌なし版が配信される場合あり"]]]],
+      "MINNIE":[["HER",[["通常版","オリジナル"],["Instrumental","歌なし版"]]]],
+      "YUQI":[["Radio (Dum-Dum)",[["通常版","オリジナル"],["Instrumental","歌なし版が配信される場合あり"]]]]
+    },
+    itzy:{
+      "YEJI":[["Air",[["通常版","オリジナル"],["Instrumental","歌なし版が配信される場合あり"]]]]
+    },
+    seventeen:{
+      "HOSHI":[["Spider",[["通常版","オリジナル"],["Instrumental","歌なし版が配信される場合あり"]]]],
+      "WOOZI":[["Ruby",[["通常版","オリジナル"],["Instrumental","歌なし版"]]]]
+    }
+  };
   function lifeVersions(){
     var tk=curThemeKey();
-    var rows=(tk&&VERSIONS[tk])||[];
-    $ ("lifeBody").innerHTML=lifeTitle(oshiName()+" バージョン違い比較表","通常版・日本語版・リミックス・Instrumentalの違いを最初から入れてあるよ")
+    var soloV=soloMemberFor(oshiName(),tk);
+    var rows=soloV?(((SOLO_VERSIONS[tk]||{})[soloV])||[]):((tk&&VERSIONS[tk])||[]);
+    if(soloV&&!rows.length){
+      var dynA2=selectedOshi();
+      var dyn2=dynA2&&SOLO_DYNAMIC[String(dynA2.id)];
+      if(dyn2) rows=dyn2.versions||[];
+      else fetchSoloDynamic(function(){ lifeVersions(); });
+    }
+    $ ("lifeBody").innerHTML=lifeTitle(oshiName()+" バージョン違い比較表",soloV?"ソロ曲の通常版・リミックス・Instrumentalの違いを最初から入れてあるよ":"通常版・日本語版・リミックス・Instrumentalの違いを最初から入れてあるよ")
       +(rows.length?rows.map(function(r){
           return "<div class='life-item'><b>"+esc(r[0])+"</b>"+r[1].map(function(v){
             return "<div style='display:flex;gap:8px;margin-top:8px'><span class='fx-tag' style='flex:none'>"+esc(v[0])+"</span><span class='life-meta'>"+esc(v[1])+"</span></div>";
