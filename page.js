@@ -1312,6 +1312,10 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         <button type="button" class="btn" id="backupExport">書き出す</button>
         <button type="button" class="btn btn-sub" id="backupImportBtn">読み込む</button>
       </div>
+      <div class="life-meta" style="margin-top:12px">公開前に、この端末の登録（推し・グッズ・ログ・家計簿など）と、みんなに共有した自分の投稿をまとめて消せるよ。固定した写真はそのまま残るよ。消す前に「書き出す」でバックアップがおすすめ。</div>
+      <div class="row" style="margin-top:8px">
+        <button type="button" class="btn btn-sub" id="resetMineBtn">私の登録をリセット</button>
+      </div>
       <input type="file" id="backupFile" accept="application/json,.json" class="hidden">
       <div class="life-meta" id="backupMsg" style="margin-top:8px"></div>
     </div>
@@ -8048,6 +8052,42 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       };
       reader.onerror=function(){ backupMsg("ファイルを読み込めなかったよ"); };
       reader.readAsText(f);
+    });
+  }
+
+  // 公開前リセット：自分の共有投稿（サーバー）と、この端末の登録データを消す。
+  // 固定写真・写真キャッシュ・検索キャッシュは残す（写真が変わらないように）。
+  var resetMineBtn=$("resetMineBtn");
+  if(resetMineBtn){
+    resetMineBtn.addEventListener("click",function(){
+      if(!confirm("この端末の登録（推し・グッズ・参戦ログ・家計簿・予定など）と、みんなに共有した自分の投稿を全部消すよ。固定した写真は残るよ。本当にいい？")) return;
+      if(!confirm("消したら元に戻せないよ。バックアップは書き出した？ それでもリセットする？")) return;
+      resetMineBtn.disabled=true;
+      backupMsg("リセットしてるよ…");
+      fetch("/api/reset-mine",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token:lifeToken()})})
+        .then(function(r){ return r.json(); })
+        .then(function(res){
+          if(!res||!res.ok) throw new Error("reset failed");
+          var keep=function(k){
+            return k.indexOf("krt_photo_")===0
+              || k.indexOf("krt_imgsearch_v1")===0
+              || k==="krt_jungkook_member_banned_keys";
+          };
+          var keys=[];
+          try{
+            for(var i=0;i<localStorage.length;i++){
+              var k=localStorage.key(i);
+              if(k&&k.indexOf("krt_")===0&&!keep(k)) keys.push(k);
+            }
+          }catch(e){}
+          keys.forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
+          backupMsg("リセットしたよ（共有投稿"+(res.removed||0)+"件・この端末"+keys.length+"件）。画面を更新するね✦");
+          setTimeout(function(){ location.reload(); },900);
+        })
+        .catch(function(){
+          resetMineBtn.disabled=false;
+          backupMsg("リセットできなかったよ。通信を確認してもう一度押してね（データは消してないよ）");
+        });
     });
   }
 

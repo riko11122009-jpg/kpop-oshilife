@@ -4551,6 +4551,41 @@ const server = http.createServer(async (req, res) => {
     res.end(req.method === "HEAD" ? undefined : body);
     return;
   }
+  // 公開前リセット：投稿者トークンが一致する自分の共有データだけを消す。
+  // 掲示板（全種）・取引ルーム・共有掛け声・共有神パート・共有カレンダーが対象。
+  // 投票数・みんなのアンケート・質問への回答は投稿者が記録されていないため対象外
+  // （それらはサーバー再起動／再デプロイで全員分まとめて消える）。
+  if (url.pathname === "/api/reset-mine") {
+    if (req.method !== "POST") { json({ error: "bad method" }, 405); return; }
+    const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "?").split(",")[0];
+    if (!boardRate("reset-mine:" + ip, 5)) { json({ error: "少し待ってからもう一度押してね" }, 429); return; }
+    let body = {};
+    try { let raw = ""; for await (const ch of req) { raw += ch; if (raw.length > 5000) break; } body = JSON.parse(raw || "{}"); } catch {}
+    const token = String(body.token || "").slice(0, 60);
+    if (!token || token.length < 8) { json({ error: "入力を確認してね" }, 400); return; }
+    let removed = 0;
+    const dropMine = (arr) => {
+      const before = arr.length;
+      const kept = arr.filter((it) => it.token !== token);
+      removed += before - kept.length;
+      return kept;
+    };
+    if (globalThis.__boards) {
+      for (const t of Object.keys(globalThis.__boards)) {
+        globalThis.__boards[t] = dropMine(globalThis.__boards[t] || []);
+      }
+    }
+    if (globalThis.__chants) globalThis.__chants = dropMine(globalThis.__chants);
+    if (globalThis.__godparts) globalThis.__godparts = dropMine(globalThis.__godparts);
+    if (globalThis.__sharedCal) globalThis.__sharedCal = dropMine(globalThis.__sharedCal);
+    if (globalThis.__tradeRooms) {
+      const before = globalThis.__tradeRooms.length;
+      globalThis.__tradeRooms = globalThis.__tradeRooms.filter((r) => !r.members.includes(token));
+      removed += before - globalThis.__tradeRooms.length;
+    }
+    json({ ok: true, removed });
+    return;
+  }
   // 推し活掲示板・投票（メモリ保持）
   if (url.pathname === "/api/board" || url.pathname === "/api/vote") {
     const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "?").split(",")[0];
