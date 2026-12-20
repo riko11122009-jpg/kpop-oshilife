@@ -2590,7 +2590,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
             }
           }).catch(function(){});
       });
-      var subs = {oshi:main.name + "の人気曲・アルバム・MV","life:compat":main.name + "との相性は？",
+      var subs = {oshi:main.name + "の人気曲・アルバム・MV","life:compat":(soloMember || !allMembers.length ? main.name + "との相性は？" : main.name + "の誰と相性いい？"),
         "life:trade":main.name + "のトレカ譲・求","life:gacha":"今日の" + main.name + "曲",
         "life:count":main.name + "の誕生日まで","life:checkin":main.name + "の現場で会おう",
         "life:cal":main.name + "の記念日と予定","life:goods":main.name + "グッズリスト",
@@ -3380,25 +3380,158 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
   function lifeTitle(t,sub){ return "<div class='oshi-sec-title'>"+t+"</div>"+(sub?"<div class='life-meta' style='margin-bottom:10px'>"+sub+"</div>":""); }
 
   // 1. 相性診断
-  var COMPAT_Q=[["推しの曲、聴くのは？",["朝の支度中","夜にじっくり","移動中ずっと"]],["現場に行くなら？",["全力で叫ぶ","静かに見守る","友達と参戦"]],["グッズの買い方は？",["推しだけ厳選","メンバー全員","ランダム勝負"]],["推しの好きなところは？",["歌声・パフォーマンス","笑顔・性格","ビジュアル"]],["休日の過ごし方は？",["推しの動画三昧","カフェ巡り","家でゴロゴロ"]]];
+  // グループ選択時: 全メンバーとの相性を出してランキング表示。
+  // ソロ選択時: その人との相性%と理由を表示。写真には一切触らない。
+  var COMPAT_DIMS=[
+    ["元気","一緒に盛り上がれるテンション","現場でも日常でも、明るいエネルギーで引っ張ってくれる"],
+    ["癒し","落ち着いて寄り添える空気","無理しなくていい、ほっとできる距離感"],
+    ["カリスマ","ステージで惹かれる強さ","パフォーマンスの迫力に目が離せなくなる"],
+    ["愛嬌","笑顔でほっとできる可愛さ","素の笑顔や可愛い仕草に癒される"],
+    ["センス","曲や世界観を深く楽しめる感性","音楽や表現のこだわりに共感できる"],
+    ["しっかり","計画して推し活を進める安定感","締切や予定をきちんと押さえて楽しめる"]
+  ];
+  var COMPAT_Q=[
+    ["休日はどう過ごしたい？",[["外で思いっきり遊ぶ",[3,0,1,2,0,0]],["家でまったり動画三昧",[0,3,0,1,2,0]],["予定を立ててカフェや聖地巡り",[1,1,0,1,1,3]]]],
+    ["推しの曲、どんな気分で聴く？",[["爽やかで元気が出る曲",[3,1,0,2,0,0]],["夜にじっくり浸れる曲",[0,3,1,0,3,0]],["強くてかっこいい曲",[2,0,3,0,1,0]]]],
+    ["推しのいちばん好きなところは？",[["笑顔と愛嬌",[2,2,0,3,0,0]],["ステージのカリスマ",[1,0,3,0,1,1]],["歌声・表現のセンス",[0,2,1,0,3,1]]]],
+    ["現場に行くなら？",[["全力で叫んで盛り上がる",[3,0,2,1,0,0]],["静かに見守って浸る",[0,3,1,1,2,0]],["友達と計画して参戦",[2,1,0,1,0,3]]]],
+    ["自分の性格に近いのは？",[["明るいムードメーカー",[3,0,1,2,0,0]],["穏やかな聞き役",[0,3,0,2,1,1]],["こだわり派の職人タイプ",[0,1,1,0,3,2]]]],
+    ["グッズの買い方は？",[["可愛い系を集める",[1,1,0,3,1,0]],["クールなデザイン重視",[0,0,3,0,2,1]],["厳選して実用性も大事",[0,1,1,0,1,3]]]],
+    ["推しにどう励まされたい？",[["笑わせて元気にしてほしい",[3,1,0,2,0,0]],["そっと寄り添ってほしい",[0,3,0,2,1,0]],["背中を押してほしい",[2,0,2,0,0,2]]]],
+    ["理想の推し活は？",[["毎日ワイワイ楽しむ",[3,0,1,2,0,0]],["自分のペースで癒される",[0,3,0,1,2,0]],["記録・考察して深掘り",[0,0,1,0,3,3]]]]
+  ];
+  function compatHash(str){
+    var h=2166136261;
+    for(var i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,16777619); }
+    return h>>>0;
+  }
+  var COMPAT_FIXED={bts:{"RM":[1,2,2,1,3,3],"JIN":[2,2,1,3,1,3],"SUGA":[0,2,2,1,3,2],"J-HOPE":[3,2,2,2,2,1],"JIMIN":[2,3,2,3,1,1],"V":[1,3,2,2,3,1],"JUNGKOOK":[3,1,3,2,2,1]}};
+  function compatProfile(key,tk,mn){
+    var fixed=tk&&mn&&COMPAT_FIXED[tk]&&COMPAT_FIXED[tk][mn];
+    if(fixed){
+      var fsum=fixed.reduce(function(a,v){return a+v;},0)||1;
+      return fixed.map(function(v){ return v*12/fsum; });
+    }
+    var seed=compatHash(key)||1;
+    var vals=[];
+    for(var d=0;d<COMPAT_DIMS.length;d++){
+      seed=(Math.imul(seed,1103515245)+12345)>>>0;
+      vals.push(seed%4);
+    }
+    vals[seed%COMPAT_DIMS.length]+=2;
+    vals[Math.floor(seed/7)%COMPAT_DIMS.length]+=1;
+    var sum=vals.reduce(function(a,v){return a+v;},0)||1;
+    return vals.map(function(v){ return v*12/sum; });
+  }
+  function compatScore(user,prof){
+    var dot=0,sumU=0;
+    for(var d=0;d<COMPAT_DIMS.length;d++){ dot+=user[d]*prof[d]; sumU+=user[d]; }
+    var ratio=sumU?dot/(2*sumU):1;
+    var pct=Math.round(82+(ratio-1)*70);
+    return Math.max(64,Math.min(99,pct));
+  }
+  function compatTopDims(user,prof,n){
+    return COMPAT_DIMS.map(function(dim,d){ return {d:d,name:dim[0],match:dim[1],desc:dim[2],v:user[d]*prof[d],p:prof[d]}; })
+      .sort(function(a,b){ return b.v-a.v; }).slice(0,n);
+  }
+  function compatType(user,pct){
+    var top=0;
+    for(var d=1;d<user.length;d++){ if(user[d]>user[top]) top=d; }
+    var types=["一緒に現場で輝くタイプ","推しに癒されるタイプ","カリスマに沼落ちタイプ","笑顔で沼落ちタイプ","世界観まで愛するタイプ","推し活職人タイプ"];
+    return (pct>=92?"運命級 ✦ ":"")+types[top];
+  }
   function lifeCompat(){
+    var sel=selectedOshi();
+    if(!sel){
+      $("lifeBody").innerHTML=lifeTitle("推し相性診断","推しを登録すると、グループはメンバー別ランキング、ソロはその人との相性が出るよ")
+        +"<button type='button' class='btn' id='compatRegister'>推しを登録する</button>";
+      $("compatRegister").addEventListener("click",function(){ showHomeTab("oshi"); });
+      return;
+    }
+    var tk=themeFor(sel.name);
+    var solo=tk?soloMemberFor(sel.name,tk):"";
+    var members=(tk&&MEMBERS[tk])||[];
+    var isGroup=!solo&&members.length>1;
+    var groupName=tk?(GROUP_SEARCH[tk]||sel.name):sel.name;
     var ans=[],i=0;
     function draw(){
       if(i>=COMPAT_Q.length){ result(); return; }
       var q=COMPAT_Q[i];
-      $("lifeBody").innerHTML=lifeTitle("推し相性診断","質問 "+(i+1)+" / "+COMPAT_Q.length)+"<div class='life-item'><b>"+esc(q[0])+"</b></div>"+q[1].map(function(c,j){return "<button type='button' class='btn btn-sub' data-ca='"+j+"' style='margin-top:8px'>"+esc(c)+"</button>";}).join("");
-      Array.prototype.forEach.call(document.querySelectorAll("[data-ca]"),function(b){ b.addEventListener("click",function(){ ans.push(+b.getAttribute("data-ca")); i++; draw(); }); });
+      var sub=isGroup?(groupName+"の誰と一番相性がいい？ 質問 "+(i+1)+" / "+COMPAT_Q.length)
+        :(sel.name+"との相性は？ 質問 "+(i+1)+" / "+COMPAT_Q.length);
+      $("lifeBody").innerHTML=lifeTitle("推し相性診断",sub)
+        +"<div class='life-item'><b>"+esc(q[0])+"</b></div>"
+        +q[1].map(function(c,j){return "<button type='button' class='btn btn-sub' data-ca='"+j+"' style='margin-top:8px'>"+esc(c[0])+"</button>";}).join("");
+      Array.prototype.forEach.call(document.querySelectorAll("[data-ca]"),function(b){
+        b.addEventListener("click",function(){ ans.push(+b.getAttribute("data-ca")); i++; draw(); });
+      });
+    }
+    function bindResult(text){
+      $("compatCopy").addEventListener("click",function(){
+        if(navigator.clipboard) navigator.clipboard.writeText(text);
+        $("compatCopy").textContent="コピーしたよ ✦";
+      });
+      $("compatAgain").addEventListener("click",lifeCompat);
     }
     function result(){
-      var seed=ans.reduce(function(a,v,j){return a+v*(j+3)*17;},0);
-      var pct=72+(seed%28);
-      var types=["運命の同担タイプ","沼落ち確定タイプ","推しと以心伝心タイプ","現場で輝くタイプ","推し活職人タイプ"];
-      var type=types[seed%types.length];
-      var _m=mainOshi(); var oshiName=_m?_m.name:"推し";
-      var text="私と"+oshiName+"の相性は"+pct+"%！「"+type+"」でした ✦ #Kポップ推し活診断";
-      $("lifeBody").innerHTML=lifeTitle("診断結果","")+"<div class='life-big'>"+pct+"%</div><div style='text-align:center;font-weight:800;margin:6px 0'>"+esc(type)+"</div><div class='life-meta' style='text-align:center'>"+esc(oshiName)+"との相性</div><button type='button' class='btn' id='compatCopy'>結果をコピー</button><a class='btn btn-sub' style='text-align:center;text-decoration:none' target='_blank' rel='noopener' href='https://twitter.com/intent/tweet?text="+encodeURIComponent(text)+"'>Xでシェア</a><button type='button' class='btn btn-sub' id='compatAgain'>もう一回</button>";
-      $("compatCopy").addEventListener("click",function(){ if(navigator.clipboard) navigator.clipboard.writeText(text); $("compatCopy").textContent="コピーしたよ ✦"; });
-      $("compatAgain").addEventListener("click",lifeCompat);
+      var user=[0,0,0,0,0,0];
+      ans.forEach(function(a,j){
+        var w=COMPAT_Q[j][1][a][1];
+        for(var d=0;d<user.length;d++) user[d]+=w[d];
+      });
+      var buttons="<button type='button' class='btn' id='compatCopy'>結果をコピー</button>"
+        +"<a class='btn btn-sub' style='text-align:center;text-decoration:none' target='_blank' rel='noopener' href='https://twitter.com/intent/tweet?text=__TEXT__'>Xでシェア</a>"
+        +"<button type='button' class='btn btn-sub' id='compatAgain'>もう一回</button>";
+      if(isGroup){
+        var ranked=members.map(function(mn){
+          var prof=compatProfile(tk+":"+mn,tk,mn);
+          var traitIdx=0;
+          for(var pd=1;pd<prof.length;pd++){ if(prof[pd]>prof[traitIdx]) traitIdx=pd; }
+          return {name:mn,prof:prof,pct:compatScore(user,prof),top:compatTopDims(user,prof,3),trait:COMPAT_DIMS[traitIdx][0]};
+        }).sort(function(a,b){ return b.pct-a.pct || a.name.localeCompare(b.name); });
+        var best=ranked[0];
+        var type=compatType(user,best.pct);
+        var text=groupName+"の中で私と一番相性がいいのは"+best.name+"（"+best.pct+"%）でした ✦ #Kポップ推し活診断";
+        var reasons=best.top.map(function(t){
+          return "<div class='life-item'>✦ <b>"+esc(t.name)+"</b>："+esc(t.match)+"が合うよ。"+esc(t.desc)+"。</div>";
+        }).join("");
+        var list=ranked.map(function(r,idx){
+          var trait=r.trait||"";
+          return "<div class='life-item' style='padding:10px 14px'>"
+            +"<div style='display:flex;align-items:center;gap:8px'><b style='min-width:34px'>"+(idx+1)+"位</b>"
+            +"<b style='flex:1'>"+esc(r.name)+"</b><span class='life-meta'>"+esc(trait)+"</span>"
+            +"<b style='color:#db2777'>"+r.pct+"%</b></div>"
+            +"<div style='height:8px;border-radius:999px;background:rgba(0,0,0,.08);margin-top:7px;overflow:hidden'>"
+            +"<div style='height:100%;width:"+r.pct+"%;border-radius:999px;background:linear-gradient(90deg,#f472b6,#a855f7)'></div></div></div>";
+        }).join("");
+        $("lifeBody").innerHTML=lifeTitle("診断結果",groupName+"の中で一番相性がいいのは…")
+          +"<div class='life-big'>"+esc(best.name)+" "+best.pct+"%</div>"
+          +"<div style='text-align:center;font-weight:800;margin:6px 0'>"+esc(type)+"</div>"
+          +reasons
+          +"<div class='oshi-sec-title' style='margin-top:16px'>"+esc(groupName)+" 相性ランキング</div>"
+          +list
+          +buttons.replace("__TEXT__",encodeURIComponent(text));
+        bindResult(text);
+        return;
+      }
+      var personName=solo||sel.name;
+      var prof2=compatProfile((tk||"solo")+":"+personName,tk,personName);
+      var pct=compatScore(user,prof2);
+      var type2=compatType(user,pct);
+      var top2=compatTopDims(user,prof2,3);
+      var reasons2=top2.map(function(t){
+        return "<div class='life-item'>✦ <b>"+esc(t.name)+"</b>："+esc(t.match)+"が合うよ。"+esc(t.desc)+"。</div>";
+      }).join("");
+      var weak=COMPAT_DIMS.map(function(dim,d){ return {d:d,name:dim[0],desc:dim[2],v:user[d]*prof2[d]}; })
+        .sort(function(a,b){ return a.v-b.v; })[0];
+      var text2="私と"+personName+"の相性は"+pct+"%！「"+type2+"」でした ✦ #Kポップ推し活診断";
+      $("lifeBody").innerHTML=lifeTitle("診断結果",personName+"との相性")
+        +"<div class='life-big'>"+pct+"%</div>"
+        +"<div style='text-align:center;font-weight:800;margin:6px 0'>"+esc(type2)+"</div>"
+        +reasons2
+        +"<div class='life-item'>♡ <b>相性アップのコツ</b>："+esc(weak.name)+"の面（"+esc(weak.desc)+"）も少し意識すると、もっと楽しめそうだよ。</div>"
+        +buttons.replace("__TEXT__",encodeURIComponent(text2));
+      bindResult(text2);
     }
     draw();
   }
