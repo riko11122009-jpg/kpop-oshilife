@@ -369,7 +369,7 @@ const server = http.createServer(async (req, res) => {
     const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "?").split(",")[0];
     // メンバー写真は1画面で人数分（最大13）引くので緩めに
     if (!boardRate("img:" + ip, 90)) { json({ results: [], error: "rate" }, 429); return; }
-    const cacheKey = (kind === "profile" ? "v7-latest-official-profile:" : "v6-btsreselect-face:") + kind + ":" + q.toLowerCase();
+    const cacheKey = (kind === "profile" ? "v8-jungkook-cool-profile:" : "v8-jungkook-cool-face:") + kind + ":" + q.toLowerCase();
     const cached = imgSearchCache.get(cacheKey);
     if (cached && Date.now() - cached.at < 10 * 60 * 1000) { json({ results: cached.results }); return; }
     const shopDomains = ["mercari.com","rakuten.co.jp","amazon.co.jp","amazon.com","weverseshop.io","weverse.io","universal-music.co.jp","tower.jp","hmv.co.jp","qoo10.jp","fril.jp","shopping.yahoo.co.jp","store.line.me","linefriends","bts-official.jp","smglobalshop.com","ygselect.com","jyp.shop","kpopmart","ktown4u.com","yes24.com","aladin.co.kr","suruga-ya.jp","animate-onlineshop.jp","amiami.jp","ebay.com","buyee.jp"];

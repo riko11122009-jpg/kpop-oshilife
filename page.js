@@ -1346,7 +1346,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       var soloPre = (typeof soloMemberFor === "function") ? soloMemberFor(a.name, tk) : "";
       var members = soloPre ? [soloPre] : ((typeof MEMBERS !== "undefined" && tk && MEMBERS[tk]) || []);
       members.forEach(function(mn){
-        var c = JSON.parse(storeGet("krt_member_profile7_latest_official_" + tk + "_" + norm(mn)) || "null");
+        var c = JSON.parse(storeGet((tk === "bts" && mn === "JUNGKOOK" ? "krt_member_profile8_jungkook_cool_" : "krt_member_profile7_latest_official_") + tk + "_" + norm(mn)) || "null");
         if(c && c.i) preloadImg(c.i, pri || "low");
       });
     } catch(e){}
@@ -1616,7 +1616,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     var tk = themeKey || themeFor(a.name);
     var solo = soloMemberFor(a.name, tk);
     // ソロはグループ用キャッシュ（他メンバー・集合写真入り）を絶対に再利用しない
-    if(solo) return "krt_candid12_solo_" + tk + "_" + normArtistName(solo);
+    if(solo) return (tk === "bts" && solo === "JUNGKOOK" ? "krt_candid13_jungkook_cool_" : "krt_candid12_solo_") + tk + "_" + normArtistName(solo);
     return "krt_candid11_groupfirst_" + (tk || normArtistName(a.name));
   }
   // タイトルにそのメンバー名（別名含む）があるか。短い名前は単語一致で誤判定を避ける
@@ -2212,7 +2212,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         d.appendChild(im); d.appendChild(initial); d.appendChild(document.createTextNode(mname));
         mrow.appendChild(d);
         // v7: 最新公式アー写用。全グループ旧キャッシュ（古い宣材含む）を使わず選び直す
-        var cacheKey = "krt_member_profile7_latest_official_" + themeKey + "_" + normName(mname);
+        var cacheKey = (themeKey === "bts" && mname === "JUNGKOOK" ? "krt_member_profile8_jungkook_cool_" : "krt_member_profile7_latest_official_") + themeKey + "_" + normName(mname);
         try {
           localStorage.removeItem("krt_member_profile5_" + themeKey + "_" + normName(mname));
           localStorage.removeItem("krt_member_profile6_btsreselect_" + themeKey + "_" + normName(mname));
@@ -2296,9 +2296,9 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       if(!el.naturalWidth || !el.naturalHeight || !el.clientWidth || !el.clientHeight){ el.style.objectPosition = "50% 18%"; return; }
       var ir = el.naturalWidth / el.naturalHeight;
       var sr = el.clientWidth / el.clientHeight;
-      if(ir < sr * 0.75) el.style.objectPosition = "50% 10%";
-      else if(ir > sr * 1.5) el.style.objectPosition = "50% 22%";
-      else el.style.objectPosition = "50% 16%";
+      if(ir < sr * 0.75) el.style.objectPosition = "50% 8%";
+      else if(ir > sr * 1.5) el.style.objectPosition = "50% 15%";
+      else el.style.objectPosition = "50% 12%";
     };
     Array.prototype.forEach.call(archImgs, function(el){ setImgWhenReady(el, placeholder, photoSeq, fitFace); });
     Array.prototype.forEach.call(stripImgs, function(el){ setImgWhenReady(el, placeholder, photoSeq, fitFace); });
@@ -2437,6 +2437,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
           if(/selfie|selca|mirror/.test(title)) score += 35;
           if(/fansite|fancam|stage|concert|music bank|inkigayo|showcase/.test(title)) score += 30;
           if(/pretty|aesthetic|cute|beautiful|visual|icon|pfp/.test(title)) score += 20;
+          if(/handsome|cool|hot|sexy|charisma|stage presence/.test(title)) score += (soloCandid === "JUNGKOOK" ? 45 : 15);
           if(/close ?up|portrait|face|looking at camera|eye contact|smile|smiling/.test(title)) score += 34;
           var yrC = title.match(/20(1[3-9]|2[0-9])/);
           if(yrC){ var yc = Number(yrC[0]); score += yc >= 2026 ? 48 : yc === 2025 ? 42 : yc === 2024 ? 34 : yc === 2023 ? 12 : yc <= 2021 ? -70 : yc === 2022 ? -35 : 0; }
@@ -2468,10 +2469,15 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
              cGroup + " weverse selfie", cGroup + " group mirror selfie"];
         if(soloCandid){
           // ソロ選択時: 本人検索だけを多めに回し、グループ検索は一切しない
-          [" 2025 pretty selfie close up", " 2026 fansite stage close up", " 2024 aesthetic selfie portrait",
+          (soloCandid === "JUNGKOOK"
+            ? [" 2025 handsome selfie close up", " 2026 fansite stage handsome close up", " 2025 cool portrait close up",
+               " handsome mirror selfie", " 2024 aesthetic handsome selfie", " fansite stage close up handsome",
+               " concert handsome close up", " instagram handsome selfie", " weverse selfie handsome",
+               " close up portrait handsome smile", " 2026 handsome selfie", " stage handsome close up"]
+            : [" 2025 pretty selfie close up", " 2026 fansite stage close up", " 2024 aesthetic selfie portrait",
            " mirror selfie close up smile", " pretty selfie", " fansite stage", " aesthetic selfie",
            " concert pretty close up", " instagram selfie", " weverse selfie", " close up portrait smile",
-           " 2025 selfie", " 2026 selfie", " stage close up"].forEach(function(suffix){
+           " 2025 selfie", " 2026 selfie", " stage close up"]).forEach(function(suffix){
             queries.push({ q:cGroup + " " + soloCandid + suffix, m:soloCandid });
           });
         } else {
