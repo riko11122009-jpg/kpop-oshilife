@@ -1043,20 +1043,6 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     object-fit:cover !important;object-position:50% 20% !important}
   .collage .big-photo img{height:270px !important;max-height:270px !important}
   .cover-img{background-size:cover !important;background-position:50% 20% !important;height:300px !important}
-  /* 横長集合写真（naturalWidth/naturalHeight>=1.3）のみ contain + 50% 35% + ぼかし背景。
-     端のメンバーを切らないための例外で、JSが比率判定して .wide-person を付ける */
-  img.wide-person{object-fit:contain !important;object-position:50% 35% !important;background:transparent !important}
-  .has-wide-bg{position:relative;overflow:hidden}
-  .has-wide-bg::before{content:"";position:absolute;inset:-14px;z-index:0;
-    background-image:var(--person-bg);background-size:cover;background-position:50% 35%;
-    filter:blur(18px) brightness(.85)}
-  .has-wide-bg>img{position:relative;z-index:1}
-  .has-wide-bg>.tag,.has-wide-bg>.heart,.has-wide-bg>.cover-sticker{z-index:2}
-  .cover-img.wide-cover{background-size:contain !important;background-position:50% 35% !important;background-repeat:no-repeat !important}
-  .cover-img.wide-cover::before{content:"";position:absolute;inset:-14px;z-index:0;
-    background-image:var(--person-bg);background-size:cover;background-position:50% 35%;
-    filter:blur(18px) brightness(.85)}
-  .cover-img.wide-cover>*{position:relative;z-index:1}
   img.person-placeholder{object-fit:cover !important;object-position:50% 20% !important}
   .photo-strip img{height:142px !important}
   .arch-grid{grid-auto-rows:142px !important}
@@ -1332,7 +1318,7 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
 
   <footer>
     ファンメイドの非公式サイトです。各アーティスト・所属事務所とは関係ありません。<br>
-    画像は音楽サービスの公式アーティスト画像・ジャケットを使用しています。
+    アーティスト・メンバー画像やジャケットは、音楽サービス・画像検索の公開画像を使用しています。
   </footer>
 </div>
 
@@ -1367,10 +1353,12 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
   var playingKey = "";
   var playingBtn = null;
   function $(id){ return document.getElementById(id); }
-  // ===== アーティスト/メンバー画像の厳格ルール =====
-  // 画像URLはDeezer APIのアーティストオブジェクトの picture_xl / picture_big のみ。
-  // small/mediumサイズ、外部画像検索、固定キャッシュの旧写真、推測URL書き換えは使わない。
-  // 完全一致しない/メンバー単体がAPIに無い/低解像度/読込失敗は、グループカラー+イニシャルのプレースホルダー。
+  // ===== アーティスト/メンバー画像（従来仕様） =====
+  // カバー/アイコン/ID/推しページ = アーティスト写真（アー写）。
+  // メンバー一覧 = 公式アー写（profile検索）。コラージュ/ストリップ/アーカイブ =
+  // セルカ・マスター等の非宣材（candid検索）で、グループ写真とメンバー写真を混ぜる。
+  // 一度決まった写真は固定キャッシュ（krt_photo_fixed_*）に保存し、同じ位置に
+  // 同じ写真を出し続ける。固定済みがある枠は検索で上書きしない。
   function deezerPicOfKind(u, kind){
     u = String(u || "");
     var prefix = "https://cdn-images.dzcdn.net/images/" + kind + "/";
@@ -1380,10 +1368,16 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     if(rest[1].indexOf("1000x1000-") !== 0 && rest[1].indexOf("500x500-") !== 0) return "";
     return u;
   }
-  function deezerArtistPic(u){ return deezerPicOfKind(u, "artist"); }
   function deezerCoverPic(u){ return deezerPicOfKind(u, "cover"); }
-  // 旧hiResの置き換え: サイズ書き換え（推測URL）はせず、xl/big相当だけをそのまま通す
-  function hiRes(u){ return deezerArtistPic(u) || deezerCoverPic(u); }
+  function hiRes(u){
+    u = String(u || "").trim();
+    if(u.indexOf("https://") !== 0) return "";
+    // Deezerは大きいサイズへ、Pinterestは原寸へ寄せる（表示用URLの正規化）
+    u = u.replace(/(cdn-images\\.dzcdn\\.net\\/images\\/(?:artist|cover)\\/[a-f0-9]+\\/)\\d+x\\d+-/, "$11000x1000-");
+    u = u.replace("i.pinimg.com/564x/", "i.pinimg.com/originals/")
+         .replace("i.pinimg.com/736x/", "i.pinimg.com/originals/");
+    return u;
+  }
   function personInitial(name){
     var t = String(name || "").trim();
     for(var i=0;i<t.length;i++){
@@ -1407,70 +1401,24 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       + "<text x='400' y='445' font-size='230' font-weight='900' font-family='Helvetica,Arial,sans-serif' text-anchor='middle' fill='#ffffff'>" + ini + "</text>"
       + "<text x='400' y='640' font-size='64' text-anchor='middle' fill='rgba(255,255,255,.9)'>✦</text></svg>");
   }
-  function clearWideBg(el){
-    if(!el) return;
-    el.classList.remove("wide-person");
-    var par = el.parentElement;
-    if(par && par.classList && par.classList.contains("has-wide-bg")){
-      par.classList.remove("has-wide-bg");
-      par.style.removeProperty("--person-bg");
-    }
-  }
   function setPlaceholderImg(el, name, themeKey){
     if(!el) return;
     el.__imgToken = (el.__imgToken || 0) + 1;
     el.onload = null; el.onerror = null;
-    clearWideBg(el);
     el.classList.add("person-placeholder");
+    el.style.objectFit = "cover";
+    el.style.objectPosition = "50% 20%";
     el.src = personPlaceholder(name || el.__personName || el.alt || "", themeKey || el.__personTheme || "");
   }
-  function applyPersonFit(el, url, naturalWidth, naturalHeight){
+  function clearImgEl(el){
     if(!el) return;
-    var ratio = (naturalWidth && naturalHeight) ? naturalWidth / naturalHeight : 0;
-    if(ratio >= 1.3){
-      // 横長集合写真: 端のメンバーが切れないよう contain + 50% 35% + 同画像のぼかし背景
-      el.classList.add("wide-person");
-      el.style.objectFit = "contain";
-      el.style.objectPosition = "50% 35%";
-      var par = el.parentElement;
-      if(par && par.classList && (par.classList.contains("ph") || par.classList.contains("big-photo"))){
-        par.classList.add("has-wide-bg");
-        par.style.setProperty("--person-bg", 'url("' + String(url).replace(/"/g, "") + '")');
-      } else {
-        el.style.backgroundImage = 'url("' + String(url).replace(/"/g, "") + '")';
-        el.style.backgroundSize = "cover";
-        el.style.backgroundPosition = "50% 35%";
-      }
-    } else {
-      clearWideBg(el);
-      el.style.objectFit = "cover";
-      el.style.objectPosition = "50% 20%";
-      el.style.backgroundImage = "";
-    }
+    el.__imgToken = (el.__imgToken || 0) + 1;
+    el.onload = null; el.onerror = null;
+    el.removeAttribute("src");
   }
-  var __exactArtistImageCache = {};
-  function fetchExactArtistImage(names, groupName){
-    var clean = (names || []).map(function(x){ return String(x || "").trim(); }).filter(Boolean).slice(0, 6);
-    if(!clean.length) return Promise.resolve(null);
-    var key = clean.join("|").toLowerCase() + "@" + String(groupName || "").toLowerCase();
-    if(__exactArtistImageCache[key]) return __exactArtistImageCache[key];
-    var url = "/api/artistimage?names=" + encodeURIComponent(clean.join("|"))
-      + (groupName ? "&group=" + encodeURIComponent(groupName) : "");
-    __exactArtistImageCache[key] = fetch(url, { headers: { "Accept": "application/json" } })
-      .then(function(res){ return res.ok ? res.json() : null; })
-      .then(function(data){
-        var a = data && data.artist;
-        if(!a || !deezerArtistPic(a.picture)) return null;
-        return { id:a.id, name:a.name || clean[0], picture:deezerArtistPic(a.picture) };
-      })
-      .catch(function(){ return null; });
-    return __exactArtistImageCache[key];
-  }
-  // アーティスト切替の写真ラグ対策: プリロード済みを即表示し、未読込でも前アーティストを残さない
-  var __preloadedImgs = {};
   var homePhotoSeq = 0;
   var homeRenderedFor = "__none__";
-  var __preloadKey = "";
+  var __preloadedImgs = {};
   function preloadImg(u, pri){
     if(!u) return null;
     u = String(u);
@@ -1483,22 +1431,17 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     __preloadedImgs[u] = im;
     return im;
   }
-  function clearImgEl(el){
-    if(!el) return;
-    el.__imgToken = (el.__imgToken || 0) + 1;
-    el.onload = null; el.onerror = null;
-    el.removeAttribute("src");
-  }
+  // 写真を枠いっぱい（cover・顔は上寄せ）で表示。読込失敗時だけプレースホルダー。
   function setImgWhenReady(el, u, seq, onLoad, onFail, name, themeKey){
     if(!el) return;
     if(name) el.__personName = name;
     if(themeKey) el.__personTheme = themeKey;
     var token = el.__imgToken = (el.__imgToken || 0) + 1;
     var stale = function(){ return token !== el.__imgToken || (seq !== undefined && seq !== homePhotoSeq); };
-    var pic = deezerArtistPic(u);
+    var pic = hiRes(u);
     if(!pic){
-      // Deezer picture_xl/big 以外は人物画像として表示しない
       setPlaceholderImg(el, name, themeKey);
+      el.__imgToken = token;
       if(onFail && (seq === undefined || seq === homePhotoSeq)) onFail();
       return;
     }
@@ -1511,24 +1454,20 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     };
     var apply = function(){
       if(done || stale()) return;
-      // 解像度チェック: naturalWidth/naturalHeight が400未満なら即プレースホルダー
-      if(!pre.naturalWidth || pre.naturalWidth < 400 || !pre.naturalHeight || pre.naturalHeight < 400){ fail(); return; }
+      if(!pre.naturalWidth){ fail(); return; }
       done = true;
       el.classList.remove("person-placeholder");
+      el.style.objectFit = "cover";
+      el.style.objectPosition = "50% 20%";
       el.onerror = function(){ if(stale()) return; setPlaceholderImg(el, name, themeKey); if(onFail) onFail(); };
       el.onload = function(){
         if(stale()) return;
-        if(!el.naturalWidth || el.naturalWidth < 400 || !el.naturalHeight || el.naturalHeight < 400){
-          setPlaceholderImg(el, name, themeKey); if(onFail) onFail(); return;
-        }
-        applyPersonFit(el, pic, el.naturalWidth, el.naturalHeight);
+        el.style.objectFit = "cover";
+        el.style.objectPosition = "50% 20%";
         if(onLoad) onLoad(el);
       };
       el.src = pic;
-      if(el.complete && el.naturalWidth){
-        if(el.naturalWidth < 400 || el.naturalHeight < 400){ setPlaceholderImg(el, name, themeKey); if(onFail) onFail(); }
-        else { applyPersonFit(el, pic, el.naturalWidth, el.naturalHeight); if(onLoad) onLoad(el); }
-      }
+      if(el.complete && el.naturalWidth && onLoad) onLoad(el);
     };
     if(pre.complete){ if(pre.naturalWidth) apply(); else fail(); }
     else {
@@ -1541,11 +1480,9 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
   }
   function setCoverWhenReady(u, seq, name, themeKey){
     var el = $("coverImg"); if(!el) return;
-    var pic = deezerArtistPic(u);
+    var pic = hiRes(u);
     var showPlaceholder = function(){
       if(seq !== undefined && seq !== homePhotoSeq) return;
-      el.classList.remove("wide-cover");
-      el.style.removeProperty("--person-bg");
       el.style.backgroundSize = "cover";
       el.style.backgroundPosition = "50% 20%";
       el.style.backgroundImage = 'url("' + personPlaceholder(name || "", themeKey || "") + '")';
@@ -1555,19 +1492,9 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     var pre = preloadImg(pic, "high");
     var apply = function(){
       if(seq !== undefined && seq !== homePhotoSeq) return;
-      if(!pre.naturalWidth || pre.naturalWidth < 400 || !pre.naturalHeight || pre.naturalHeight < 400){ showPlaceholder(); return; }
-      var ratio = pre.naturalWidth / pre.naturalHeight;
-      if(ratio >= 1.3){
-        el.classList.add("wide-cover");
-        el.style.setProperty("--person-bg", 'url("' + pic.replace(/"/g, "") + '")');
-        el.style.backgroundSize = "contain";
-        el.style.backgroundPosition = "50% 35%";
-      } else {
-        el.classList.remove("wide-cover");
-        el.style.removeProperty("--person-bg");
-        el.style.backgroundSize = "cover";
-        el.style.backgroundPosition = "50% 20%";
-      }
+      if(!pre.naturalWidth){ showPlaceholder(); return; }
+      el.style.backgroundSize = "cover";
+      el.style.backgroundPosition = "50% 20%";
       el.style.backgroundImage = 'url("' + pic.replace(/"/g, "") + '")';
     };
     if(pre.complete){ if(pre.naturalWidth) apply(); else showPlaceholder(); }
@@ -1576,21 +1503,302 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       pre.addEventListener("error", showPlaceholder);
     }
   }
-  function preloadArtistCache(a, pri){
-    if(!a) return;
-    // 旧固定キャッシュ（外部画像）は読まない。Deezer picture_xl/big のみプリロード。
-    var pic = deezerArtistPic(a.picture);
-    if(pic) preloadImg(pic, pri || "low");
+  // ---- 固定写真キャッシュ ----
+  // 保存形式の揺れ（URL文字列 / JSON配列 / {img,url,thumb}オブジェクト）に耐える。
+  function fixedUrlOf(v){
+    if(!v) return "";
+    if(typeof v === "string") return hiRes(v);
+    if(typeof v === "object") return hiRes(v.img || v.url || v.thumb || v.src || v.picture || "");
+    return "";
   }
+  function parseFixedPhotos(raw){
+    if(!raw) return [];
+    var out = [];
+    var push = function(v){ var u = fixedUrlOf(v); if(u) out.push(u); };
+    try {
+      var data = JSON.parse(raw);
+      if(Array.isArray(data)) data.forEach(push);
+      else if(data && typeof data === "object"){
+        if(fixedUrlOf(data)) push(data);
+        else Object.keys(data).sort().forEach(function(k){ push(data[k]); });
+      }
+      else push(data);
+    } catch(e){ push(raw); }
+    return out;
+  }
+  function readFixedPhotos(keys){
+    for(var i=0;i<keys.length;i++){
+      var list = parseFixedPhotos(storeGet(keys[i]));
+      if(list.length) return list;
+    }
+    return [];
+  }
+  function memberFixedKeys(themeKey, mname, soloMember){
+    var keys = [
+      "krt_photo_fixed_member_" + themeKey + "_" + mname,
+      "krt_photo_fixed_member_" + themeKey + "_" + String(mname).toLowerCase()
+    ];
+    if(soloMember) keys.push("krt_photo_fixed_member_" + themeKey + "_solo_" + mname);
+    return keys;
+  }
+  function candidFixedKeys(themeKey, soloMember){
+    var keys = [];
+    if(soloMember){
+      keys.push("krt_photo_fixed_candid_" + themeKey + "_solo_" + soloMember);
+      keys.push("krt_photo_fixed_candid_" + themeKey + "_" + soloMember);
+    }
+    keys.push("krt_photo_fixed_candid_" + themeKey);
+    return keys;
+  }
+  function imgKey(u){
+    var s = String(u || "").split("?")[0].toLowerCase();
+    var dz = s.match(/dzcdn\\.net\\/images\\/(?:artist|cover)\\/([a-f0-9]{16,})/);
+    if(dz) return "dz:" + dz[1];
+    var tail = s.split("/").pop() || s;
+    return "u:" + s + "|" + tail;
+  }
+  function normTitle(x){
+    return String(x || "").toLowerCase().normalize("NFD")
+      .replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9]+/g, "");
+  }
+  var GROUP_TITLE_TOKENS = {bts:["bts","bangtan"],aespa:["aespa"],seventeen:["seventeen","svt"],
+    blackpink:["blackpink"],twice:["twice"],straykids:["straykids","skz"],ive:["ive"],
+    enhypen:["enhypen"],txt:["txt","tomorrowxtogether"],newjeans:["newjeans","njz"],
+    lesserafim:["lesserafim"],illit:["illit"],riize:["riize"],redvelvet:["redvelvet"],
+    itzy:["itzy"],gidle:["gidle","idle"],zerobaseone:["zerobaseone","zb1"],ateez:["ateez"],
+    nct:["nct"],exo:["exo"],andteam:["andteam","teamhybe","hybeteam"]};
+  // 本人判定: タイトルにグループ名（短いメンバー名はグループ必須）か
+  // 十分に長いメンバー名が入っている候補だけを使う。同名の別人・合成タイトルは除外。
+  function titleIdentityOk(result, themeKey, mname){
+    var title = String((result && result.title) || "");
+    if(/ photo \\d+$/.test(title)) return false;
+    var t = normTitle(title + " " + ((result && result.host) || ""));
+    var tokens = GROUP_TITLE_TOKENS[themeKey] || [normTitle(themeKey)];
+    var groupHit = tokens.some(function(tok){ return tok && tok.length >= 3 && t.indexOf(tok) !== -1; });
+    if(!mname) return groupHit || !themeKey;
+    var mn = normTitle(mname);
+    if(mn.length >= 4) return groupHit || t.indexOf(mn) !== -1;
+    return groupHit;
+  }
+  var __imgSearchCache = {};
+  function fetchImgSearch(kind, q){
+    var key = kind + ":" + q;
+    if(__imgSearchCache[key]) return __imgSearchCache[key];
+    __imgSearchCache[key] = fetch("/api/imgsearch?kind=" + encodeURIComponent(kind) + "&q=" + encodeURIComponent(q),
+      { headers: { "Accept": "application/json" } })
+      .then(function(res){ return res.ok ? res.json() : null; })
+      .then(function(data){ return (data && data.results) || []; })
+      .catch(function(){ return []; });
+    return __imgSearchCache[key];
+  }
+  function pickPhoto(results, used, themeKey, mname, banned){
+    for(var i=0;i<results.length;i++){
+      var r = results[i];
+      if(!titleIdentityOk(r, themeKey, mname)) continue;
+      var u = hiRes(r.img || r.thumb);
+      if(!u) continue;
+      var k = imgKey(u);
+      if(used[k] || (banned && banned[k])) continue;
+      used[k] = 1;
+      return u;
+    }
+    return "";
+  }
+  function bannedKeysFor(themeKey, mname){
+    var banned = {};
+    if(themeKey === "bts" && String(mname).toUpperCase() === "JUNGKOOK"){
+      parseFixedPhotos(storeGet("krt_jungkook_member_banned_keys")).forEach(function(u){ banned[imgKey(u)] = 1; });
+      var raw = storeGet("krt_jungkook_member_banned_keys");
+      try {
+        var arr = JSON.parse(raw || "[]");
+        if(Array.isArray(arr)) arr.forEach(function(x){ banned[String(x)] = 1; banned[imgKey(x)] = 1; });
+      } catch(e){}
+    }
+    return banned;
+  }
+  // アー写が保存されていない推し（登録時にpictureが無い場合）は検索APIから補う
+  var __artistPicCache = {};
+  function fetchArtistPicture(artist){
+    if(!artist) return Promise.resolve("");
+    if(hiRes(artist.picture)) return Promise.resolve(hiRes(artist.picture));
+    var key = String(artist.id) + ":" + String(artist.name || "");
+    if(__artistPicCache[key]) return __artistPicCache[key];
+    __artistPicCache[key] = fetch("/api/artistsearch?q=" + encodeURIComponent(artist.name || ""),
+      { headers: { "Accept": "application/json" } })
+      .then(function(res){ return res.ok ? res.json() : null; })
+      .then(function(data){
+        var list = (data && data.results) || [];
+        var exact = list.filter(function(r){ return String(r.id) === String(artist.id); })[0]
+          || list.filter(function(r){ return normTitle(r.name) === normTitle(artist.name); })[0]
+          || list[0];
+        var pic = exact ? hiRes(exact.picture) : "";
+        if(pic){
+          artist.picture = pic;
+          storeSet("krt_oshi_list", JSON.stringify(oshiList));
+        }
+        return pic;
+      })
+      .catch(function(){ return ""; });
+    return __artistPicCache[key];
+  }
+  // ホームの写真割り当て（従来どおり）:
+  // カバー/アバター/ID=アー写、コラージュ1枚目=グループ全員（aespaは固定の高画質）、
+  // ストリップ3枚目=グループ写真、メンバー一覧=公式アー写、
+  // ストリップ1・2枚目とアーカイブ=candid（固定済みは同じ位置に同じ写真）。
+  function assignHomePhotos(main, themeKey, soloMember, members, memberImgs, archImgs, stripImgs, photoSeq){
+    var groupSearch = (typeof GROUP_SEARCH !== "undefined" && GROUP_SEARCH[themeKey]) || main.name;
+    var used = {};
+    var stale = function(){ return photoSeq !== homePhotoSeq; };
+    // アー写
+    var applyArtistPic = function(pic){
+      if(stale() || !pic) return;
+      setCoverWhenReady(pic, photoSeq, main.name, themeKey);
+      ["profAvatar", "idImg"].forEach(function(id){
+        setImgWhenReady($(id), pic, photoSeq, null, null, main.name, themeKey);
+      });
+    };
+    if(hiRes(main.picture)) applyArtistPic(main.picture);
+    else fetchArtistPicture(main).then(applyArtistPic);
+    // メンバー一覧（公式アー写・固定済み優先）
+    members.forEach(function(mname, mi){
+      var im = memberImgs[mi];
+      if(!im) return;
+      var fixed = readFixedPhotos(memberFixedKeys(themeKey, mname, soloMember));
+      var banned = bannedKeysFor(themeKey, mname);
+      if(fixed.length && !banned[imgKey(fixed[0])]){
+        used[imgKey(fixed[0])] = 1;
+        setImgWhenReady(im, fixed[0], photoSeq, null, null, mname, themeKey);
+        return;
+      }
+      fetchImgSearch("profile", groupSearch + " " + mname).then(function(results){
+        if(stale()) return;
+        var u = pickPhoto(results, used, themeKey, mname, banned);
+        if(!u) return fetchImgSearch("profile", mname + " " + groupSearch).then(function(r2){
+          if(stale()) return;
+          u = pickPhoto(r2, used, themeKey, mname, banned);
+          if(u) saveMemberFixed(themeKey, mname, u, im, photoSeq);
+        });
+        saveMemberFixed(themeKey, mname, u, im, photoSeq);
+      });
+    });
+    function saveMemberFixed(tk, mname, u, im, seq){
+      storeSet(memberFixedKeys(tk, mname, soloMember)[0], JSON.stringify([u]));
+      setImgWhenReady(im, u, seq, null, null, mname, tk);
+    }
+    // candid枠: コラージュ / ストリップ0,1,2 / アーカイブ
+    var slots = [];
+    slots.push({ el: $("collageImg"), name: main.name, group: true });
+    stripImgs.forEach(function(el, i){ slots.push({ el: el, name: i === 2 ? main.name : (members[i] || main.name), group: i === 2 }); });
+    archImgs.forEach(function(el, i){ slots.push({ el: el, name: members.length ? members[i % members.length] : main.name, group: false }); });
+    var assigned = slots.map(function(){ return ""; });
+    var fixedCandid = readFixedPhotos(candidFixedKeys(themeKey, soloMember));
+    // 固定セットの長さで、どの枠から保存されていたかを推定して同じ位置に戻す
+    var fixedOffset = 0;
+    if(fixedCandid.length === archImgs.length) fixedOffset = 1 + stripImgs.length;
+    else if(fixedCandid.length === stripImgs.length + archImgs.length) fixedOffset = 1;
+    fixedCandid.forEach(function(u, i){
+      var idx = fixedOffset + i;
+      if(idx < slots.length && !assigned[idx]){
+        assigned[idx] = u;
+        used[imgKey(u)] = 1;
+      }
+    });
+    // aespa最初の1枚（アー写以外）は差し替え済みの固定写真を最優先
+    if(themeKey === "aespa" && !soloMember){
+      var firstFixed = readFixedPhotos(["krt_photo_fixed_first_aespa"]);
+      if(firstFixed.length){
+        if(assigned[0]) delete used[imgKey(assigned[0])];
+        assigned[0] = firstFixed[0];
+        used[imgKey(firstFixed[0])] = 1;
+      }
+    }
+    // BTS参戦ログ（arch 15）/会場メモ（arch 25）の固定写真
+    if(themeKey === "bts" && !soloMember){
+      [["krt_photo_fixed_log_bts", 1 + stripImgs.length + 15],
+       ["krt_photo_fixed_venue_bts", 1 + stripImgs.length + 25]].forEach(function(pair){
+        var f = readFixedPhotos([pair[0]]);
+        if(f.length && pair[1] < slots.length){
+          if(assigned[pair[1]] && assigned[pair[1]] !== f[0]) delete used[imgKey(assigned[pair[1]])];
+          assigned[pair[1]] = f[0];
+          used[imgKey(f[0])] = 1;
+        }
+      });
+    }
+    var paint = function(){
+      slots.forEach(function(slot, i){
+        if(assigned[i]) setImgWhenReady(slot.el, assigned[i], photoSeq, null, null, slot.name, themeKey);
+      });
+    };
+    paint();
+    var missing = slots.map(function(slot, i){ return assigned[i] ? -1 : i; }).filter(function(i){ return i >= 0; });
+    if(!missing.length) return;
+    // 足りない枠だけ検索で埋める（固定済みの位置・写真は変えない）
+    var subject = soloMember ? (groupSearch + " " + soloMember) : groupSearch;
+    var queries = soloMember ? [
+      { kind: "candid", q: subject + " selfie pretty portrait", mname: soloMember },
+      { kind: "candid", q: subject + " fansite stage portrait", mname: soloMember },
+      { kind: "candid", q: subject + " mirror selfie", mname: soloMember }
+    ] : [
+      { kind: "candid", q: groupSearch + " group photo selfie", mname: "" },
+      { kind: "candid", q: groupSearch + " selfie pretty portrait", mname: "" },
+      { kind: "candid", q: groupSearch + " fansite stage group portrait", mname: "" },
+      { kind: "candid", q: groupSearch + " members aesthetic selfie", mname: "" }
+    ];
+    if(themeKey === "aespa" && !soloMember && !assigned[0]){
+      queries.unshift({ kind: "candid", q: "aespa 2025 group selfie pretty portrait", mname: "" });
+    }
+    var pools = [];
+    var chain = Promise.resolve();
+    queries.forEach(function(query){
+      chain = chain.then(function(){
+        if(stale()) return null;
+        return fetchImgSearch(query.kind, query.q).then(function(results){
+          pools.push({ results: results, mname: query.mname });
+        });
+      });
+    });
+    chain.then(function(){
+      if(stale()) return;
+      // グループ枠（コラージュ/ストリップ3枚目）はグループ写真クエリを優先
+      missing.forEach(function(idx){
+        var slot = slots[idx];
+        var order = slot.group && !soloMember ? pools : pools.slice().reverse();
+        for(var pi=0; pi<order.length && !assigned[idx]; pi++){
+          assigned[idx] = pickPhoto(order[pi].results, used, themeKey, order[pi].mname, null);
+        }
+        if(!assigned[idx] && hiRes(main.picture) && !used[imgKey(main.picture)]){
+          assigned[idx] = hiRes(main.picture);
+          used[imgKey(assigned[idx])] = 1;
+        }
+      });
+      paint();
+      // 今回決まった並びを固定保存（次回から同じ位置に同じ写真）
+      var saveList = assigned.slice(1);
+      if(saveList.every(function(u){ return !!u; })){
+        storeSet(candidFixedKeys(themeKey, soloMember)[0], JSON.stringify(saveList));
+      }
+      if(themeKey === "aespa" && !soloMember && assigned[0]){
+        storeSet("krt_photo_fixed_first_aespa", JSON.stringify([assigned[0]]));
+      }
+      if(themeKey === "bts" && !soloMember){
+        var logIdx = 1 + stripImgs.length + 15, venueIdx = 1 + stripImgs.length + 25;
+        if(assigned[logIdx]) storeSet("krt_photo_fixed_log_bts", JSON.stringify([assigned[logIdx]]));
+        if(assigned[venueIdx]) storeSet("krt_photo_fixed_venue_bts", JSON.stringify([assigned[venueIdx]]));
+      }
+    });
+  }
+  var __preloadKey = "";
   function preloadOshiPhotos(){
     try {
       var cur = (typeof currentOshi === "function") ? currentOshi() : null;
-      if(cur) preloadArtistCache(cur, "high");
+      if(cur && hiRes(cur.picture)) preloadImg(hiRes(cur.picture), "high");
       var key = oshiList.map(function(a){ return String(a.id); }).join(",");
       if(__preloadKey === key) return;
       __preloadKey = key;
       var rest = function(){
-        oshiList.forEach(function(a){ if(!cur || String(a.id) !== String(cur.id)) preloadArtistCache(a, "low"); });
+        oshiList.forEach(function(a){
+          if(hiRes(a.picture)) preloadImg(hiRes(a.picture), cur && String(a.id) === String(cur.id) ? "high" : "low");
+        });
       };
       if(window.requestIdleCallback) window.requestIdleCallback(rest, { timeout: 2000 });
       else setTimeout(rest, 600);
@@ -1849,42 +2057,6 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     });
     return found;
   }
-  // Deezer完全一致用の名前候補（英語表記・別名）。外部画像検索は使わない。
-  var DEEZER_GROUP_NAMES = {bts:["BTS"],aespa:["aespa"],seventeen:["SEVENTEEN"],blackpink:["BLACKPINK"],
-    twice:["TWICE"],straykids:["Stray Kids"],ive:["IVE"],enhypen:["ENHYPEN"],
-    txt:["TOMORROW X TOGETHER","TXT"],newjeans:["NewJeans","NJZ"],lesserafim:["LE SSERAFIM"],
-    illit:["ILLIT"],riize:["RIIZE"],redvelvet:["Red Velvet"],itzy:["ITZY"],
-    gidle:["(G)I-DLE","I-DLE"],zerobaseone:["ZEROBASEONE"],ateez:["ATEEZ"],nct:["NCT"],
-    exo:["EXO"],andteam:["&TEAM"]};
-  function deezerGroupName(themeKey){
-    var list = DEEZER_GROUP_NAMES[themeKey] || [];
-    return list[0] || "";
-  }
-  function memberImageNames(themeKey, mname){
-    var names = [mname];
-    var aliases = (SOLO_ALIASES[themeKey] && SOLO_ALIASES[themeKey][mname]) || [];
-    aliases.forEach(function(al){
-      // 英語表記・別名だけをDeezer完全一致候補にする
-      if(/^[A-Za-z][A-Za-z .'-]*$/.test(al) && al.replace(/[^A-Za-z]/g, "").length >= 2) names.push(al);
-    });
-    var seen = {}, out = [];
-    names.forEach(function(n){
-      var k = normArtistName(n);
-      if(k && !seen[k]){ seen[k] = 1; out.push(n); }
-    });
-    return out.slice(0, 6);
-  }
-  function artistImageNames(main, themeKey, soloMember){
-    if(!main) return [];
-    if(soloMember) return memberImageNames(themeKey, soloMember);
-    var names = [main.name].concat(DEEZER_GROUP_NAMES[themeKey] || []);
-    var seen = {}, out = [];
-    names.forEach(function(n){
-      var k = normArtistName(n);
-      if(k && !seen[k]){ seen[k] = 1; out.push(n); }
-    });
-    return out.slice(0, 6);
-  }
   var BDAY_PREFIX = {bts:"BTS",seventeen:"SEVENTEEN",aespa:"aespa",blackpink:"BLACKPINK",twice:"TWICE",straykids:"Stray Kids",ive:"IVE",enhypen:"ENHYPEN",txt:"TXT",andteam:"&TEAM"};
   function oshiBirthdays(){
     var main = mainOshi();
@@ -2085,18 +2257,11 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       btn.className = "oshi-sw" + (String(a.id)===String(oshiMainId) ? " main" : "") + (String(a.id)===String(oshiCurrentId) ? " sel" : "");
       var img = document.createElement("img"); img.decoding = "async"; img.alt = a.name;
       applyPersonImgEl(img, a.picture, a.name, themeFor(a.name));
-      if(!deezerArtistPic(a.picture)){
-        (function(artist, imgEl){
-          var tk = themeFor(artist.name);
-          fetchExactArtistImage(artistImageNames(artist, tk, soloMemberFor(artist.name, tk)), deezerGroupName(tk))
-            .then(function(found){
-              if(!found) return;
-              artist.picture = found.picture;
-              storeSet("krt_oshi_list", JSON.stringify(oshiList));
-              applyPersonImgEl(imgEl, found.picture, artist.name, tk);
-            });
-        })(a, img);
-      }
+      if(!hiRes(a.picture)) (function(artist, imgEl){
+        fetchArtistPicture(artist).then(function(pic){
+          if(pic) applyPersonImgEl(imgEl, pic, artist.name, themeFor(artist.name));
+        });
+      })(a, img);
       btn.appendChild(img);
       btn.appendChild(document.createTextNode(a.name));
       if(String(a.id)===String(oshiCurrentId) || String(a.id)===String(oshiMainId)){
@@ -2124,20 +2289,13 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     oshiCurrentId = String(a.id);
     clearImgEl($("oshiImg"));
     setImgWhenReady($("oshiImg"), a.picture, homePhotoSeq, null, null, a.name, themeFor(a.name));
-    if(!deezerArtistPic(a.picture)){
-      (function(artist){
-        var tk = themeFor(artist.name);
-        fetchExactArtistImage(artistImageNames(artist, tk, soloMemberFor(artist.name, tk)), deezerGroupName(tk))
-          .then(function(found){
-            if(!found) return;
-            artist.picture = found.picture;
-            storeSet("krt_oshi_list", JSON.stringify(oshiList));
-            if(currentOshi() && String(currentOshi().id) === String(artist.id)){
-              setImgWhenReady($("oshiImg"), found.picture, homePhotoSeq, null, null, artist.name, tk);
-            }
-          });
-      })(a);
-    }
+    if(!hiRes(a.picture)) (function(artist){
+      fetchArtistPicture(artist).then(function(pic){
+        if(pic && currentOshi() && String(currentOshi().id) === String(artist.id)){
+          setImgWhenReady($("oshiImg"), pic, homePhotoSeq, null, null, artist.name, themeFor(artist.name));
+        }
+      });
+    })(a);
     $("oshiName").textContent = a.name;
     $("oshiMeta").textContent = String(a.id)===String(oshiMainId) ? "メイン推し" : "登録中の推し";
     $("oshiMainBtn").style.display = String(a.id)===String(oshiMainId) ? "none" : "";
@@ -2452,7 +2610,7 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
           btn.appendChild(img); btn.appendChild(document.createTextNode(r.name));
           btn.addEventListener("click", function(){
             var exists = oshiList.some(function(x){ return String(x.id)===String(r.id); });
-            if(!exists) oshiList.push({ id:r.id, name:r.name, picture:deezerArtistPic(r.picture) });
+            if(!exists) oshiList.push({ id:r.id, name:r.name, picture:hiRes(r.picture) });
             if(!oshiMainId) oshiMainId = String(r.id);
             oshiCurrentId = String(r.id);
             saveOshi(); box.innerHTML = ""; $("artistQuery").value = "";
@@ -2538,44 +2696,15 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       mrow.style.gridTemplateColumns = "repeat(" + mcols + ",1fr)";
       var archImgs = Array.prototype.slice.call(document.querySelectorAll("[data-arch-img]"));
       var stripImgs = Array.prototype.slice.call(document.querySelectorAll("[data-strip-img]"));
-      var groupName = deezerGroupName(themeKey);
-      // アーティスト本人（グループ/ソロ）: 保存済みでもDeezer picture_xl/big以外は使わず、
-      // 無ければ名前（英語表記・別名）完全一致でDeezer APIから取得する。
-      var applyArtistPic = function(pic){
-        if(photoSeq !== homePhotoSeq) return;
-        setCoverWhenReady(pic, photoSeq, main.name, themeKey);
-        ["profAvatar","idImg","collageImg"].forEach(function(id){
-          setImgWhenReady($(id), pic, photoSeq, null, null, main.name, themeKey);
-        });
-        if(stripImgs[2]) setImgWhenReady(stripImgs[2], pic, photoSeq, null, null, main.name, themeKey);
-      };
-      var storedPic = deezerArtistPic(main.picture);
-      if(storedPic) applyArtistPic(storedPic);
-      else {
-        fetchExactArtistImage(artistImageNames(main, themeKey, soloMember), groupName)
-          .then(function(found){
-            if(photoSeq !== homePhotoSeq || !found) return;
-            main.picture = found.picture;
-            storeSet("krt_oshi_list", JSON.stringify(oshiList));
-            applyArtistPic(found.picture);
-          });
-      }
-      // メンバー一覧: メンバー単体のDeezerアーティストが完全一致で特定できた場合だけ写真。
-      // 無いメンバーはグループカラー+イニシャル（別人の写真・集合写真で埋めない）。
-      members.forEach(function(mname, mi){
+      var memberImgs = members.map(function(mname){
         var d = document.createElement("div"); d.className = "member";
         var im = document.createElement("img"); im.alt = mname;
         setPlaceholderImg(im, mname, themeKey);
         d.appendChild(im); d.appendChild(document.createTextNode(mname));
         mrow.appendChild(d);
-        fetchExactArtistImage(memberImageNames(themeKey, mname), groupName)
-          .then(function(found){
-            if(photoSeq !== homePhotoSeq || !found) return;
-            setImgWhenReady(im, found.picture, photoSeq, null, null, mname, themeKey);
-            if(mi < 2 && stripImgs[mi]) setImgWhenReady(stripImgs[mi], found.picture, photoSeq, null, null, mname, themeKey);
-            if(archImgs[mi]) setImgWhenReady(archImgs[mi], found.picture, photoSeq, null, null, mname, themeKey);
-          });
+        return im;
       });
+      assignHomePhotos(main, themeKey, soloMember, members, memberImgs, archImgs, stripImgs, photoSeq);
       var subs = {oshi:main.name + "の人気曲・アルバム・MV","life:compat":(soloMember || !allMembers.length ? main.name + "との相性は？" : main.name + "の誰と相性いい？"),
         "life:trade":main.name + "のトレカ譲・求","life:gacha":"今日の" + main.name + "曲",
         "life:count":main.name + "の誕生日まで","life:checkin":main.name + "の現場で会おう",
@@ -5589,7 +5718,7 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     });
   }
 
-  // 空・壊れた画像のプレースホルダー（固定写真の枠には触らない）
+  // 空・壊れた画像のプレースホルダー（人物枠は写真割り当て側で処理する）
   var PLACEHOLDER_SRC="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(
     "<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'>"
     +"<defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'>"
