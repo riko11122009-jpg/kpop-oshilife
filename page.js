@@ -1503,7 +1503,11 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     ateez:{match:["ateez","アチズ","에이티즈","hongjoong","ホンジュン","seonghwa","ソンファ","yunho","ユンホ","yeosang","ヨサン","san","サン","mingi","ミンギ","wooyoung","ウヨン","jongho","ジョンホ"],
       accent:"#b45309",accent2:"#111111",accentSoft:"#fcd34d",accent2Soft:"#525252",softBg:"rgba(252,211,77,.55)",glow:"rgba(180,83,9,.4)",
       bg1:"#fffbeb",bg2:"#f5f5f5",bg3:"#fff7fb",gradbar:"linear-gradient(90deg,#f59e0b,#111)",poster:"#d97706",posterShadow:"#e5e5e5",
-      gb:"8 MAKES 1 TEAM ✦ ATINY",sticker:"atiny ✦",sub:"bouncy ✦ ATINYの毎日を、もっと楽しく",flowers:"✦ ★ ✦ ★ ✦",idSub:"ATINY 会員証 ✦"}
+      gb:"8 MAKES 1 TEAM ✦ ATINY",sticker:"atiny ✦",sub:"bouncy ✦ ATINYの毎日を、もっと楽しく",flowers:"✦ ★ ✦ ★ ✦",idSub:"ATINY 会員証 ✦"},
+    andteam:{match:["&team","andteam","エンティーム","앤팀","fuma","フウマ","nicholas","ニコラス","euijoo","ウィジュ","yuma","ユウマ","harua","ハルア","taki","タキ","maki","マキ"],
+      accent:"#0f766e",accent2:"#111111",accentSoft:"#99f6e4",accent2Soft:"#525252",softBg:"rgba(153,246,228,.55)",glow:"rgba(15,118,110,.4)",
+      bg1:"#f0fdfa",bg2:"#ccfbf1",bg3:"#fff7fb",gradbar:"linear-gradient(90deg,#14b8a6,#111)",poster:"#0f766e",posterShadow:"#99f6e4",
+      gb:"&TEAM ✦ LUNÉ",sticker:"luné ✦ &team",sub:"firework ✦ LUNÉの毎日を、もっと楽しく",flowers:"☾ ✦ ☾ ✦ ☾",idSub:"LUNÉ 会員証 ✦"}
   };
   var SHAPES = {
     _soft:["34px","24px","Georgia,serif",".01em","999px"],
@@ -1526,7 +1530,8 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     exo:["18px","14px","Georgia,serif",".09em","14px"],
     redvelvet:["34px","24px","Georgia,serif",".02em","999px"],
     gidle:["22px","16px","Georgia,serif",".05em","18px"],
-    zerobaseone:["28px","20px","Helvetica,Arial,sans-serif",".03em","999px"]
+    zerobaseone:["28px","20px","Helvetica,Arial,sans-serif",".03em","999px"],
+    andteam:["18px","14px","Helvetica,Arial,sans-serif",".07em","14px"]
   };
   var MEMBERS = {
     bts:["RM","JIN","SUGA","J-HOPE","JIMIN","V","JUNGKOOK"],
@@ -1548,11 +1553,12 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     zerobaseone:["HANBIN","JIWOONG","ZHANG HAO","MATTHEW","TAERAE","RICKY","GYUVIN","GUNWOOK","YUJIN"],
     ateez:["HONGJOONG","SEONGHWA","YUNHO","YEOSANG","SAN","MINGI","WOOYOUNG","JONGHO"],
     nct:["TAEYONG","JOHNNY","TAEIL","YUTA","DOYOUNG","JAEHYUN","JUNGWOO","MARK","HAECHAN"],
-    exo:["XIUMIN","SUHO","LAY","BAEKHYUN","CHEN","CHANYEOL","D.O.","KAI","SEHUN"]
+    exo:["XIUMIN","SUHO","LAY","BAEKHYUN","CHEN","CHANYEOL","D.O.","KAI","SEHUN"],
+    andteam:["K","FUMA","NICHOLAS","EJ","YUMA","JO","HARUA","TAKI","MAKI"]
   };
-  var LAYOUTS = {bts:"blob",aespa:"sharp",seventeen:"diamond",blackpink:"noir",twice:"pop",straykids:"slash",ive:"elegant",enhypen:"darkmoon",txt:"dream",newjeans:"y2k",lesserafim:"mono",illit:"candy",riize:"fresh",nct:"neon",exo:"silver",redvelvet:"velvet",itzy:"midzy",gidle:"crown",zerobaseone:"bloom",ateez:"pirate"};
+  var LAYOUTS = {bts:"blob",aespa:"sharp",seventeen:"diamond",blackpink:"noir",twice:"pop",straykids:"slash",ive:"elegant",enhypen:"darkmoon",txt:"dream",newjeans:"y2k",lesserafim:"mono",illit:"candy",riize:"fresh",nct:"neon",exo:"silver",redvelvet:"velvet",itzy:"midzy",gidle:"crown",zerobaseone:"bloom",ateez:"pirate",andteam:"fresh"};
   // メンバー写真検索用グループ名（短いメンバー名でも本人に当たるよう必ず付ける）
-  var GROUP_SEARCH = {bts:"BTS",aespa:"aespa",seventeen:"SEVENTEEN",blackpink:"BLACKPINK",twice:"TWICE",straykids:"Stray Kids",ive:"IVE",enhypen:"ENHYPEN",txt:"TXT",newjeans:"NewJeans",lesserafim:"LE SSERAFIM",illit:"ILLIT",riize:"RIIZE",redvelvet:"Red Velvet",itzy:"ITZY",gidle:"(G)I-DLE",zerobaseone:"ZEROBASEONE",ateez:"ATEEZ",nct:"NCT",exo:"EXO"};
+  var GROUP_SEARCH = {bts:"BTS",aespa:"aespa",seventeen:"SEVENTEEN",blackpink:"BLACKPINK",twice:"TWICE",straykids:"Stray Kids",ive:"IVE",enhypen:"ENHYPEN",txt:"TXT",newjeans:"NewJeans",lesserafim:"LE SSERAFIM",illit:"ILLIT",riize:"RIIZE",redvelvet:"Red Velvet",itzy:"ITZY",gidle:"(G)I-DLE",zerobaseone:"ZEROBASEONE",ateez:"ATEEZ",nct:"NCT",exo:"EXO",andteam:"&TEAM HYBE"};
 
   // ===== ソロメンバー判定 =====
   // グループ名そのものではなく、所属グループのメンバー1人を選んだ場合を判定する。
@@ -1577,7 +1583,8 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     zerobaseone:{"HANBIN":["sung hanbin","ハンビン"],"JIWOONG":["kim jiwoong","ジウン"],"ZHANG HAO":["ジャンハオ"],"MATTHEW":["seok matthew","マシュー"],"TAERAE":["kim taerae","テレ"],"RICKY":["shen ricky","リッキー"],"GYUVIN":["kim gyuvin","ギュビン"],"GUNWOOK":["park gunwook","ゴヌク"],"YUJIN":["han yujin","ユジン"]},
     ateez:{"HONGJOONG":["kim hongjoong","ホンジュン"],"SEONGHWA":["park seonghwa","ソンファ"],"YUNHO":["jeong yunho","ユンホ"],"YEOSANG":["kang yeosang","ヨサン"],"SAN":["choi san","サン"],"MINGI":["song mingi","ミンギ"],"WOOYOUNG":["jung wooyoung","ウヨン"],"JONGHO":["choi jongho","ジョンホ"]},
     nct:{"TAEYONG":["lee taeyong","テヨン"],"JOHNNY":["johnny suh","seo youngho","ジャニー"],"TAEIL":["moon taeil","テイル"],"YUTA":["nakamoto yuta","ユウタ"],"DOYOUNG":["kim doyoung","ドヨン"],"JAEHYUN":["jeong jaehyun","ジェヒョン"],"JUNGWOO":["kim jungwoo","ジョンウ"],"MARK":["mark lee","マーク"],"HAECHAN":["lee haechan","lee donghyuck","donghyuck","ヘチャン"]},
-    exo:{"XIUMIN":["kim minseok","minseok","シウミン"],"SUHO":["kim junmyeon","junmyeon","スホ"],"LAY":["zhang yixing","yixing","レイ"],"BAEKHYUN":["byun baekhyun","ベッキョン"],"CHEN":["kim jongdae","jongdae","チェン"],"CHANYEOL":["park chanyeol","チャニョル"],"D.O.":["do kyungsoo","kyungsoo","ギョンス"],"KAI":["kim jongin","jongin","カイ"],"SEHUN":["oh sehun","セフン"]}
+    exo:{"XIUMIN":["kim minseok","minseok","シウミン"],"SUHO":["kim junmyeon","junmyeon","スホ"],"LAY":["zhang yixing","yixing","レイ"],"BAEKHYUN":["byun baekhyun","ベッキョン"],"CHEN":["kim jongdae","jongdae","チェン"],"CHANYEOL":["park chanyeol","チャニョル"],"D.O.":["do kyungsoo","kyungsoo","ギョンス"],"KAI":["kim jongin","jongin","カイ"],"SEHUN":["oh sehun","セフン"]},
+    andteam:{"K":["koga yudai","ケイ"],"FUMA":["murata fuma","フウマ"],"NICHOLAS":["wang yixiang","ニコラス"],"EJ":["byun euijoo","euijoo","ウィジュ"],"YUMA":["nakakita yuma","ユウマ"],"JO":["asakura jo","ジョウ"],"HARUA":["shigeta harua","ハルア"],"TAKI":["takayama riki","タキ"],"MAKI":["hirota riki","マキ"]}
   };
   function normArtistName(x){
     var s = String(x || "").toLowerCase().normalize("NFD");
@@ -1733,7 +1740,9 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     try {
       var fixed = JSON.parse(storeGet(key) || "null");
       if(fixed && fixed.i){
-        if(isJungkookMember(tk, mn) && isJungkookBannedPic(fixed)){
+        if(fixedMemberIsStranger(fixed, tk, mn)){
+          try { localStorage.removeItem(key); } catch(e){}
+        } else if(isJungkookMember(tk, mn) && isJungkookBannedPic(fixed)){
           try { localStorage.removeItem(key); } catch(e){}
         } else return fixed;
       }
@@ -1749,7 +1758,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     for(var i=0;i<legacy.length;i++){
       try {
         var c = JSON.parse(storeGet(legacy[i]) || "null");
-        if(c && c.i && !(isJungkookMember(tk, mn) && isJungkookBannedPic(c))){
+        if(c && c.i && !fixedMemberIsStranger(c, tk, mn) && !(isJungkookMember(tk, mn) && isJungkookBannedPic(c))){
           storeSet(key, JSON.stringify(c));
           return c;
         }
@@ -1762,10 +1771,23 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     var key = fixedMemberKey(tk, mn);
     try {
       var fixed = JSON.parse(storeGet(key) || "null");
-      if(fixed && fixed.i) return fixed; // 既に決まっている写真は上書きしない
+      if(fixed && fixed.i && !fixedMemberIsStranger(fixed, tk, mn)) return fixed; // 既に決まっている写真は上書きしない
     } catch(e){}
     storeSet(key, JSON.stringify(pic));
     return pic;
+  }
+  function sanitizeFixedCandid(a, tk, data, key){
+    if(!data || !data.pics) return data;
+    var changed = false;
+    data.pics = data.pics.map(function(pic){
+      if(pic && pic.i && fixedCandidIsStranger(pic, a, tk)){
+        changed = true;
+        return { i:"", t:"", k:"", g:pic.g ? 1 : 0, pending:1 };
+      }
+      return pic;
+    });
+    if(changed && key) storeSet(key, JSON.stringify(data));
+    return data;
   }
   function readFixedCandid(a, tk){
     if(tk === "bts") forceResetAllJungkookPhotos();
@@ -1798,12 +1820,13 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
           }
           if(restored) storeSet(key, JSON.stringify(fixed));
         }
-        return fixed;
+        return sanitizeFixedCandid(a, tk, fixed, key);
       }
     } catch(e){}
     try {
       var legacy = JSON.parse(storeGet(candidCacheKeyFor(a, tk)) || "null");
       if(legacy && legacy.pics && legacy.pics.length){
+        legacy = sanitizeFixedCandid(a, tk, legacy, null);
         storeSet(key, JSON.stringify(legacy)); // 旧キャッシュは消さずコピーして固定
         return legacy;
       }
@@ -1820,23 +1843,108 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     storeSet(key, JSON.stringify(data));
     return data;
   }
-  // タイトルにそのメンバー名（別名含む）があるか。短い名前は単語一致で誤判定を避ける
-  function titleHasMember(title, themeKey, mn){
-    var t = String(title || "").toLowerCase().normalize("NFD");
-    var words = t.split(/[^a-z0-9]+/).filter(Boolean);
-    var normTitle = normArtistName(title);
-    var aliases = [mn].concat((SOLO_ALIASES[themeKey] && SOLO_ALIASES[themeKey][mn]) || []);
-    for(var i=0;i<aliases.length;i++){
-      var a = normArtistName(aliases[i]);
-      if(!a) continue;
-      if(a.length >= 4 && normTitle.indexOf(a) !== -1) return true;
-      if(words.indexOf(a) !== -1) return true;
-      // 日本語・韓国語の別名はそのまま部分一致
-      if(/[^a-z0-9]/.test(aliases[i]) && String(title || "").indexOf(aliases[i]) !== -1) return true;
+  // ===== 本人判定（別人画像を出さないための要） =====
+  // 短い名前（V/RM/DK/HAN/SAN/JOY/LIA/REI/K/JO等）は部分一致させない。
+  // 例: HAN が Hannah、SAN が Sana、JOY が enjoy、IVE が live に当たる誤判定を防ぐ。
+  // 単語列の一致か、6文字以上の連結表記（JungKook/BangChan等）のみ許可する。
+  function titleWordsOf(title){
+    return String(title || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter(Boolean);
+  }
+  function aliasInTitle(title, alias){
+    if(!alias) return false;
+    if(/[^a-zA-Z0-9 .()-]/.test(alias)) return String(title || "").indexOf(alias) !== -1; // 日本語・韓国語別名
+    var words = titleWordsOf(title);
+    var aw = titleWordsOf(alias);
+    if(!aw.length) return false;
+    for(var i=0;i+aw.length<=words.length;i++){
+      var ok = true;
+      for(var j=0;j<aw.length;j++){ if(words[i+j] !== aw[j]){ ok = false; break; } }
+      if(ok) return true;
     }
+    var na = normArtistName(alias);
+    if(na.length >= 6 && normArtistName(title).indexOf(na) !== -1) return true;
     return false;
   }
-  var BDAY_PREFIX = {bts:"BTS",seventeen:"SEVENTEEN",aespa:"aespa",blackpink:"BLACKPINK",twice:"TWICE",straykids:"Stray Kids",ive:"IVE",enhypen:"ENHYPEN",txt:"TXT"};
+  function titleHasMember(title, themeKey, mn){
+    var aliases = [mn].concat((SOLO_ALIASES[themeKey] && SOLO_ALIASES[themeKey][mn]) || []);
+    for(var i=0;i<aliases.length;i++){ if(aliasInTitle(title, aliases[i])) return true; }
+    return false;
+  }
+  var GROUP_IDENTITY = {
+    bts:["BTS","Bangtan","防弾少年団","방탄소년단","バンタン"],
+    aespa:["aespa","エスパ","에스파"],
+    seventeen:["SEVENTEEN","セブチ","세븐틴"],
+    blackpink:["BLACKPINK","ブルピン","블랙핑크"],
+    twice:["TWICE","トゥワイス","트와이스"],
+    straykids:["Stray Kids","スキズ","스트레이 키즈"],
+    ive:["IVE","アイヴ","아이브"],
+    enhypen:["ENHYPEN","エナプ","엔하이픈"],
+    txt:["TXT","TOMORROW X TOGETHER","トゥバ","투모로우바이투게더"],
+    newjeans:["NewJeans","New Jeans","ニュジ","뉴진스","NJZ"],
+    lesserafim:["LE SSERAFIM","ルセラ","르세라핌"],
+    illit:["ILLIT","アイリット","아일릿"],
+    riize:["RIIZE","ライズ","라이즈"],
+    redvelvet:["Red Velvet","レドベル","레드벨벳"],
+    itzy:["ITZY","イッチ","있지"],
+    gidle:["(G)I-DLE","GIDLE","アイドゥル","여자아이들"],
+    zerobaseone:["ZEROBASEONE","ZB1","ゼベワン","제로베이스원"],
+    ateez:["ATEEZ","アチズ","에이티즈"],
+    nct:["NCT","イリチル","엔시티"],
+    exo:["EXO","エクソ","엑소"],
+    andteam:["&TEAM","ANDTEAM","エンティーム","앤팀"]
+  };
+  function titleHasGroup(title, themeKey, fallbackName){
+    var t = String(title || "");
+    if(themeKey === "andteam"){
+      var low = t.toLowerCase();
+      if(low.indexOf("&team") !== -1 || low.indexOf("andteam") !== -1) return true;
+      if(t.indexOf("エンティーム") !== -1 || t.indexOf("앤팀") !== -1) return true;
+      var w = titleWordsOf(t);
+      // 一般語 team だけでは本人判定にしない（Flickr/Vecteezy等の別人が出た原因）
+      return w.indexOf("team") !== -1 && (w.indexOf("hybe") !== -1 || w.indexOf("lune") !== -1 || t.indexOf("LUNÉ") !== -1);
+    }
+    var aliases = GROUP_IDENTITY[themeKey] || (fallbackName ? [fallbackName] : []);
+    for(var i=0;i<aliases.length;i++){ if(aliasInTitle(t, aliases[i])) return true; }
+    return false;
+  }
+  // Deezer代替（グループ/アルバム画像）と合成タイトル（検索語+photo N）は本人判定を通さない
+  function isSyntheticOrDeezerPic(pic){
+    if(!pic) return false;
+    var u = (String(pic.i || "") + " " + String(pic.t || "")).toLowerCase();
+    if(u.indexOf("dzcdn.net") !== -1 || u.indexOf("deezer.com") !== -1) return true;
+    var k = String(pic.k || "");
+    if(/ photo [0-9]+$/.test(k)) return true;
+    return false;
+  }
+  function resultIsSyntheticOrDeezer(r){
+    if(!r) return true;
+    var host = String(r.host || "").toLowerCase();
+    if(host.indexOf("deezer") !== -1) return true;
+    return isSyntheticOrDeezerPic({ i:r.img || "", t:r.thumb || "", k:r.title || "" });
+  }
+  // 固定済みメンバー写真が別人の疑いが強いか。タイトル無し（旧形式）は判断できないので維持する。
+  function fixedMemberIsStranger(pic, tk, mn){
+    if(!pic || !pic.i) return false;
+    if(isSyntheticOrDeezerPic(pic)) return true;
+    if(pic.k && tk && MEMBERS[tk] && !titleHasMember(pic.k, tk, mn)) return true;
+    return false;
+  }
+  // 固定済み非宣材写真が別人の疑いが強いか。グループ名かメンバー名のどちらかが
+  // タイトルにあれば維持し、どちらも無いものだけ破棄する（良い写真は変えない）。
+  function fixedCandidIsStranger(pic, a, tk){
+    if(!pic || !pic.i || pic.jkPending) return false;
+    if(isSyntheticOrDeezerPic(pic)) return true;
+    if(!pic.k) return false;
+    var solo = a ? soloMemberFor(a.name, tk) : "";
+    if(solo) return !titleHasMember(pic.k, tk, solo);
+    if(tk && MEMBERS[tk]){
+      if(titleHasGroup(pic.k, tk, a ? a.name : "")) return false;
+      for(var i=0;i<MEMBERS[tk].length;i++){ if(titleHasMember(pic.k, tk, MEMBERS[tk][i])) return false; }
+      return true;
+    }
+    return a ? !aliasInTitle(pic.k, a.name) : false;
+  }
+  var BDAY_PREFIX = {bts:"BTS",seventeen:"SEVENTEEN",aespa:"aespa",blackpink:"BLACKPINK",twice:"TWICE",straykids:"Stray Kids",ive:"IVE",enhypen:"ENHYPEN",txt:"TXT",andteam:"&TEAM"};
   function oshiBirthdays(){
     var main = mainOshi();
     if(!main || typeof BIRTHDAYS === "undefined") return [];
@@ -2354,13 +2462,16 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         var normTitle = normName(title);
         var score = 0;
         var isJungkookProfile = (themeKey === "bts" && mname === "JUNGKOOK");
-        var mWords = mname.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter(Boolean);
-        var allWords = mWords.length && mWords.every(function(w){ return words.indexOf(w) !== -1; });
-        var memberMatch = allWords || (normName(mname).length >= 3 && normTitle.indexOf(normName(mname)) !== -1);
-        if(!memberMatch) return -999; // メンバー名が無い写真は別人・集合写真リスクがあるので採用しない
+        if(resultIsSyntheticOrDeezer(r)) return -999;
+        var memberMatch = titleHasMember(r.title, themeKey, mname);
+        if(!memberMatch) return -999;
         score += 50;
-        var gWords = groupSearch.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
-        if(gWords.some(function(w){ return words.indexOf(w) !== -1; }) || normTitle.indexOf(normName(groupSearch)) !== -1) score += 30;
+        var groupMatch = titleHasGroup(r.title, themeKey, groupSearch);
+        var host0 = String(r.host || "").toLowerCase();
+        var link0 = String(r.link || "").toLowerCase();
+        var officialHost0 = /ibighit|hybecorp|bts-official|weverse|smtown|smglobal|jyp|ygfamily|ygselect|pledis|starship|cubeent|ador|belift|sourcemusic|kqent|wakeone|fncent|rbw|woollim|fantagio|ist-ent|theblacklabel|andteam-official|hybe/.test(host0 + " " + link0);
+        if(!groupMatch && !officialHost0) return -999;
+        if(groupMatch) score += 30;
         if(/airport|incheon|gimpo|departure|arrival|street style|fashion week|press conference|red carpet|back view|from behind|rear view|back of|turned away|face hidden|hidden face|covered face|face covered|masked|silhouette|far away|distant|wide shot|long shot|full body|crowd|audience/.test(title) || /空港|後ろ姿|顔隠|マスク|遠景/.test(title)) return -999;
         // グク: 紫背景のイベント顔アップ写真自体を不採用（表示位置では直さない）
         if(isJungkookProfile && /purple (background|backdrop|wall)|photocall|photo ?call|press|awards?|ceremony|event|backdrop|step and repeat|media day|interview|close ?up|closeup|face close|zoom/.test(title)) return -999;
@@ -2405,9 +2516,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         if(r.w && r.w >= 1000) score += 15;
         allMembers.forEach(function(other){
           if(other === mname) return;
-          var ow = other.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter(Boolean);
-          if(ow.length && ow.every(function(w){ return w.length >= 3 && words.indexOf(w) !== -1; })){
-            // ソロ選択時は他メンバーが写る写真（集合写真含む）を採用しない
+          if(titleHasMember(r.title, themeKey, other)){
             if(soloMember) score = -999; else score -= 25;
           }
         });
@@ -2448,7 +2557,15 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         }
         // グループ名+メンバー名+official profile photo（サーバー側で2026/2025公式アー写に展開。
         // V/RM等の短い名前でも本人に当てる）
-        fetch("/api/imgsearch?kind=profile&q=" + encodeURIComponent((themeKey === "bts" && mname === "JUNGKOOK") ? "BTS JUNGKOOK ARIRANG concept photo official" : groupSearch + " " + mname + " official profile photo"), { headers: { "Accept": "application/json" } })
+        var searchName = mname;
+        var genericNames = ["V","RM","DK","JUN","HAN","SAN","JOY","LIA","REI","LIZ","JAY","KAI","LAY","MARK","YUNA","YUJIN","WINTER","ROSE","LISA","MINA","SANA","MOMO","K","EJ","JO","TAKI","MAKI","YUMA","JIN"];
+        if(normName(mname).length <= 4 || genericNames.indexOf(mname.toUpperCase()) !== -1){
+          var aliasList = (SOLO_ALIASES[themeKey] && SOLO_ALIASES[themeKey][mname]) || [];
+          for(var ai=0;ai<aliasList.length;ai++){
+            if(/^[a-zA-Z ]+$/.test(aliasList[ai]) && aliasList[ai].indexOf(" ") !== -1){ searchName = aliasList[ai]; break; }
+          }
+        }
+        fetch("/api/imgsearch?kind=profile&q=" + encodeURIComponent((themeKey === "bts" && mname === "JUNGKOOK") ? "BTS JUNGKOOK ARIRANG concept photo official" : groupSearch + " " + searchName + " official profile photo"), { headers: { "Accept": "application/json" } })
           .then(function(res){ return res.ok ? res.json() : null; })
           .then(function(data){
             if(memberSeq !== window.__memberSeq || photoSeq !== homePhotoSeq) return;
@@ -2544,7 +2661,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
             if(window.__imgUsed) window.__imgUsed[k] = 1;
           });
         });
-        sparePics = pics.slice(slotEls.length).filter(function(pic){ return pic && pic.i && !pic.jkPending; });
+        sparePics = pics.slice(slotEls.length).filter(function(pic){ return pic && pic.i && !pic.jkPending && !pic.pending; });
         var setEl = function(el, slotIdx){
           if(!el || candidSeq !== window.__candidSeq || photoSeq !== homePhotoSeq) return;
           var pic = pics[slotIdx] || null;
@@ -2601,7 +2718,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         };
         try {
           var fixedVenue = JSON.parse(storeGet(vKey) || "null");
-          if(fixedVenue && fixedVenue.i){ setVenue(fixedVenue); return; }
+          if(fixedVenue && fixedVenue.i && !isSyntheticOrDeezerPic(fixedVenue)){ setVenue(fixedVenue); return; }
         } catch(e){}
         // 他の全枠（固定candid含む）で使われていない写真だけを選ぶので、前の会場メモ写真とも必ず別になる
         var vQueries = soloCandid
@@ -2622,13 +2739,15 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
                 var pic = r.img || thumbHi2(r.thumb);
                 var keys = imgKeysOf(pic, r.title || "").concat(imgKeysOf(r.thumb, ""));
                 if(keys.some(function(k){ return window.__imgUsed && window.__imgUsed[k]; })) continue;
+                if(resultIsSyntheticOrDeezer(r)) continue;
+                if(!titleHasGroup(r.title, themeKey, cGroup)) continue;
                 if(soloCandid && !titleHasMember(r.title, themeKey, soloCandid)) continue;
                 if(soloCandid === "JUNGKOOK" && isJungkookBannedPic({ i: pic, t: r.thumb || "", k: r.title || "" })) continue;
                 var vt = String(r.title || "").toLowerCase();
                 if(/calendar|calendario|icon|pfp|poster|wallpaper|merch|album cover|concept photo|teaser|profile|news|dispatch|airport|press/.test(vt)) continue;
                 if(!soloCandid && !/selfie|selca|group|fansite|stage|concert|mirror|weverse|instagram/.test(vt)) continue;
                 keys.forEach(function(k){ if(window.__imgUsed) window.__imgUsed[k] = 1; });
-                var chosen = { i: pic, t: r.thumb || "" };
+                var chosen = { i: pic, t: r.thumb || "", k: r.title || "" };
                 storeSet(vKey, JSON.stringify(chosen));
                 setVenue(chosen);
                 return;
@@ -2654,7 +2773,9 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         if(window.__imgUsed) Object.keys(window.__imgUsed).forEach(function(k){ usedKeys[k] = 1; });
         var jkScore = function(r){
           var title = String(r.title || "").toLowerCase();
+          if(resultIsSyntheticOrDeezer(r)) return -999;
           if(!titleHasMember(r.title, "bts", "JUNGKOOK")) return -999;
+          if(!titleHasGroup(r.title, "bts", "BTS")) return -999;
           for(var oi=0;oi<cAllMembers.length;oi++){
             if(cAllMembers[oi] !== "JUNGKOOK" && titleHasMember(r.title, "bts", cAllMembers[oi])) return -999;
           }
@@ -2725,11 +2846,105 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         };
         nextJkBatch();
       };
+      var replacePendingCandid = function(){
+        var pendingIdx = [];
+        cachedCandid.pics.forEach(function(pic, idx){ if(pic && pic.pending) pendingIdx.push(idx); });
+        if(!pendingIdx.length) return;
+        var usedKeys = {};
+        cachedCandid.pics.forEach(function(pic){
+          if(pic && pic.i) imgKeysOf(pic.i, pic.k || "").concat(imgKeysOf(pic.t, "")).forEach(function(k){ usedKeys[k] = 1; });
+        });
+        if(window.__imgUsed) Object.keys(window.__imgUsed).forEach(function(k){ usedKeys[k] = 1; });
+        var refillScore = function(r){
+          if(resultIsSyntheticOrDeezer(r)) return -999;
+          var title = String(r.title || "").toLowerCase();
+          if(/airport|incheon|gimpo|departure|arrival|street style|fashion week|press conference|red carpet|back view|from behind|face hidden|masked|silhouette|far away|distant|wide shot|long shot|full body|crowd|audience|wallpaper|concept|teaser|profile|album|photo ?card|poster|merch|fanart|news|dispatch/.test(title)) return -999;
+          var hits = 0;
+          cAllMembers.forEach(function(mn){ if(titleHasMember(r.title, themeKey, mn)) hits++; });
+          if(soloCandid){
+            if(!titleHasMember(r.title, themeKey, soloCandid)) return -999;
+            if(!titleHasGroup(r.title, themeKey, cGroup)) return -999;
+            for(var oi=0;oi<cAllMembers.length;oi++){
+              if(cAllMembers[oi] !== soloCandid && titleHasMember(r.title, themeKey, cAllMembers[oi])) return -999;
+            }
+            if(/group photo|group selfie|all members|full group|members together/.test(title)) return -999;
+          } else if(themeKey){
+            if(!titleHasGroup(r.title, themeKey, cGroup) && hits < 2) return -999;
+          } else if(!aliasInTitle(r.title, main.name)) return -999;
+          var score = 0;
+          if(/selfie|selca|mirror/.test(title)) score += 35;
+          if(/fansite|fancam|stage|concert/.test(title)) score += 30;
+          if(/pretty|aesthetic|cute|handsome|cool|visual/.test(title)) score += 20;
+          if(/close ?up|portrait|smile|smiling/.test(title)) score += 25;
+          if(hits === 1) score += 20;
+          if(/group photo|group selfie|all members|full group/.test(title)) score += 25;
+          if(r.w) score += Math.min(r.w, 2000) / 25;
+          if(r.w && r.w < 800) score -= 60;
+          if(r.w && r.w >= 1200) score += 30;
+          return score;
+        };
+        var refillQueries = [];
+        if(soloCandid){
+          [" pretty selfie close up"," fansite stage close up"," aesthetic selfie portrait"," mirror selfie smile"," instagram selfie"," weverse selfie"].forEach(function(sfx){
+            refillQueries.push(cGroup + " " + soloCandid + sfx);
+          });
+        } else if(cMembers.length){
+          cMembers.forEach(function(mn){ refillQueries.push(cGroup + " " + mn + " pretty selfie"); });
+          cMembers.forEach(function(mn){ refillQueries.push(cGroup + " " + mn + " fansite stage"); });
+          refillQueries.push(cGroup + " all members group photo selfie");
+          refillQueries.push(cGroup + " group selfie pretty");
+        } else {
+          refillQueries = [cGroup + " selfie", cGroup + " fansite stage", cGroup + " instagram selfie", cGroup + " group photo"];
+        }
+        var collectedR = [];
+        var qposR = 0;
+        var finishR = function(){
+          if(candidSeq !== window.__candidSeq || photoSeq !== homePhotoSeq) return;
+          var ranked = collectedR.filter(function(x){ return x.s >= 20; }).sort(function(a,b){ return b.s - a.s; });
+          var chosen = [];
+          ranked.forEach(function(x){
+            if(chosen.length >= pendingIdx.length) return;
+            var pic = x.r.img || thumbHi2(x.r.thumb);
+            var keys = imgKeysOf(pic, x.r.title || "").concat(imgKeysOf(x.r.thumb, ""));
+            if(keys.some(function(k){ return usedKeys[k]; })) return;
+            keys.forEach(function(k){ usedKeys[k] = 1; if(window.__imgUsed) window.__imgUsed[k] = 1; });
+            var isG = /group photo|group selfie|all members|full group/.test(String(x.r.title || "").toLowerCase()) ? 1 : 0;
+            chosen.push({ i:pic, t:x.r.thumb || "", k:x.r.title || "", g:isG });
+          });
+          if(!chosen.length) return;
+          pendingIdx.forEach(function(idx, n){ if(chosen[n]) cachedCandid.pics[idx] = chosen[n]; });
+          storeSet(fixedCandidKey(main, themeKey), JSON.stringify(cachedCandid));
+          var ci = 0;
+          slotEls.forEach(function(el){
+            if(el.__candidPic && el.__candidPic.pending && chosen[ci]){
+              var pic = chosen[ci++];
+              el.__candidPic = pic; el.__candidSet = true;
+              setImgWhenReady(el, pic.i, photoSeq, fitFace, function(){
+                if(candidSeq !== window.__candidSeq || photoSeq !== homePhotoSeq) return;
+                if(pic.t) setImgWhenReady(el, thumbHi2(pic.t), photoSeq, fitFace);
+              });
+            }
+          });
+        };
+        var nextR = function(){
+          if(candidSeq !== window.__candidSeq || photoSeq !== homePhotoSeq) return;
+          if(qposR >= refillQueries.length || (collectedR.filter(function(x){ return x.s >= 50; }).length >= pendingIdx.length * 3 && qposR >= 4)){ finishR(); return; }
+          var batch = refillQueries.slice(qposR, qposR + 4); qposR += batch.length;
+          Promise.all(batch.map(function(q){
+            return fetch("/api/imgsearch?kind=candid&q=" + encodeURIComponent(q), { headers: { "Accept": "application/json" } })
+              .then(function(res){ return res.ok ? res.json() : null; })
+              .then(function(data){ ((data && data.results) || []).forEach(function(r){ if(r.img || r.thumb) collectedR.push({ r:r, s:refillScore(r) }); }); })
+              .catch(function(){});
+          })).then(nextR);
+        };
+        nextR();
+      };
+
       if(cachedCandid && cachedCandid.pics && cachedCandid.pics.length){
-        // 固定済みの写真は期限切れにせず、そのまま表示して再検索しない
         applyCandid(cachedCandid.pics);
         candidApplied = true;
         replacePendingJungkook();
+        replacePendingCandid();
         applyVenueOverride();
       }
       if(!candidApplied){
@@ -2737,10 +2952,10 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
           var title = String(r.title || "").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "");
           var words = title.split(/[^a-z0-9]+/).filter(Boolean);
           var normTitle = normKey(title);
+          if(resultIsSyntheticOrDeezer(r)) return -999;
           if(soloCandid){
-            // ソロ選択時: 本人名がタイトルに無い写真、他メンバー名がある写真、
-            // グループ集合写真はすべて不採用（グループ名だけの写真も出さない）
             if(!titleHasMember(r.title, themeKey, soloCandid)) return -999;
+            if(!titleHasGroup(r.title, themeKey, cGroup)) return -999;
             for(var oi=0;oi<cAllMembers.length;oi++){
               if(cAllMembers[oi] !== soloCandid && titleHasMember(r.title, themeKey, cAllMembers[oi])) return -999;
             }
@@ -2748,25 +2963,18 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
           }
           if(themeKey === "bts" && isJungkookBannedPic({ i:r.img || "", t:r.thumb || "", k:r.title || "" })) return -999;
           if(soloCandid === "JUNGKOOK" && /facebook|rollingstone|billboard|pinkvilla|allkpop|soompi|koreaboo|dispatch|teenvogue|bazaar|vogue|elle|gq|cosmopolitan/.test(String(r.host || "").toLowerCase())) return -999;
-          var hit = false;
-          var names = soloCandid ? [soloCandid, main.name] : [cGroup, main.name].concat(cMembers);
-          for(var i=0;i<names.length && !hit;i++){
-            var nw = String(names[i]).toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").split(/[^a-z0-9]+/).filter(Boolean);
-            if(nw.length && nw.every(function(w){ return words.indexOf(w) !== -1; })) hit = true;
-            else if(normKey(names[i]).length >= 4 && normTitle.indexOf(normKey(names[i])) !== -1) hit = true;
-          }
+          var memberHits0 = 0;
+          cAllMembers.forEach(function(mn){ if(titleHasMember(r.title, themeKey, mn)) memberHits0++; });
+          var hit = soloCandid ? true
+            : (themeKey ? (titleHasGroup(r.title, themeKey, cGroup) || memberHits0 >= 2)
+                        : aliasInTitle(r.title, main.name));
           if(!hit) return -999;
           // 空港ファッション・報道系は完全除外
           if(/airport|incheon|gimpo|departure|arrival|street style|fashion week|press conference|red carpet|back view|from behind|rear view|back of|turned away|face hidden|hidden face|covered face|face covered|masked|silhouette|far away|distant|wide shot|long shot|full body|crowd|audience|wallpaper|stock photo/.test(title) || /空港|後ろ姿|顔隠|マスク|遠景/.test(title)) return -999;
           var score = 0;
           // メンバー個人写真を最優先: タイトルに1人だけ名前があるものを上げ、
           // 複数メンバー/グループ写真は下げる（BTSは7人の個人写真中心に）
-          var memberHits = 0;
-          cAllMembers.forEach(function(mn){
-            var mk = normKey(mn);
-            var hitM = mk.length >= 4 ? normTitle.indexOf(mk) !== -1 : words.indexOf(mk) !== -1;
-            if(hitM) memberHits++;
-          });
+          var memberHits = memberHits0;
           if(memberHits === 1) score += 30;
           else if(memberHits === 2) score += 10;
           else if(memberHits >= 3) score += 15;
@@ -2844,7 +3052,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
             // タイトルに複数メンバー名、または全員/グループを明示する語があるものだけ
             var tLow = String(r.title || "").toLowerCase();
             var hits = 0;
-            cAllMembers.forEach(function(mn){ if(tLow.indexOf(String(mn).toLowerCase()) !== -1) hits++; });
+            cAllMembers.forEach(function(mn){ if(titleHasMember(r.title, themeKey, mn)) hits++; });
             var isGroup = !soloCandid && (hits >= 3 || /group photo|group selfie|all members|all 7|ot7|full group|members together|group picture/.test(tLow));
             if(s > -999) collected.push({ s:s, i:r.img || thumbHi2(r.thumb), t:r.thumb || "", k:r.title || "", m:isGroup ? "" : (member || ""), g:isGroup ? 1 : 0 });
           });
@@ -3196,7 +3404,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
   }
 
   // 2. カウントダウン（誕生日・デビュー記念日）
-  var BIRTHDAYS=[["BTS RM",9,12],["BTS JIN",12,4],["BTS SUGA",3,9],["BTS J-HOPE",2,18],["BTS JIMIN",10,13],["BTS V",12,30],["BTS JUNGKOOK",9,1],["BTS デビュー記念日",6,13],["SEVENTEEN S.COUPS",8,8],["SEVENTEEN JEONGHAN",10,4],["SEVENTEEN JOSHUA",12,30],["SEVENTEEN JUN",6,10],["SEVENTEEN HOSHI",6,15],["SEVENTEEN WONWOO",7,17],["SEVENTEEN WOOZI",11,22],["SEVENTEEN THE 8",11,7],["SEVENTEEN MINGYU",4,6],["SEVENTEEN DK",2,18],["SEVENTEEN SEUNGKWAN",1,16],["SEVENTEEN VERNON",2,18],["SEVENTEEN DINO",2,11],["Stray Kids Bang Chan",10,3],["Stray Kids Lee Know",10,25],["Stray Kids Changbin",8,11],["Stray Kids Hyunjin",3,20],["Stray Kids HAN",9,14],["Stray Kids Felix",9,15],["Stray Kids Seungmin",9,22],["Stray Kids I.N",2,8],["TWICE NAYEON",9,22],["TWICE JEONGYEON",11,1],["TWICE MOMO",11,9],["TWICE SANA",12,29],["TWICE JIHYO",2,1],["TWICE MINA",3,24],["TWICE DAHYUN",5,28],["TWICE CHAEYOUNG",4,23],["TWICE TZUYU",6,14],["BLACKPINK JISOO",1,3],["BLACKPINK JENNIE",1,16],["BLACKPINK ROSÉ",2,11],["BLACKPINK LISA",3,27],["aespa KARINA",4,11],["aespa GISELLE",10,30],["aespa WINTER",1,1],["aespa NINGNING",10,23],["IVE YUJIN",9,1],["IVE GAEUL",9,24],["IVE REI",2,3],["IVE WONYOUNG",8,31],["IVE LIZ",11,21],["IVE LEESEO",2,21],["ENHYPEN JUNGWON",2,9],["ENHYPEN HEESEUNG",10,15],["ENHYPEN JAY",4,20],["ENHYPEN JAKE",11,15],["ENHYPEN SUNGHOON",12,8],["ENHYPEN SUNOO",6,24],["ENHYPEN NI-KI",12,9],["TXT YEONJUN",9,13],["TXT SOOBIN",12,5],["TXT BEOMGYU",3,13],["TXT TAEHYUN",2,5],["TXT HUENINGKAI",8,14]];
+  var BIRTHDAYS=[["BTS RM",9,12],["BTS JIN",12,4],["BTS SUGA",3,9],["BTS J-HOPE",2,18],["BTS JIMIN",10,13],["BTS V",12,30],["BTS JUNGKOOK",9,1],["BTS デビュー記念日",6,13],["SEVENTEEN S.COUPS",8,8],["SEVENTEEN JEONGHAN",10,4],["SEVENTEEN JOSHUA",12,30],["SEVENTEEN JUN",6,10],["SEVENTEEN HOSHI",6,15],["SEVENTEEN WONWOO",7,17],["SEVENTEEN WOOZI",11,22],["SEVENTEEN THE 8",11,7],["SEVENTEEN MINGYU",4,6],["SEVENTEEN DK",2,18],["SEVENTEEN SEUNGKWAN",1,16],["SEVENTEEN VERNON",2,18],["SEVENTEEN DINO",2,11],["Stray Kids Bang Chan",10,3],["Stray Kids Lee Know",10,25],["Stray Kids Changbin",8,11],["Stray Kids Hyunjin",3,20],["Stray Kids HAN",9,14],["Stray Kids Felix",9,15],["Stray Kids Seungmin",9,22],["Stray Kids I.N",2,8],["TWICE NAYEON",9,22],["TWICE JEONGYEON",11,1],["TWICE MOMO",11,9],["TWICE SANA",12,29],["TWICE JIHYO",2,1],["TWICE MINA",3,24],["TWICE DAHYUN",5,28],["TWICE CHAEYOUNG",4,23],["TWICE TZUYU",6,14],["BLACKPINK JISOO",1,3],["BLACKPINK JENNIE",1,16],["BLACKPINK ROSÉ",2,11],["BLACKPINK LISA",3,27],["aespa KARINA",4,11],["aespa GISELLE",10,30],["aespa WINTER",1,1],["aespa NINGNING",10,23],["IVE YUJIN",9,1],["IVE GAEUL",9,24],["IVE REI",2,3],["IVE WONYOUNG",8,31],["IVE LIZ",11,21],["IVE LEESEO",2,21],["ENHYPEN JUNGWON",2,9],["ENHYPEN HEESEUNG",10,15],["ENHYPEN JAY",4,20],["ENHYPEN JAKE",11,15],["ENHYPEN SUNGHOON",12,8],["ENHYPEN SUNOO",6,24],["ENHYPEN NI-KI",12,9],["TXT YEONJUN",9,13],["TXT SOOBIN",12,5],["TXT BEOMGYU",3,13],["TXT TAEHYUN",2,5],["TXT HUENINGKAI",8,14],["&TEAM K",10,21],["&TEAM FUMA",6,29],["&TEAM NICHOLAS",7,9],["&TEAM EJ",9,7],["&TEAM YUMA",2,7],["&TEAM JO",7,8],["&TEAM HARUA",5,1],["&TEAM TAKI",5,4],["&TEAM MAKI",2,17]];
   function daysUntil(m,d){ var now=new Date(); var t=new Date(now.getFullYear(),m-1,d); var today=new Date(now.getFullYear(),now.getMonth(),now.getDate()); if(t<today) t=new Date(now.getFullYear()+1,m-1,d); return Math.round((t-today)/86400000); }
   function lifeCount(){
     var src=oshiBirthdays();

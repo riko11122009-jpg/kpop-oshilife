@@ -344,7 +344,20 @@ const server = http.createServer(async (req, res) => {
         if (!res.ok) res = await dzFetch("https://api.deezer.com/search/artist?q=" + encodeURIComponent(term) + "&limit=10");
         if (!res.ok) { json({ results: [] }, 502); return; }
         const data = await res.json();
-        json({ results: (data.data || []).map((a) => ({ id: a.id, name: a.name || "", picture: a.picture_xl || a.picture_big || a.picture_medium || "" })) });
+        const normA = (x) => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
+        let list = (data.data || []).slice();
+        // 同名の別アーティストを登録候補に出さない: 既知グループは完全一致のみ
+        if (known && !memberTerm) {
+          const exactList = list.filter((a) => normA(a.name) === normA(term));
+          if (exactList.length) list = exactList;
+        }
+        list.sort((a, b) => {
+          const ea = normA(a.name) === normA(term) ? 1 : 0;
+          const eb = normA(b.name) === normA(term) ? 1 : 0;
+          if (eb !== ea) return eb - ea;
+          return (b.nb_fan || 0) - (a.nb_fan || 0);
+        });
+        json({ results: list.map((a) => ({ id: a.id, name: a.name || "", picture: a.picture_xl || a.picture_big || a.picture_medium || "" })) });
         return;
       }
       const id = url.searchParams.get("id") || "";
@@ -369,7 +382,7 @@ const server = http.createServer(async (req, res) => {
     const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "?").split(",")[0];
     // メンバー写真は1画面で人数分（最大13）引くので緩めに
     if (!boardRate("img:" + ip, 90)) { json({ results: [], error: "rate" }, 429); return; }
-    const cacheKey = "imgsearch:" + kind + ":" + q.toLowerCase(); // 版数で全消ししない安定キー
+    const cacheKey = "imgsearch2:" + kind + ":" + q.toLowerCase(); // 本人判定強化前の結果を残さない
     const isJungkookProfile = kind === "profile" && /jungkook|jung kook/i.test(q);
     const isJungkookCandid = kind === "candid" && /jungkook|jung kook/i.test(q);
     const cached = imgSearchCache.get(cacheKey);
@@ -401,6 +414,12 @@ const server = http.createServer(async (req, res) => {
       if (results.length >= addLimit) return;
       title = String(title || q).slice(0, 120);
       if (!/^https:\/\//.test(link || "") || !/^https:\/\//.test(thumb || "")) return;
+      // 本人写真(profile/candid)にDeezer代替・合成タイトルは使わない（別人・集合写真の原因）
+      if (kind === "profile" || kind === "candid") {
+        const allU = (String(link) + " " + String(thumb) + " " + String(img || "")).toLowerCase();
+        if (allU.includes("dzcdn.net") || allU.includes("deezer.com")) return;
+        if (/ photo \d+$/.test(title)) return;
+      }
       if (containsPersonalInfo(title)) return;
       // 空港ファッション・報道系は完全除外（グッズ検索以外）
       if (kind !== "goods" && /airport|incheon|gimpo|departure|arrival|street[ -]?style|fashion[ -]?week|press[ -]?conference|red[ -]?carpet|空港/i.test(title + " " + link)) return;
@@ -466,12 +485,13 @@ const server = http.createServer(async (req, res) => {
               const thumb = (a.thumbnail && a.thumbnail.url) || a.imageSrc || "";
               const orig = (a.original && a.original.url) || thumb;
               if (!thumb || thumb.includes("/crawler") || orig.includes("errorImage")) continue;
+              if ((kind === "profile" || kind === "candid") && !a.title) continue;
               add(a.title || (query + " photo " + (n + 1)), a.refererUrl || ("https://search.yahoo.co.jp/image/search?p=" + encodeURIComponent(query)), thumb, orig, (a.original && a.original.width) || 0, (a.original && a.original.height) || 0);
               n++;
             }
           } catch {}
         }
-        if (!n) {
+        if (!n && kind !== "profile" && kind !== "candid") {
           const re = /"thumbnail":\{"url":"([^"]+)","height":\d+,"width":\d+[^}]*\},"original":\{"url":"([^"]+)","height":(\d+),"width":(\d+)/g;
           let m;
           while ((m = re.exec(htmlText)) && n < 40) {
@@ -481,7 +501,7 @@ const server = http.createServer(async (req, res) => {
             add(query + " photo " + (n + 1), "https://search.yahoo.co.jp/image/search?p=" + encodeURIComponent(query), thumb, orig, Number(m[4]), Number(m[3])); n++;
           }
         }
-        if (!n) {
+        if (!n && kind !== "profile" && kind !== "candid") {
           const re2 = /https:\/\/msp\.c\.yimg\.jp\/images\/v2\/[^"'\s<>]+/g;
           let m;
           while ((m = re2.exec(htmlText)) && n < 40) {
@@ -519,10 +539,11 @@ const server = http.createServer(async (req, res) => {
         base + " kpopping dbkpop profile",
         base + " 2025 official profile photo",
         base + " 2025 concept photo official",
+        base + " kpop profile photo",
       ];
       for (let qi = 0; qi < queries.length; qi++) {
         if (results.length >= 56) break;
-        if (qi >= 3 && results.length >= 40) break;
+        if (qi >= 4 && results.length >= 40) break;
         addLimit = results.length + 16;
         await fetchBing(queries[qi], addLimit);
         if (results.length < addLimit - 4) await fetchYahoo(queries[qi]);
@@ -562,8 +583,9 @@ const server = http.createServer(async (req, res) => {
       if (results.length < 20) await fetchYahoo(q);
       if (results.length < 20) await fetchDDG(q);
     }
-    // 4) 最終フォールバック: Deezer公式画像（空枠にしない。タイトルにqを含めクライアント判定を通す）
-    if (kind !== "photocard" && results.length < 8) {
+    // 4) 最終フォールバック: Deezer公式画像はグッズ検索のみ。
+    // profile/candidで使うとグループ/アルバム画像がメンバー写真になり別人化するため使わない。
+    if (kind === "goods" && results.length < 8) {
       try {
         const term = q.replace(/selfie|selca|fansite|stage|concert|pretty|aesthetic|cute|mirror|instagram|weverse|group photo|concept photo|official profile photo|official artist photo|profile photo|artist photo|official|close up|portrait|smile|20(23|24|25|26)|トレカ|グッズ|公式/gi, "").replace(/\s+/g, " ").trim() || q;
         const toks = term.split(/\s+/).filter(Boolean);
