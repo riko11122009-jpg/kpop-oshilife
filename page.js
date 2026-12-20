@@ -1452,10 +1452,28 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       Array.prototype.forEach.call(root.querySelectorAll("img"), function(img){ releasePhoto(img); });
     }
   }
+  // アーティスト背景（coverImg）とアイコン（profAvatar）はどちらもアー写。
+  // 同じアー写のこの2枠だけは同一表示として共有を許し、他枠との重複は禁止する。
+  function isArtistSharePair(owner, other, u){
+    if(!owner || !other || owner === other) return false;
+    var pair = (owner.id === "coverImg" && other.id === "profAvatar")
+      || (owner.id === "profAvatar" && other.id === "coverImg");
+    if(!pair) return false;
+    var otherUrl = other.__artistIconUrl || other.__fixedPhotoUrl || other.__photoUrl || "";
+    if(!otherUrl && other.getAttribute) otherUrl = other.getAttribute("src") || "";
+    if(!otherUrl && other.style && other.style.backgroundImage){
+      var m = other.style.backgroundImage.match(/url\("([^"]+)"\)/);
+      if(m) otherUrl = m[1];
+    }
+    if(!otherUrl) return false;
+    var ok = photoKeys(otherUrl);
+    return photoKeys(u).some(function(k){ return ok.indexOf(k) !== -1; });
+  }
   function photoInUse(u, owner){
     var keys = photoKeys(u);
     if(!keys.length) return false;
     var fixedOwner = fixedOwnerOf(u);
+    if(fixedOwner && isArtistSharePair(owner, fixedOwner, u)) fixedOwner = null;
     if(fixedOwner && fixedOwner !== owner && fixedOwner.isConnected === false){
       keys.forEach(function(k){ if(__fixedPhotoOwners[k] === fixedOwner) delete __fixedPhotoOwners[k]; });
       fixedOwner = null;
@@ -1464,20 +1482,21 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     for(var i=0;i<keys.length;i++){
       var o = __photoOwners[keys[i]];
       if(o && o !== owner && o.isConnected === false){ releasePhoto(o); continue; }
-      if(o && o !== owner) return true;
+      if(o && o !== owner && !isArtistSharePair(owner, o, u)) return true;
     }
     if(typeof document !== "undefined" && document.querySelectorAll){
       var imgs = document.querySelectorAll("img");
       for(var j=0;j<imgs.length;j++){
         var img = imgs[j];
-        if(img === owner) continue;
+        if(img === owner || isArtistSharePair(owner, img, u)) continue;
         var src = img.getAttribute && img.getAttribute("src");
         if(!src || src.indexOf("data:image/svg") === 0) continue;
         var ik = photoKeys(src);
         for(var a=0;a<keys.length;a++) if(ik.indexOf(keys[a]) !== -1) return true;
       }
       var cover = document.getElementById && document.getElementById("coverImg");
-      if(cover && cover !== owner && cover.style && cover.style.backgroundImage){
+      if(cover && cover !== owner && !isArtistSharePair(owner, cover, u)
+        && cover.style && cover.style.backgroundImage){
         var m = cover.style.backgroundImage.match(/url\\("([^"]+)"\\)/);
         if(m){
           var ck = photoKeys(m[1]);
@@ -1491,10 +1510,10 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     u = hiRes(u);
     if(!el || !u) return false;
     if(photoInUse(u, el)) return false;
-    if(fixedOwnerOf(u) === el){
+    if(fixedOwnerOf(u) === el || isArtistSharePair(el, fixedOwnerOf(u), u)){
       photoKeys(u).forEach(function(k){
         var o = __photoOwners[k];
-        if(o && o !== el) releasePhoto(o);
+        if(o && o !== el && !isArtistSharePair(el, o, u)) releasePhoto(o);
       });
     }
     releasePhoto(el);
@@ -1619,7 +1638,11 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
   }
   // 検索で写真を探して枠を埋める（候補が尽きた枠・読込失敗枠の最終救済）
   function rescuePhotoImg(el, seq, name, themeKey, failed, onSuccess){
-    if(!el || el.__rescuing) return;
+    if(!el) return;
+    // 前アーティストの救済が残って __rescuing が立ったままだと空枠が直らない。
+    // 一定時間たった救済は詰まったものとして再開を許す。
+    if(el.__rescuing && Date.now() - (el.__rescueStartedAt || 0) < 20000) return;
+    el.__rescueStartedAt = Date.now();
     if(el.isConnected === false){ releasePhoto(el); return; }
     var stale = function(){ return (seq !== undefined && seq !== homePhotoSeq) || el.isConnected === false; };
     if(stale()) return;
@@ -1645,6 +1668,7 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     } catch(e){}
     var succeed = function(url){
       el.__rescuing = false;
+      el.__rescueAttempts = 0;
       if(el.__photoCacheKey && url){
         // 固定済みキャッシュは救済写真で上書きしない（その時の写真を守る）。
         // 重複で弾かれた枠だけ、安定させるため上書きを許可する。
@@ -1664,10 +1688,11 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       if(stale()) return;
       var fb = fallbackPhotoFor(themeKey, failed, el);
       if(fb && paintPhotoDirect(el, fb)){ succeed(fb); return; }
-      // 写真が1枚も無い時だけ、少し待って1回だけ再試行する（文字は出さない）
-      if(!el.__rescueRetried){
-        el.__rescueRetried = true;
-        setTimeout(function(){ if(!stale()) rescuePhotoImg(el, seq, name, themeKey, failed, onSuccess); }, 4000);
+      // 写真が1枚も無い時は間隔を空けて数回再試行する（文字・空枠で終わらせない）
+      el.__rescueAttempts = (el.__rescueAttempts || 0) + 1;
+      if(el.__rescueAttempts <= 4){
+        var wait = [4000, 8000, 16000, 30000][el.__rescueAttempts - 1];
+        setTimeout(function(){ if(!stale()) rescuePhotoImg(el, seq, name, themeKey, failed, onSuccess); }, wait);
       }
     };
     var nextQuery = function(){
@@ -1897,13 +1922,21 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       var fail = function(){
         if(done || stale()) return; done = true;
         failed.push(pic);
+        if(el.style.backgroundImage && el.style.backgroundImage.indexOf(pic) !== -1
+          && el.__coverOkUrl !== pic){
+          releasePhoto(el);
+          el.style.backgroundImage = "";
+        }
         tryNext();
       };
       var apply = function(){
         if(done || stale()) return;
         if(!pre.naturalWidth){ fail(); return; }
-        if(pre.naturalWidth < 640 && idx < urls.length){ failed.push(pic); tryNext(); return; }
+        var isArtistBg = el.__artistPicUrl && photoKeys(pic).some(function(k){
+          return photoKeys(el.__artistPicUrl).indexOf(k) !== -1; });
+        if(!isArtistBg && pre.naturalWidth < 640 && idx < urls.length){ failed.push(pic); tryNext(); return; }
         if(!paintCover(pic, pre.naturalWidth, pre.naturalHeight)){ failed.push(pic); tryNext(); return; }
+        el.__coverOkUrl = pic;
         done = true;
         rememberPhoto(pic, themeKey || "");
         if(onLoad) onLoad(pic);
@@ -2189,6 +2222,10 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         : slot.group ? groupSearch + " group photo"
         : (slot.name && slot.name !== main.name ? groupSearch + " " + slot.name + " photo" : groupSearch + " photo");
       slot.el.__photoCacheKey = "";
+      slot.el.__personName = slot.name;
+      slot.el.__personTheme = themeKey;
+      slot.el.__rescuing = false;
+      slot.el.__rescueAttempts = 0;
     });
     var assigned = slots.map(function(){ return ""; });
     var slotFixedKey = function(i){
@@ -2285,6 +2322,10 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       if(x.el){
         x.el.__rescueQuery = x.group ? groupSearch + " group photo" : subject + " photo";
         x.el.__photoCacheKey = x.fixedKey;
+        x.el.__personName = x.name;
+        x.el.__personTheme = themeKey;
+        x.el.__rescuing = false;
+        x.el.__rescueAttempts = 0;
       }
       var f = readFixedPhotos([x.fixedKey]);
       x.fixedUrl = f[0] || "";
@@ -2299,7 +2340,18 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       }
     });
     var avatarExtra = extras[1];
+    var coverExtra = extras[0];
     if(artistPic){
+      // アーティスト背景もアー写にする。固定カバー写真のキャッシュは
+      // 上書きせず残し（アー写が読めない時の戻り先）、他枠にも出さない。
+      coverExtra.assigned = artistPic;
+      coverExtra.isArtistCover = true;
+      coverExtra.hadFixed = true;
+      if(coverExtra.el){
+        coverExtra.el.__photoCachePreserve = true;
+        coverExtra.el.__photoCacheOverwrite = false;
+        coverExtra.el.__artistPicUrl = artistPic;
+      }
       // アイコンは固定写真よりアー写を優先する。固定キャッシュ自体は
       // 上書きせず残し（アー写が読めない時の戻り先にする）。
       if(avatarExtra.assigned && !intersects(avatarExtra.assigned, artistPic)){
@@ -2371,7 +2423,10 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
           }
         });
       } else if(x.cover){
-        setCoverWhenReady(cands, photoSeq, main.name, themeKey, save, function(){});
+        var coverCands = (cands || []).slice();
+        if(x.isArtistCover && x.fixedUrl && coverCands.indexOf(x.fixedUrl) === -1
+          && !intersects(x.fixedUrl, coverCands[0] || "")) coverCands.push(x.fixedUrl);
+        setCoverWhenReady(coverCands, photoSeq, main.name, themeKey, save, function(){});
       } else {
         if(cands && cands[0]) paintPhotoDirect(x.el, cands[0]);
         setImgWhenReady(x.el, cands, photoSeq, function(el, url){ save(url); },
@@ -2387,14 +2442,24 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       // アー写が未保存の推しは取得してアイコンに差し替える。
       // それまでは固定写真を即時表示しておく（空枠・前アーティスト残りを防ぐ）。
       fetchArtistPicture(main, photoSeq).then(function(pic){
-        if(stale() || !pic || isUsed(pic)) return;
+        if(stale() || !pic) return;
+        // 固定枠・メンバー・IDが既に同じ写真を使っている場合は重複させない
+        var takenElsewhere = assigned.some(function(u){ return intersects(u, pic); })
+          || memberFixed.some(function(u){ return intersects(u, pic); })
+          || intersects(extras[2].assigned, pic);
+        if(takenElsewhere) return;
         if(avatarExtra.assigned && !intersects(avatarExtra.assigned, pic)){
           unmark(avatarExtra.assigned);
         }
         avatarExtra.assigned = pic;
         avatarExtra.isArtistIcon = true;
         avatarExtra.hadFixed = true;
+        coverExtra.assigned = pic;
+        coverExtra.isArtistCover = true;
+        coverExtra.hadFixed = true;
+        if(coverExtra.el) coverExtra.el.__artistPicUrl = pic;
         mark(pic);
+        paintExtra(coverExtra, [pic]);
         paintExtra(avatarExtra, [pic]);
       });
     }
@@ -2404,6 +2469,8 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       var im = memberImgs[mi];
       if(!im) return;
       im.__rescueQuery = groupSearch + " " + mname + " photo";
+      im.__personName = mname;
+      im.__personTheme = themeKey;
       im.__photoCacheKey = memberFixed[mi] ? "" : memberFixedKeys(themeKey, mname, soloMember)[0];
       im.__photoCachePreserve = !!memberFixed[mi];
       im.__photoCacheOverwrite = !memberFixed[mi] && !!memberFixedRaw[mi];
@@ -3707,11 +3774,13 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     if(coverEl0) coverEl0.style.backgroundImage = "";
     ["profAvatar","idImg","collageImg"].forEach(function(id){
       var el0 = $(id);
-      if(el0){ el0.__imgToken = (el0.__imgToken || 0) + 1; el0.removeAttribute("src"); }
+      if(el0){ el0.__imgToken = (el0.__imgToken || 0) + 1; el0.removeAttribute("src");
+        el0.__rescuing = false; el0.__rescueAttempts = 0; }
     });
     Array.prototype.forEach.call(document.querySelectorAll("[data-arch-img],[data-strip-img]"), function(el){
       el.__imgToken = (el.__imgToken || 0) + 1;
       el.removeAttribute("src");
+      el.__rescuing = false; el.__rescueAttempts = 0;
     });
     // アーティストアイコンは切替の最初にアー写へ差し替える（即時切替）。
     // assignHomePhotos 側でも同じアー写を予約・表示するので重複しない。
@@ -6848,6 +6917,32 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
   }
   scanPlaceholders(document);
 
+  // 空枠ウォッチドッグ: 検索待ち・読込失敗・救済の詰まりで写真が出ていない
+  // 固定枠を定期的に拾い、救済検索で必ず写真にする（固定写真・重複禁止は維持）。
+  setInterval(function(){
+    try {
+      var cur = (typeof currentOshi === "function") ? currentOshi() : null;
+      if(!cur) return;
+      var coverEl = $("coverImg");
+      if(coverEl && !coverEl.style.backgroundImage){
+        var pic = coverEl.__artistPicUrl || hiRes(cur.picture);
+        setCoverWhenReady(pic || "", homePhotoSeq,
+          coverEl.__personName || cur.name, coverEl.__personTheme || themeFor(cur.name),
+          null, null);
+      }
+      var imgs = document.querySelectorAll(
+        "[data-arch-img],[data-strip-img],#collageImg,#idImg,.member img");
+      Array.prototype.forEach.call(imgs, function(img){
+        if(!img.isConnected || !img.__personTheme) return;
+        var src = img.getAttribute("src");
+        var broken = src && img.complete && !img.naturalWidth;
+        if(src && !broken) return;
+        if(img.__rescuing && Date.now() - (img.__rescueStartedAt || 0) < 20000) return;
+        rescuePhotoImg(img, homePhotoSeq, img.__personName || img.alt || "",
+          img.__personTheme, src ? [src] : []);
+      });
+    } catch(e){}
+  }, 6000);
 
   saveOshi();
   preloadOshiPhotos();
