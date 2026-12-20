@@ -389,6 +389,92 @@ const server = http.createServer(async (req, res) => {
 
   const DZ = { headers: { "Accept": "application/json", "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15" } };
   const dzFetch = (u) => fetch(u, { ...DZ, signal: AbortSignal.timeout(8000) });
+  // ===== アーティスト/メンバー画像の厳格ルール =====
+  // 画像はDeezer APIのアーティストオブジェクトの picture_xl / picture_big のみ。
+  // 名前を正規化して完全一致した候補だけを採用し、検索結果の先頭は無条件に使わない。
+  // 完全一致なし・同名で特定不能・メンバー単体がAPIに無い場合は picture:""（プレースホルダー）。
+  const normExactName = (x) => String(x || "")
+    .replace(/æ/g, "ae").replace(/Æ/g, "AE").replace(/ø/g, "o").replace(/Ø/g, "O")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase().replace(/[^a-z0-9\u3040-\u30ff\u3400-\u9fff\uac00-\ud7a3]/g, "");
+  const deezerArtistPicture = (a) => {
+    const u = (a && (a.picture_xl || a.picture_big)) || "";
+    // small/mediumサイズ は使わない。URLの推測書き換えもしない。
+    if (!/^https:\/\/cdn-images\.dzcdn\.net\/images\/artist\/[a-f0-9]+\/(1000x1000|500x500)-/.test(u)) return "";
+    return u;
+  };
+  const deezerCoverPicture = (u) => /^https:\/\/cdn-images\.dzcdn\.net\/images\/cover\/[a-f0-9]+\/(1000x1000|500x500)-/.test(String(u || "")) ? String(u) : "";
+  // 同名の別人が多い短い/一般的な名前は、所属グループとの関連がAPIで確認できた候補だけ採用する
+  const GENERIC_MEMBER_NAMES = new Set(["v","rm","dk","jun","han","san","joy","lia","rei","liz","jay","kai","lay","mark","yuna","yujin","winter","rose","lisa","mina","sana","momo","k","ej","jo","taki","maki","yuma","jin","iu","sol","ren","leo","ken","n","q","iu","mina","sana"]);
+  const artistImageCache = new Map();
+  async function deezerRelatedHasGroup(id, groupName) {
+    if (!id || !groupName) return false;
+    try {
+      const r = await dzFetch("https://api.deezer.com/artist/" + id + "/related?limit=25");
+      if (!r.ok) return false;
+      const d = await r.json();
+      const g = normExactName(groupName);
+      return (d.data || []).some((a) => normExactName(a.name) === g);
+    } catch { return false; }
+  }
+  async function resolveExactDeezerArtist(names, groupName) {
+    const cleanNames = [...new Set((names || []).map((x) => String(x || "").trim()).filter(Boolean))].slice(0, 6);
+    if (!cleanNames.length) return null;
+    const cacheKey = cleanNames.map(normExactName).join("|") + "@" + normExactName(groupName || "");
+    const cached = artistImageCache.get(cacheKey);
+    if (cached && Date.now() - cached.at < (cached.value ? 3600000 : 60000)) return cached.value;
+    let value = null;
+    for (const name of cleanNames) {
+      let data = { data: [] };
+      try {
+        const r = await dzFetch("https://api.deezer.com/search/artist?q=" + encodeURIComponent(name) + "&limit=25");
+        if (r.ok) data = await r.json();
+      } catch {}
+      const target = normExactName(name);
+      const exact = (data.data || []).filter((a) => normExactName(a.name) === target && deezerArtistPicture(a));
+      if (!exact.length) continue;
+      exact.sort((a, b) => (b.nb_fan || 0) - (a.nb_fan || 0));
+      let chosen = null;
+      const isGroupItself = groupName && normExactName(groupName) === target;
+      if (groupName && !isGroupItself) {
+        // 所属グループと関連する完全一致候補が1人だけならそれを採用（同名の別人防止）
+        const tied = [];
+        for (const cand of exact.slice(0, 8)) {
+          if (await deezerRelatedHasGroup(cand.id, groupName)) tied.push(cand);
+        }
+        if (tied.length === 1) chosen = tied[0];
+        else if (tied.length > 1) chosen = null;
+        else if (!GENERIC_MEMBER_NAMES.has(target) && target.length >= 4) {
+          // 関連で確認できなくても、完全一致が1人だけ、または人気が圧倒的なら同一人物とみなす。
+          // 一般名・短い名前は関連確認なしでは採用しない（プレースホルダー）。
+          if (exact.length === 1) chosen = exact[0];
+          else if ((exact[0].nb_fan || 0) >= 50000 && (exact[0].nb_fan || 0) >= (exact[1].nb_fan || 0) * 5) chosen = exact[0];
+        }
+      } else {
+        // グループ/ソロアーティスト本人: 完全一致のみ。複数いる場合は人気が圧倒的な候補だけ。
+        if (exact.length === 1) chosen = exact[0];
+        else if ((exact[0].nb_fan || 0) >= 10000 && (exact[0].nb_fan || 0) >= (exact[1].nb_fan || 0) * 3) chosen = exact[0];
+      }
+      if (chosen) {
+        value = { id: chosen.id, name: chosen.name || name, picture: deezerArtistPicture(chosen) };
+        break;
+      }
+      // この表記では特定できなかったら、別表記（英語名・別名）でも試す。推測では選ばない。
+    }
+    artistImageCache.set(cacheKey, { at: Date.now(), value });
+    if (artistImageCache.size > 300) artistImageCache.delete(artistImageCache.keys().next().value);
+    return value;
+  }
+  if (url.pathname === "/api/artistimage") {
+    const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "?").split(",")[0];
+    if (!boardRate("artistimage:" + ip, 180)) { json({ artist: null, error: "rate" }, 429); return; }
+    const names = String(url.searchParams.get("names") || "").split("|").map((x) => x.trim().slice(0, 60)).filter(Boolean).slice(0, 6);
+    const group = String(url.searchParams.get("group") || "").trim().slice(0, 60);
+    if (!names.length || names.some((n) => containsPersonalInfo(n))) { json({ artist: null }); return; }
+    try { json({ artist: await resolveExactDeezerArtist(names, group) }); }
+    catch { json({ artist: null }, 502); }
+    return;
+  }
   if (url.pathname === "/healthz") { json({ ok: true }); return; }
   if (url.pathname === "/api/poll") {
     const artist = (url.searchParams.get("artist") || "").slice(0, 40);
@@ -430,7 +516,10 @@ const server = http.createServer(async (req, res) => {
         if (!name) { json({ error: "bad id" }, 400); return; }
         const ares = await dzFetch("https://api.deezer.com/search/artist?q=" + encodeURIComponent(name) + "&limit=5");
         const adata = ares.ok ? await ares.json() : { data: [] };
-        const exact = (adata.data || []).find((a) => String(a.name || "").toLowerCase() === name.toLowerCase()) || (adata.data || [])[0];
+        const exactList = (adata.data || []).filter((a) => normExactName(a.name) === normExactName(name))
+          .sort((a, b) => (b.nb_fan || 0) - (a.nb_fan || 0));
+        const exact = exactList.length === 1 ? exactList[0]
+          : (exactList.length > 1 && (exactList[0].nb_fan || 0) >= (exactList[1].nb_fan || 0) * 3 ? exactList[0] : null);
         if (!exact) { json({ results: [], total: 0 }); return; }
         id = String(exact.id);
       }
@@ -472,7 +561,7 @@ const server = http.createServer(async (req, res) => {
               previewUrl: t.preview,
               albumTitle: al.title || "",
               albumDate: al.release_date || "",
-              artworkUrl100: al.cover_xl || al.cover_big || al.cover_medium || al.cover || ""
+              artworkUrl100: deezerCoverPicture(al.cover_xl) || deezerCoverPicture(al.cover_big)
             });
           }
         }
@@ -513,7 +602,7 @@ const server = http.createServer(async (req, res) => {
       if (!rest) {
         try {
           const ares = await dzFetch("https://api.deezer.com/search/artist?q=" + encodeURIComponent(display) + "&limit=5");
-          if (ares.ok) { const adata = await ares.json(); const exact = (adata.data || []).find((a) => String(a.name || "").toLowerCase() === display.toLowerCase()) || (adata.data || [])[0]; if (exact) artistId = exact.id; }
+          if (ares.ok) { const adata = await ares.json(); const exactList = (adata.data || []).filter((a) => normExactName(a.name) === normExactName(display)).sort((a, b) => (b.nb_fan || 0) - (a.nb_fan || 0)); const exact = exactList.length === 1 ? exactList[0] : (exactList.length > 1 && (exactList[0].nb_fan || 0) >= (exactList[1].nb_fan || 0) * 3 ? exactList[0] : null); if (exact) artistId = exact.id; }
         } catch {}
       }
     }
@@ -531,7 +620,7 @@ const server = http.createServer(async (req, res) => {
         if (artistId && canonicalGroup(artist) !== groupKey) score -= 1000000;
         const lt = title.toLowerCase(), la = artist.toLowerCase();
         for (const t of tokens) { if (la === t) score += 50; else if (la.includes(t)) score += 20; if (lt === t) score += 40; else if (lt.includes(t)) score += 15; }
-        return { key, score, item: { trackName: title, artistName: artist, previewUrl: r.preview, artworkUrl100: (r.album && (r.album.cover_xl || r.album.cover_big || r.album.cover_medium || r.album.cover)) || "" } };
+        return { key, score, item: { trackName: title, artistName: artist, previewUrl: r.preview, artworkUrl100: (r.album && (deezerCoverPicture(r.album.cover_xl) || deezerCoverPicture(r.album.cover_big))) || "" } };
       }).sort((a, b) => b.score - a.score);
       const results = [];
       for (const e of scored) { if (seen.has(e.key)) continue; seen.add(e.key); results.push(e.item); if (results.length >= 30) break; }
@@ -549,22 +638,14 @@ const server = http.createServer(async (req, res) => {
         const memberMap = { "グク": "Jungkook", "ジョングク": "Jungkook", "テテ": "V", "テヒョン": "V", "ジミン": "Jimin", "ジン": "Jin", "ユンギ": "SUGA", "シュガ": "SUGA", "ナム": "RM", "ホビ": "j-hope", "ジェイホープ": "j-hope", "カリナ": "KARINA", "ウィンター": "WINTER", "ジゼル": "GISELLE", "ニンニン": "NINGNING", "ウォニョン": "JANG WONYOUNG", "ユジン": "AN YUJIN", "レイ": "REI", "チェウォン": "KIM CHAEWON", "サクラ": "SAKURA", "カズハ": "KAZUHA", "ウンチェ": "HONG EUNCHAE", "ユンジン": "HUH YUNJIN", "ホシ": "HOSHI", "ミンギュ": "MINGYU", "ジョンハン": "JEONGHAN", "スングァン": "SEUNGKWAN", "ドギョム": "DK", "ウジ": "WOOZI", "ウォヌ": "WONWOO", "ジュン": "JUN", "ディノ": "DINO", "バーノン": "VERNON", "ジョシュア": "JOSHUA", "エスクプス": "S.COUPS", "ディエイト": "THE 8", "ヒョンジン": "Hyunjin", "フィリックス": "Felix", "バンチャン": "Bang Chan", "リノ": "Lee Know", "ハン": "HAN", "スンミン": "Seungmin", "アイエン": "I.N", "チャンビン": "Changbin", "ジェニ": "JENNIE", "リサ": "LISA", "ジス": "JISOO", "ロゼ": "ROSÉ", "ナヨン": "NAYEON", "サナ": "SANA", "モモ": "MOMO", "ミナ": "MINA", "ツウィ": "TZUYU", "ジヒョ": "JIHYO", "ダヒョン": "DAHYUN", "チェヨン": "CHAEYOUNG", "ジョンヨン": "JEONGYEON" };
         const memberTerm = memberMap[q] || memberMap[q.replace(/[\s　]/g, "")];
         const term = memberTerm || (known ? ({ bts: "BTS", txt: "TOMORROW X TOGETHER", gidle: "(G)I-DLE", andteam: "&TEAM", zerobaseone: "ZEROBASEONE", boynextdoor: "BOYNEXTDOOR", babymonster: "BABYMONSTER", lesserafim: "LE SSERAFIM", straykids: "Stray Kids", superjunior: "SUPER JUNIOR", redvelvet: "Red Velvet", newjeans: "NewJeans", blackpink: "BLACKPINK", kissoflife: "KISS OF LIFE" }[groupKey] || groupKey.toUpperCase()) : q);
-        const knownArtists = {
-          "aespa": { id: 113547672, name: "aespa", picture: "https://cdn-images.dzcdn.net/images/artist/c963d7469a999feb764ad6f16c31dd74/1000x1000-000000-80-0-0.jpg" },
-          "bts": { id: 6982223, name: "BTS", picture: "https://cdn-images.dzcdn.net/images/artist/b5c64fa8216ca158e52b4d88bd9388ff/1000x1000-000000-80-0-0.jpg" },
-          "seventeen": { id: 240582, name: "SEVENTEEN", picture: "https://cdn-images.dzcdn.net/images/artist/f24702900c1454ea23c573a3eed5b149/1000x1000-000000-80-0-0.jpg" },
-          "jungkook": { id: 9172904, name: "Jungkook", picture: "https://cdn-images.dzcdn.net/images/artist/7e8a65d06b7c0293ff33f44e34a8b7e6/1000x1000-000000-80-0-0.jpg" }
-        };
-        const knownHit = knownArtists[term.toLowerCase()];
-        if (knownHit) { json({ results: [knownHit] }); return; }
         let res = await dzFetch("https://api.deezer.com/search/artist?q=" + encodeURIComponent(term) + "&limit=10");
         if (!res.ok) res = await dzFetch("https://api.deezer.com/search/artist?q=" + encodeURIComponent(term) + "&limit=10");
         if (!res.ok) { json({ results: [] }, 502); return; }
         const data = await res.json();
-        const normA = (x) => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
+        const normA = normExactName;
         let list = (data.data || []).slice();
-        // 同名の別アーティストを登録候補に出さない: 既知グループは完全一致のみ
-        if (known && !memberTerm) {
+        // 同名の別アーティストを登録候補に出さない: 既知グループ/メンバーは完全一致のみ
+        if (known || memberTerm) {
           const exactList = list.filter((a) => normA(a.name) === normA(term));
           if (exactList.length) list = exactList;
         }
@@ -574,7 +655,10 @@ const server = http.createServer(async (req, res) => {
           if (eb !== ea) return eb - ea;
           return (b.nb_fan || 0) - (a.nb_fan || 0);
         });
-        json({ results: list.map((a) => ({ id: a.id, name: a.name || "", picture: a.picture_xl || a.picture_big || a.picture_medium || "" })) });
+        const allowedPicNames = new Set([term, q, memberTerm || ""].map(normExactName).filter(Boolean));
+        json({ results: list.map((a) => ({ id: a.id, name: a.name || "",
+          // 検索語/別名と完全一致したアーティストだけ picture_xl/big を返す。それ以外はプレースホルダー。
+          picture: allowedPicNames.has(normExactName(a.name)) ? deezerArtistPicture(a) : "" })) });
         return;
       }
       const id = url.searchParams.get("id") || "";
@@ -583,8 +667,8 @@ const server = http.createServer(async (req, res) => {
       const alb = albRes.ok ? await albRes.json() : { data: [] };
       const top = topRes.ok ? await topRes.json() : { data: [] };
       const seen = new Set(); const albums = [];
-      for (const a of (alb.data || [])) { const key = String(a.title || "").toLowerCase(); if (seen.has(key)) continue; seen.add(key); albums.push({ id: a.id, title: a.title || "", date: a.release_date || "", cover: a.cover_xl || a.cover_big || a.cover_medium || "" }); if (albums.length >= 18) break; }
-      json({ albums, tracks: (top.data || []).filter((r) => r.preview).map((r) => ({ trackName: r.title || "", artistName: (r.artist && r.artist.name) || "", previewUrl: r.preview, artworkUrl100: (r.album && (r.album.cover_xl || r.album.cover_big || r.album.cover_medium)) || "" })) });
+      for (const a of (alb.data || [])) { const key = String(a.title || "").toLowerCase(); if (seen.has(key)) continue; seen.add(key); albums.push({ id: a.id, title: a.title || "", date: a.release_date || "", cover: deezerCoverPicture(a.cover_xl) || deezerCoverPicture(a.cover_big) }); if (albums.length >= 18) break; }
+      json({ albums, tracks: (top.data || []).filter((r) => r.preview).map((r) => ({ trackName: r.title || "", artistName: (r.artist && r.artist.name) || "", previewUrl: r.preview, artworkUrl100: (r.album && (deezerCoverPicture(r.album.cover_xl) || deezerCoverPicture(r.album.cover_big))) || "" })) });
     } catch { json({ results: [], albums: [], tracks: [] }, 502); }
     return;
   }
@@ -596,6 +680,9 @@ const server = http.createServer(async (req, res) => {
     const kindParam = url.searchParams.get("kind");
     // profile=メンバー一覧のソロ宣材 / candid=セルカ・マスター等の非宣材 / photocard=トレカ図鑑（販売画面除外） / member=旧互換(candid扱い)
     const kind = kindParam === "profile" ? "profile" : (kindParam === "candid" || kindParam === "member") ? "candid" : kindParam === "photocard" ? "photocard" : "goods";
+    // アーティスト/メンバー画像はDeezer API完全一致のみ。外部画像検索は禁止のため空を返す。
+    // （トレカ図鑑・グッズ検索は人物画像の取得元ではないので従来どおり）
+    if (kind === "profile" || kind === "candid") { json({ results: [] }); return; }
     const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "?").split(",")[0];
     // メンバー写真は1画面で人数分（最大13）引くので緩めに
     if (!boardRate("img:" + ip, 90)) { json({ results: [], error: "rate" }, 429); return; }
@@ -799,44 +886,6 @@ const server = http.createServer(async (req, res) => {
       await fetchBing(q);
       if (results.length < 20) await fetchYahoo(q);
       if (results.length < 20) await fetchDDG(q);
-    }
-    // 4) 最終フォールバック: Deezer公式画像はグッズ検索のみ。
-    // profile/candidで使うとグループ/アルバム画像がメンバー写真になり別人化するため使わない。
-    if (kind === "goods" && results.length < 8) {
-      try {
-        const term = q.replace(/selfie|selca|fansite|stage|concert|pretty|aesthetic|cute|mirror|instagram|weverse|group photo|concept photo|official profile photo|official artist photo|profile photo|artist photo|official|close up|portrait|smile|20(23|24|25|26)|トレカ|グッズ|公式/gi, "").replace(/\s+/g, " ").trim() || q;
-        const toks = term.split(/\s+/).filter(Boolean);
-        const candidates = [term, toks[0], toks[toks.length - 1]].filter((v, i, a) => v && a.indexOf(v) === i);
-        let artists = [];
-        for (const cand of candidates) {
-          const ares = await dzFetch("https://api.deezer.com/search/artist?q=" + encodeURIComponent(cand) + "&limit=5");
-          if (!ares.ok) continue;
-          const adata = await ares.json();
-          const list = (adata.data || []).filter((a) => {
-            const n = String(a.name || "").toLowerCase();
-            return toks.some((t) => n.includes(t.toLowerCase()) || t.toLowerCase().includes(n));
-          });
-          if (list.length) { artists = list; break; }
-        }
-        if (artists.length) {
-          artists.forEach((a, i) => {
-            const pic = a.picture_xl || a.picture_big || a.picture_medium || "";
-            if (pic) add(q + " official photo " + (a.name || "") + " " + (i + 1), a.link || "https://www.deezer.com", pic, pic);
-          });
-          const first = artists[0];
-          // メンバー紹介（profile）ではアルバムジャケットをアー写代わりにしない
-          if (kind !== "profile" && first && first.id) {
-            const albRes = await dzFetch("https://api.deezer.com/artist/" + first.id + "/albums?limit=20");
-            if (albRes.ok) {
-              const alb = await albRes.json();
-              (alb.data || []).forEach((a, i) => {
-                const pic = a.cover_xl || a.cover_big || a.cover_medium || "";
-                if (pic) add(q + " official photo " + (first.name || "") + " " + (a.title || "") + " " + (i + 1), a.link || first.link || "https://www.deezer.com", pic, pic);
-              });
-            }
-          }
-        }
-      } catch {}
     }
     if (kind === "profile") {
       const profileScore = (r) => { const t = r.title.toLowerCase(); let s = 0;

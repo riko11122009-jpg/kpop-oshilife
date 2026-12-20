@@ -169,7 +169,7 @@ a{color:#ec4899}
   .cover{position:relative;margin-top:22px;border-radius:28px;overflow:visible;background:#fff;box-shadow:0 22px 44px rgba(90,110,190,.20);transform:rotate(-.6deg)}
   .cover:before{content:"";position:absolute;z-index:7;left:50%;top:-14px;width:110px;height:26px;transform:translateX(-50%) rotate(-4deg);
     background:rgba(255,214,232,.85);border-left:2px dashed rgba(220,120,170,.4);border-right:2px dashed rgba(220,120,170,.4)}
-  .cover-img{height:210px;border-radius:28px 28px 0 0;overflow:hidden;transform:scale(1.03) rotate(.4deg);background:linear-gradient(130deg,#fde7f1,#e8e4f5 55%,#d8f3fb);background-size:cover;background-position:center 28%;position:relative}
+  .cover-img{height:210px;border-radius:28px 28px 0 0;overflow:hidden;transform:scale(1.03) rotate(.4deg);background:linear-gradient(130deg,#fde7f1,#e8e4f5 55%,#d8f3fb);background-size:cover;background-position:50% 20%;position:relative}
   .cover-img:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(255,255,255,.75))}
   .cover-sticker{position:absolute;z-index:2;background:#fff;border-radius:999px;padding:6px 16px;color:#e77aa2;
     font-family:Georgia,serif;font-style:italic;font-weight:700;font-size:13px;box-shadow:0 6px 16px rgba(220,120,170,.30)}
@@ -324,7 +324,7 @@ a{color:#ec4899}
   #homeScreen{position:relative}
   .collage{position:relative;margin-top:26px;padding:6px 2px 2px;z-index:1}
   .collage .big-photo{position:relative;width:78%;margin-left:-4%;transform:rotate(-2deg);z-index:3}
-  .collage .big-photo img{width:100%;height:300px;object-fit:cover;object-position:center 22%;display:block;
+  .collage .big-photo img{width:100%;height:300px;object-fit:cover;object-position:50% 20%;display:block;
     border-radius:46% 54% 52% 48%/38% 42% 58% 62%;border:6px solid #fff;box-shadow:0 24px 44px rgba(90,70,160,.28)}
   .collage .about-card{position:relative;z-index:4;margin:-64px 0 0 auto;width:72%;background:linear-gradient(135deg,#f3c6dd,#e6d7f7);
     border-radius:26px;padding:18px 18px 16px;transform:rotate(1.2deg);box-shadow:0 18px 36px rgba(150,100,190,.25)}
@@ -351,9 +351,9 @@ a{color:#ec4899}
   .photo-strip img:nth-child(1){transform:rotate(-2deg)}
   .photo-strip img:nth-child(2){transform:rotate(1.6deg) translateY(8px)}
   .photo-strip img:nth-child(3){transform:rotate(-1.2deg)}
-  .cover-img{height:268px;background-position:50% 22%}
-  .avatar,.member img,.arch .ph img,.photo-strip img,.idcard img,.oshi-hero img,.oshi-sw img{object-fit:cover;object-position:50% 22%}
-  .collage .big-photo img{object-position:50% 24%}
+  .cover-img{height:268px;background-position:50% 20%}
+  .avatar,.member img,.arch .ph img,.photo-strip img,.idcard img,.oshi-hero img,.oshi-sw img{object-fit:cover;object-position:50% 20%}
+  .collage .big-photo img{object-position:50% 20%}
   .avatar{width:132px;height:132px}
   .arch-grid{grid-auto-rows:132px}
   .album-grid{grid-template-columns:1fr 1fr;gap:16px}
@@ -523,354 +523,354 @@ a{color:#ec4899}
   .member img{width:84px;height:84px}
   .member .initial{width:84px;height:84px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 5px;background:linear-gradient(135deg,var(--t-accent-soft,#fbcfe8),var(--t-accent2-soft,#bae6fd));color:#5b4a7a;font-size:30px;font-weight:900;border:3px solid #fff}
   .photo-strip img{height:190px}
-  body[data-layout] .collage{display:grid;gap:10px}
-  body[data-layout] .collage .big-photo{grid-area:photo}
-  body[data-layout] .collage .about-card{grid-area:about}
-  body[data-layout] .collage .badges{grid-area:badges}
-  body[data-layout] .collage .members{grid-area:members}
-  body[data-layout] .photo-strip{grid-area:strip}
+  body[data-home-layout] .collage{display:grid;gap:10px}
+  body[data-home-layout] .collage .big-photo{grid-area:photo}
+  body[data-home-layout] .collage .about-card{grid-area:about}
+  body[data-home-layout] .collage .badges{grid-area:badges}
+  body[data-home-layout] .collage .members{grid-area:members}
+  body[data-home-layout] .photo-strip{grid-area:strip}
 
-body[data-layout="diamond"]{background:radial-gradient(circle at 15% 8%,rgba(249,168,212,.7),transparent 42%),radial-gradient(circle at 88% 30%,rgba(125,211,252,.75),transparent 45%),linear-gradient(180deg,#fff7fb,#e0f2fe)}
-body[data-layout="diamond"] .poster-title{order:2;text-align:center;transform:rotate(-2deg);font-size:clamp(52px,16vw,88px);}
-body[data-layout="diamond"] .gradbar{order:3;border-radius:999px;transform:rotate(.8deg)}
-body[data-layout="diamond"] .cover{order:3;border-radius:38px;}
-body[data-layout="diamond"] .cover-img{height:330px;border-radius:38px;}
-body[data-layout="diamond"] .avatar{border-radius:50%;transform:rotate(3.2deg)}
-body[data-layout="diamond"] .collage{grid-template-columns:.92fr 1.08fr;grid-template-areas:"badges photo" "badges photo" "members members" "strip strip"}
-body[data-layout="diamond"] .collage .big-photo{width:106%;margin-left:0;transform:rotate(2.5deg)}
-body[data-layout="diamond"] .collage .big-photo img{height:360px;border-radius:38px 38px 38px 8px;}
-body[data-layout="diamond"] .collage .about-card{width:112%;margin:24px 0 0 -10%;border-radius:30px;transform:rotate(-2deg);}
-body[data-layout="diamond"] .collage .badge{border-radius:16px;transform:rotate(45deg) scale(.82)}
-body[data-layout="diamond"] .collage .badge b,body[data-layout="diamond"] .collage .badge small{transform:rotate(-45deg)}
-body[data-layout="diamond"] .member img{border-radius:22px;transform:rotate(2.5deg);}
-body[data-layout="diamond"] .photo-strip{grid-template-columns:1fr 1.25fr 1fr}
-body[data-layout="diamond"] .photo-strip img{height:190px;border-radius:26px;}
-body[data-layout="diamond"] .arch-grid{grid-template-columns:1fr 1fr 1fr;grid-auto-rows:126px}
-body[data-layout="diamond"] .arch .ph{border-radius:26px}
-body[data-layout="noir"]{background:repeating-linear-gradient(115deg,#0a0a0a 0 26px,#141414 26px 52px)}
-body[data-layout="noir"] .poster-title{order:5;text-align:left;transform:rotate(-3deg);font-size:clamp(52px,16vw,88px);text-transform:uppercase;letter-spacing:.14em}
-body[data-layout="noir"] .gradbar{order:1;margin:0 -14px;border-radius:0;transform:skewX(-10deg)}
-body[data-layout="noir"] .topbar{order:2}
-body[data-layout="noir"] .cover{order:3;border-radius:0;margin:8px -12px 0;background:#111;}
-body[data-layout="noir"] .cover-img{height:400px;border-radius:0;clip-path:polygon(0 0,100% 6%,94% 100%,0 96%);}
-body[data-layout="noir"] .cover-body{background:#111;color:#f5f5f5}
-body[data-layout="noir"] .prof-name{background:transparent;box-shadow:none;color:#fff}
-body[data-layout="noir"] .topbar{color:#f5f5f5}body[data-layout="noir"] footer,body[data-layout="noir"] .note{color:#e5e5e5}
-body[data-layout="noir"] .home-tabs{order:4;background:rgba(17,17,17,.94);border:1px solid var(--t-accent)}
-body[data-layout="noir"] .sheet{background:rgba(17,17,17,.94);color:#f5f5f5;border:1px solid var(--t-accent)}
-body[data-layout="noir"] .collage .members{background:rgba(17,17,17,.94);color:#f5f5f5;border:1px solid var(--t-accent)}
-body[data-layout="noir"] .member{color:#e5e5e5}
-body[data-layout="noir"] .avatar{border-radius:8px;transform:rotate(4.800000000000001deg)}
-body[data-layout="noir"] .collage{grid-template-columns:1.15fr .85fr;grid-template-areas:"photo badges" "photo badges" "strip strip" "members members"}
-body[data-layout="noir"] .collage .big-photo{width:110%;margin-left:-8%;transform:rotate(-2deg)}
-body[data-layout="noir"] .collage .big-photo img{height:380px;border-radius:6px;clip-path:polygon(4% 0,100% 3%,96% 100%,0 97%);}
-body[data-layout="noir"] .collage .about-card{width:112%;margin:24px 0 0 -10%;border-radius:6px;transform:rotate(2deg);background:#171717;}
-body[data-layout="noir"] .collage .about-card p{color:#fbcfe8}
-body[data-layout="noir"] .collage .badge{border-radius:8px;background:#262626;color:#f9a8d4}
-body[data-layout="noir"] .member img{border-radius:8px;transform:rotate(-2deg);}
-body[data-layout="noir"] .photo-strip{grid-template-columns:1.3fr .8fr .8fr}
-body[data-layout="noir"] .photo-strip img{height:200px;border-radius:6px;clip-path:polygon(0 5%,100% 0,96% 100%,3% 96%);}
-body[data-layout="noir"] .arch-grid{grid-template-columns:1fr 1fr;grid-auto-rows:160px}
-body[data-layout="noir"] .arch .ph{border-radius:6px}
-body[data-layout="pop"]{background:radial-gradient(circle,#fbcfe8 2px,transparent 2.4px) 0 0/26px 26px,radial-gradient(circle,#bae6fd 2px,transparent 2.4px) 13px 13px/26px 26px,linear-gradient(180deg,#fff7fb,#fdf2f8)}
-body[data-layout="pop"] .poster-title{order:2;text-align:center;transform:rotate(2deg);font-size:clamp(52px,16vw,88px);}
-body[data-layout="pop"] .gradbar{order:3;border-radius:999px;transform:rotate(-1.2deg)}
-body[data-layout="pop"] .cover{order:3;border-radius:48px;}
-body[data-layout="pop"] .cover-img{height:320px;border-radius:48px;}
-body[data-layout="pop"] .avatar{border-radius:50%;transform:rotate(-3.2deg)}
-body[data-layout="pop"] .collage{grid-template-columns:1fr 1fr;grid-template-areas:"photo photo" "badges badges" "members members" "strip strip"}
-body[data-layout="pop"] .collage .big-photo{width:88%;margin-left:auto;transform:rotate(-2deg)}
-body[data-layout="pop"] .collage .big-photo img{height:330px;border-radius:50% 50% 44px 44px;}
-body[data-layout="pop"] .collage .about-card{width:112%;margin:24px 0 0 -10%;border-radius:34px;transform:rotate(-2deg);}
-body[data-layout="pop"] .collage .badge{border-radius:50%;}
-body[data-layout="pop"] .member img{border-radius:50%;transform:rotate(-2deg);}
-body[data-layout="pop"] .photo-strip{grid-template-columns:1fr 1fr 1fr}
-body[data-layout="pop"] .photo-strip img{height:180px;border-radius:36px;}
-body[data-layout="pop"] .arch-grid{grid-template-columns:1fr 1fr;grid-auto-rows:150px}
-body[data-layout="pop"] .arch .ph{border-radius:36px}
-body[data-layout="candy"]{background:radial-gradient(circle,#f9a8d4 2px,transparent 2.4px) 0 0/24px 24px,linear-gradient(180deg,#fdf2f8,#f5f3ff)}
-body[data-layout="candy"] .poster-title{order:2;text-align:center;transform:rotate(-2deg);font-size:clamp(52px,16vw,88px);font-style:italic}
-body[data-layout="candy"] .gradbar{order:3;border-radius:999px;transform:rotate(1.2deg)}
-body[data-layout="candy"] .cover{order:3;border-radius:52px;}
-body[data-layout="candy"] .cover-img{height:320px;border-radius:52px;}
-body[data-layout="candy"] .avatar{border-radius:50%;transform:rotate(3.2deg)}
-body[data-layout="candy"] .collage{grid-template-columns:.85fr 1.15fr;grid-template-areas:"badges photo" "badges photo" "strip strip" "members members"}
-body[data-layout="candy"] .collage .big-photo{width:108%;margin-left:0;transform:rotate(3deg)}
-body[data-layout="candy"] .collage .big-photo img{height:370px;border-radius:44% 56% 52% 48%/40% 44% 56% 60%;}
-body[data-layout="candy"] .collage .about-card{width:112%;margin:24px 0 0 -10%;border-radius:40px;transform:rotate(2.5deg);}
-body[data-layout="candy"] .collage .badge{border-radius:50%;}
-body[data-layout="candy"] .member img{border-radius:50%;transform:rotate(3deg);}
-body[data-layout="candy"] .photo-strip{grid-template-columns:1fr 1fr 1fr}
-body[data-layout="candy"] .photo-strip img{height:185px;border-radius:38px;}
-body[data-layout="candy"] .arch-grid{grid-template-columns:1fr 1fr;grid-auto-rows:152px}
-body[data-layout="candy"] .arch .ph{border-radius:38px}
-body[data-layout="slash"]{background:repeating-linear-gradient(-55deg,rgba(220,38,38,.16) 0 14px,transparent 14px 34px),linear-gradient(180deg,#18181b,#450a0a 60%,#fef2f2 135%)}
-body[data-layout="slash"] .poster-title{order:5;text-align:right;transform:rotate(2.5deg);font-size:clamp(52px,16vw,88px);transform:rotate(2.5deg) skewX(-6deg);text-transform:uppercase}
-body[data-layout="slash"] .gradbar{order:1;margin:0 -16px;border-radius:0;transform:rotate(-2deg) skewX(-12deg)}
-body[data-layout="slash"] .topbar{order:2}
-body[data-layout="slash"] .cover{order:3;border-radius:4px;margin:8px -12px 0;background:#111;}
-body[data-layout="slash"] .cover-img{height:380px;border-radius:4px;clip-path:polygon(0 4%,100% 0,97% 96%,3% 100%);}
-body[data-layout="slash"] .cover-body{background:#111;color:#f5f5f5}
-body[data-layout="slash"] .prof-name{background:transparent;box-shadow:none;color:#fff}
-body[data-layout="slash"] .topbar{color:#f5f5f5}body[data-layout="slash"] footer,body[data-layout="slash"] .note{color:#e5e5e5}
-body[data-layout="slash"] .home-tabs{order:4;background:rgba(17,17,17,.94);border:1px solid var(--t-accent)}
-body[data-layout="slash"] .sheet{background:rgba(17,17,17,.94);color:#f5f5f5;border:1px solid var(--t-accent)}
-body[data-layout="slash"] .collage .members{background:rgba(17,17,17,.94);color:#f5f5f5;border:1px solid var(--t-accent)}
-body[data-layout="slash"] .member{color:#e5e5e5}
-body[data-layout="slash"] .avatar{border-radius:10px;transform:rotate(-4.0deg)}
-body[data-layout="slash"] .collage{grid-template-columns:.9fr 1.1fr;grid-template-areas:"badges photo" "badges photo" "members members" "strip strip"}
-body[data-layout="slash"] .collage .big-photo{width:108%;margin-left:0;transform:rotate(2deg)}
-body[data-layout="slash"] .collage .big-photo img{height:370px;border-radius:4px;clip-path:polygon(6% 0,100% 5%,93% 100%,0 94%);}
-body[data-layout="slash"] .collage .about-card{width:112%;margin:24px 0 0 -10%;border-radius:4px;transform:rotate(-2.5deg);background:#1c1917;}
-body[data-layout="slash"] .collage .about-card p{color:#fecaca}
-body[data-layout="slash"] .collage .badge{border-radius:6px;transform:skewX(-10deg)}
-body[data-layout="slash"] .member img{border-radius:10px;transform:rotate(2deg);}
-body[data-layout="slash"] .photo-strip{grid-template-columns:.8fr 1.3fr .8fr}
-body[data-layout="slash"] .photo-strip img{height:190px;border-radius:4px;clip-path:polygon(0 6%,100% 0,95% 100%,4% 95%);}
-body[data-layout="slash"] .arch-grid{grid-template-columns:1fr 1fr 1fr;grid-auto-rows:122px}
-body[data-layout="slash"] .arch .ph{border-radius:4px}
-body[data-layout="pirate"]{background:repeating-linear-gradient(55deg,rgba(245,158,11,.18) 0 12px,transparent 12px 32px),linear-gradient(180deg,#1c1917,#451a03 58%,#fffbeb 135%)}
-body[data-layout="pirate"] .poster-title{order:5;text-align:left;transform:rotate(-2.5deg);font-size:clamp(52px,16vw,88px);transform:rotate(-2.5deg) skewX(-6deg);text-transform:uppercase}
-body[data-layout="pirate"] .gradbar{order:1;margin:0 -16px;border-radius:0;transform:rotate(1.6deg) skewX(-12deg)}
-body[data-layout="pirate"] .topbar{order:2}
-body[data-layout="pirate"] .cover{order:3;border-radius:4px;margin:8px -12px 0;background:#111;}
-body[data-layout="pirate"] .cover-img{height:380px;border-radius:4px;clip-path:polygon(0 0,100% 4%,96% 100%,3% 95%);}
-body[data-layout="pirate"] .cover-body{background:#111;color:#f5f5f5}
-body[data-layout="pirate"] .prof-name{background:transparent;box-shadow:none;color:#fff}
-body[data-layout="pirate"] .topbar{color:#f5f5f5}body[data-layout="pirate"] footer,body[data-layout="pirate"] .note{color:#e5e5e5}
-body[data-layout="pirate"] .home-tabs{order:4;background:rgba(17,17,17,.94);border:1px solid var(--t-accent)}
-body[data-layout="pirate"] .sheet{background:rgba(17,17,17,.94);color:#f5f5f5;border:1px solid var(--t-accent)}
-body[data-layout="pirate"] .collage .members{background:rgba(17,17,17,.94);color:#f5f5f5;border:1px solid var(--t-accent)}
-body[data-layout="pirate"] .member{color:#e5e5e5}
-body[data-layout="pirate"] .avatar{border-radius:10px;transform:rotate(4.0deg)}
-body[data-layout="pirate"] .collage{grid-template-columns:1.1fr .9fr;grid-template-areas:"photo badges" "photo badges" "strip strip" "members members"}
-body[data-layout="pirate"] .collage .big-photo{width:108%;margin-left:-6%;transform:rotate(-2deg)}
-body[data-layout="pirate"] .collage .big-photo img{height:370px;border-radius:4px;clip-path:polygon(0 5%,94% 0,100% 95%,6% 100%);}
-body[data-layout="pirate"] .collage .about-card{width:112%;margin:24px 0 0 -10%;border-radius:4px;transform:rotate(2.5deg);background:#1c1917;}
-body[data-layout="pirate"] .collage .about-card p{color:#fde68a}
-body[data-layout="pirate"] .collage .badge{border-radius:6px;transform:skewX(-10deg)}
-body[data-layout="pirate"] .member img{border-radius:10px;transform:rotate(-2deg);}
-body[data-layout="pirate"] .photo-strip{grid-template-columns:1.3fr .8fr .8fr}
-body[data-layout="pirate"] .photo-strip img{height:190px;border-radius:4px;clip-path:polygon(0 0,100% 6%,95% 95%,4% 100%);}
-body[data-layout="pirate"] .arch-grid{grid-template-columns:1fr 1fr 1fr;grid-auto-rows:122px}
-body[data-layout="pirate"] .arch .ph{border-radius:4px}
-body[data-layout="elegant"]{background:radial-gradient(420px 300px at 90% 4%,rgba(249,168,212,.8),transparent 70%),radial-gradient(380px 280px at 4% 42%,rgba(221,214,254,.85),transparent 70%),linear-gradient(180deg,#fff7fb,#fdf2f8)}
-body[data-layout="elegant"] .poster-title{order:4;text-align:center;transform:rotate(0deg);font-size:clamp(52px,16vw,88px);font-style:italic;letter-spacing:.06em}
-body[data-layout="elegant"] .gradbar{order:2;border-radius:999px}
-body[data-layout="elegant"] .cover{order:3;border-radius:120px 120px 34px 34px;}
-body[data-layout="elegant"] .cover-img{height:360px;border-radius:120px 120px 34px 34px;}
-body[data-layout="elegant"] .avatar{border-radius:50%;transform:rotate(0.0deg)}
-body[data-layout="elegant"] .collage{grid-template-columns:1fr 1fr;grid-template-areas:"badges badges" "photo badges" "members members" "strip strip"}
-body[data-layout="elegant"] .collage .big-photo{width:104%;margin-left:0;transform:rotate(-1.5deg)}
-body[data-layout="elegant"] .collage .big-photo img{height:370px;border-radius:999px 999px 36px 36px;}
-body[data-layout="elegant"] .collage .about-card{width:100%;margin:0;border-radius:36px;transform:rotate(0deg);}
-body[data-layout="elegant"] .collage .badge{border-radius:50%;}
-body[data-layout="elegant"] .member img{border-radius:50%;transform:rotate(-1.5deg);}
-body[data-layout="elegant"] .photo-strip{grid-template-columns:1.2fr .9fr 1.2fr}
-body[data-layout="elegant"] .photo-strip img{height:200px;border-radius:999px 999px 28px 28px;}
-body[data-layout="elegant"] .arch-grid{grid-template-columns:1fr 1fr;grid-auto-rows:164px}
-body[data-layout="elegant"] .arch .ph{border-radius:999px 999px 28px 28px}
-body[data-layout="velvet"]{background:radial-gradient(420px 300px at 8% 6%,rgba(253,164,175,.85),transparent 70%),linear-gradient(180deg,#fff1f2,#fdf2f8)}
-body[data-layout="velvet"] .poster-title{order:4;text-align:center;transform:rotate(0deg);font-size:clamp(52px,16vw,88px);font-style:italic}
-body[data-layout="velvet"] .gradbar{order:2;border-radius:999px;transform:rotate(-.7deg)}
-body[data-layout="velvet"] .cover{order:3;border-radius:999px 999px 34px 34px;}
-body[data-layout="velvet"] .cover-img{height:360px;border-radius:999px 999px 34px 34px;}
-body[data-layout="velvet"] .avatar{border-radius:50%;transform:rotate(0.0deg)}
-body[data-layout="velvet"] .collage{grid-template-columns:.95fr 1.05fr;grid-template-areas:"photo badges" "badges badges" "strip strip" "members members"}
-body[data-layout="velvet"] .collage .big-photo{width:104%;margin-left:-4%;transform:rotate(1.5deg)}
-body[data-layout="velvet"] .collage .big-photo img{height:370px;border-radius:999px 999px 36px 36px;}
-body[data-layout="velvet"] .collage .about-card{width:112%;margin:24px 0 0 -10%;border-radius:36px;transform:rotate(0deg);}
-body[data-layout="velvet"] .collage .badge{border-radius:50%;}
-body[data-layout="velvet"] .member img{border-radius:50%;transform:rotate(1.5deg);}
-body[data-layout="velvet"] .photo-strip{grid-template-columns:.9fr 1.2fr .9fr}
-body[data-layout="velvet"] .photo-strip img{height:200px;border-radius:999px 999px 28px 28px;}
-body[data-layout="velvet"] .arch-grid{grid-template-columns:1fr 1fr;grid-auto-rows:164px}
-body[data-layout="velvet"] .arch .ph{border-radius:999px 999px 28px 28px}
-body[data-layout="darkmoon"]{background:radial-gradient(circle at 82% 6%,rgba(165,180,252,.5),transparent 34%),linear-gradient(180deg,#0b1026,#1e1b4b 55%,#eef2ff 135%)}
-body[data-layout="darkmoon"] .poster-title{order:2;text-align:right;transform:rotate(2deg);font-size:clamp(52px,16vw,88px);font-style:italic}
-body[data-layout="darkmoon"] .gradbar{order:3;border-radius:999px 12px 999px 12px;transform:rotate(-1deg)}
-body[data-layout="darkmoon"] .cover{order:3;border-radius:18px;margin:8px -12px 0;background:#111;}
-body[data-layout="darkmoon"] .cover-img{height:390px;border-radius:18px;clip-path:polygon(0 0,100% 4%,98% 100%,2% 95%);}
-body[data-layout="darkmoon"] .cover-body{background:#111;color:#f5f5f5}
-body[data-layout="darkmoon"] .prof-name{background:transparent;box-shadow:none;color:#fff}
-body[data-layout="darkmoon"] .topbar{color:#f5f5f5}body[data-layout="darkmoon"] footer,body[data-layout="darkmoon"] .note{color:#e5e5e5}
-body[data-layout="darkmoon"] .home-tabs{order:4;background:rgba(17,17,17,.94);border:1px solid var(--t-accent)}
-body[data-layout="darkmoon"] .sheet{background:rgba(17,17,17,.94);color:#f5f5f5;border:1px solid var(--t-accent)}
-body[data-layout="darkmoon"] .collage .members{background:rgba(17,17,17,.94);color:#f5f5f5;border:1px solid var(--t-accent)}
-body[data-layout="darkmoon"] .member{color:#e5e5e5}
-body[data-layout="darkmoon"] .avatar{border-radius:50%;transform:rotate(-3.2deg)}
-body[data-layout="darkmoon"] .collage{grid-template-columns:.92fr 1.08fr;grid-template-areas:"badges photo" "badges photo" "strip strip" "members members"}
-body[data-layout="darkmoon"] .collage .big-photo{width:108%;margin-left:0;transform:rotate(2deg)}
-body[data-layout="darkmoon"] .collage .big-photo img{height:380px;border-radius:999px 999px 20px 20px;}
-body[data-layout="darkmoon"] .collage .about-card{width:112%;margin:24px 0 0 -10%;border-radius:24px;transform:rotate(-2deg);background:linear-gradient(140deg,#1e1b4b,#312e81);}
-body[data-layout="darkmoon"] .collage .about-card p{color:#c7d2fe}
-body[data-layout="darkmoon"] .collage .badge{border-radius:50%;}
-body[data-layout="darkmoon"] .member img{border-radius:50%;transform:rotate(2deg);}
-body[data-layout="darkmoon"] .photo-strip{grid-template-columns:.85fr 1.25fr .85fr}
-body[data-layout="darkmoon"] .photo-strip img{height:195px;border-radius:999px 999px 18px 18px;}
-body[data-layout="darkmoon"] .arch-grid{grid-template-columns:1fr 1fr 1fr;grid-auto-rows:124px}
-body[data-layout="darkmoon"] .arch .ph{border-radius:999px 999px 18px 18px}
-body[data-layout="dream"]{background:radial-gradient(380px 280px at 10% 8%,rgba(125,211,252,.85),transparent 70%),radial-gradient(420px 320px at 92% 36%,rgba(216,180,254,.85),transparent 70%),linear-gradient(180deg,#f0f9ff,#fdf4ff)}
-body[data-layout="dream"] .poster-title{order:2;text-align:left;transform:rotate(-3deg);font-size:clamp(52px,16vw,88px);font-style:italic}
-body[data-layout="dream"] .gradbar{order:3;border-radius:999px 16px 999px 16px;transform:rotate(1.2deg)}
-body[data-layout="dream"] .cover{order:3;border-radius:56px 28px 60px 30px;}
-body[data-layout="dream"] .cover-img{height:340px;border-radius:56px 28px 60px 30px;}
-body[data-layout="dream"] .avatar{border-radius:46% 54% 52% 48%/42% 46% 54% 58%;transform:rotate(4.800000000000001deg)}
-body[data-layout="dream"] .collage{grid-template-columns:1.08fr .92fr;grid-template-areas:"photo badges" "photo badges" "members members" "strip strip"}
-body[data-layout="dream"] .collage .big-photo{width:112%;margin-left:-10%;transform:rotate(-3deg)}
-body[data-layout="dream"] .collage .big-photo img{height:380px;border-radius:48% 52% 55% 45%/36% 40% 60% 64%;}
-body[data-layout="dream"] .collage .about-card{width:112%;margin:24px 0 0 -10%;border-radius:36px 20px 40px 22px;transform:rotate(2.5deg);}
-body[data-layout="dream"] .collage .badge{border-radius:50%;}
-body[data-layout="dream"] .member img{border-radius:46% 54% 52% 48%/42% 46% 54% 58%;transform:rotate(-3deg);}
-body[data-layout="dream"] .photo-strip{grid-template-columns:1.25fr .85fr 1fr}
-body[data-layout="dream"] .photo-strip img{height:195px;border-radius:34px 18px 38px 20px;}
-body[data-layout="dream"] .arch-grid{grid-template-columns:1fr 1fr;grid-auto-rows:156px}
-body[data-layout="dream"] .arch .ph{border-radius:34px 18px 38px 20px}
-body[data-layout="y2k"]{background:repeating-linear-gradient(0deg,rgba(59,130,246,.10) 0 2px,transparent 2px 30px),linear-gradient(180deg,#dbeafe,#fce7f3)}
-body[data-layout="y2k"] .poster-title{order:5;text-align:left;transform:rotate(-2deg);font-size:clamp(52px,16vw,88px);text-transform:lowercase}
-body[data-layout="y2k"] .gradbar{order:2;border-radius:14px;transform:rotate(.7deg)}
-body[data-layout="y2k"] .cover{order:3;border-radius:22px;}
-body[data-layout="y2k"] .cover-img{height:350px;border-radius:22px;}
-body[data-layout="y2k"] .avatar{border-radius:26px;transform:rotate(3.2deg)}
-body[data-layout="y2k"] .collage{grid-template-columns:1fr 1fr;grid-template-areas:"photo badges" "badges badges" "members members" "strip strip"}
-body[data-layout="y2k"] .collage .big-photo{width:108%;margin-left:-6%;transform:rotate(-2.5deg)}
-body[data-layout="y2k"] .collage .big-photo img{height:340px;border-radius:26px;}
-body[data-layout="y2k"] .collage .about-card{width:100%;margin:0;border-radius:22px;transform:rotate(1deg);background:#ffffff;}
-body[data-layout="y2k"] .collage .about-card p{color:#1e3a8a}
-body[data-layout="y2k"] .collage .badge{border-radius:22px;background:#dbeafe;color:#1d4ed8}
-body[data-layout="y2k"] .member img{border-radius:26px;transform:rotate(-2.5deg);}
-body[data-layout="y2k"] .photo-strip{grid-template-columns:1fr 1fr 1fr}
-body[data-layout="y2k"] .photo-strip img{height:175px;border-radius:24px;}
-body[data-layout="y2k"] .arch-grid{grid-template-columns:1fr 1fr 1fr;grid-auto-rows:120px}
-body[data-layout="y2k"] .arch .ph{border-radius:24px}
-body[data-layout="mono"]{background:repeating-linear-gradient(90deg,rgba(0,0,0,.06) 0 1px,transparent 1px 36px),linear-gradient(180deg,#fafafa,#e5e5e5)}
-body[data-layout="mono"] .poster-title{order:2;text-align:left;transform:rotate(0deg);font-size:clamp(52px,16vw,88px);letter-spacing:.22em;color:#111;text-shadow:4px 4px 0 #a3a3a3;text-transform:uppercase}
-body[data-layout="mono"] .gradbar{order:3;border-radius:0;background:#111}
-body[data-layout="mono"] .cover{order:3;border-radius:0;margin:8px -12px 0;}
-body[data-layout="mono"] .cover-img{height:390px;border-radius:0;filter:saturate(.4);}
-body[data-layout="mono"] .avatar{border-radius:0;transform:rotate(0.0deg)}
-body[data-layout="mono"] .collage{grid-template-columns:.9fr 1.1fr;grid-template-areas:"badges photo" "badges photo" "members members" "strip strip"}
-body[data-layout="mono"] .collage .big-photo{width:106%;margin-left:0;transform:rotate(0deg)}
-body[data-layout="mono"] .collage .big-photo img{height:380px;border-radius:0;filter:saturate(.4);}
-body[data-layout="mono"] .collage .about-card{width:112%;margin:24px 0 0 -10%;border-radius:0;transform:rotate(0deg);background:#111111;}
-body[data-layout="mono"] .collage .about-card p{color:#e5e5e5}
-body[data-layout="mono"] .collage .badge{border-radius:0;background:#fff;border:2px solid #111;color:#111;transform:none}
-body[data-layout="mono"] .member img{border-radius:0;transform:rotate(0deg);filter:grayscale(.35);}
-body[data-layout="mono"] .photo-strip{grid-template-columns:1.3fr .85fr .85fr}
-body[data-layout="mono"] .photo-strip img{height:190px;border-radius:0;filter:saturate(.4);}
-body[data-layout="mono"] .arch-grid{grid-template-columns:1fr 1fr;grid-auto-rows:158px}
-body[data-layout="mono"] .arch .ph{border-radius:0}
-body[data-layout="fresh"]{background:radial-gradient(circle at 12% 10%,rgba(252,211,77,.75),transparent 40%),linear-gradient(180deg,#fffbeb,#ffedd5)}
-body[data-layout="fresh"] .poster-title{order:4;text-align:center;transform:rotate(-1.5deg);font-size:clamp(52px,16vw,88px);}
-body[data-layout="fresh"] .gradbar{order:2;border-radius:999px;transform:rotate(-.8deg)}
-body[data-layout="fresh"] .cover{order:3;border-radius:34px;}
-body[data-layout="fresh"] .cover-img{height:340px;border-radius:34px;}
-body[data-layout="fresh"] .avatar{border-radius:30px;transform:rotate(2.4000000000000004deg)}
-body[data-layout="fresh"] .collage{grid-template-columns:1.1fr .9fr;grid-template-areas:"photo badges" "photo badges" "strip strip" "members members"}
-body[data-layout="fresh"] .collage .big-photo{width:108%;margin-left:-6%;transform:rotate(-2deg)}
-body[data-layout="fresh"] .collage .big-photo img{height:370px;border-radius:34px;}
-body[data-layout="fresh"] .collage .about-card{width:112%;margin:24px 0 0 -10%;border-radius:30px;transform:rotate(2deg);}
-body[data-layout="fresh"] .collage .badge{border-radius:26px;}
-body[data-layout="fresh"] .member img{border-radius:28px;transform:rotate(-2deg);}
-body[data-layout="fresh"] .photo-strip{grid-template-columns:1fr 1.2fr 1fr}
-body[data-layout="fresh"] .photo-strip img{height:190px;border-radius:30px;}
-body[data-layout="fresh"] .arch-grid{grid-template-columns:1fr 1fr 1fr;grid-auto-rows:128px}
-body[data-layout="fresh"] .arch .ph{border-radius:30px}
-body[data-layout="bloom"]{background:radial-gradient(circle at 88% 8%,rgba(125,211,252,.8),transparent 42%),linear-gradient(180deg,#f0f9ff,#e0f2fe)}
-body[data-layout="bloom"] .poster-title{order:4;text-align:center;transform:rotate(1.5deg);font-size:clamp(52px,16vw,88px);}
-body[data-layout="bloom"] .gradbar{order:2;border-radius:999px;transform:rotate(.8deg)}
-body[data-layout="bloom"] .cover{order:3;border-radius:34px;}
-body[data-layout="bloom"] .cover-img{height:340px;border-radius:34px;}
-body[data-layout="bloom"] .avatar{border-radius:30px;transform:rotate(-2.4000000000000004deg)}
-body[data-layout="bloom"] .collage{grid-template-columns:.9fr 1.1fr;grid-template-areas:"badges photo" "badges photo" "members members" "strip strip"}
-body[data-layout="bloom"] .collage .big-photo{width:108%;margin-left:0;transform:rotate(2deg)}
-body[data-layout="bloom"] .collage .big-photo img{height:370px;border-radius:34px;}
-body[data-layout="bloom"] .collage .about-card{width:112%;margin:24px 0 0 -10%;border-radius:30px;transform:rotate(-2deg);}
-body[data-layout="bloom"] .collage .badge{border-radius:26px;}
-body[data-layout="bloom"] .member img{border-radius:28px;transform:rotate(2deg);}
-body[data-layout="bloom"] .photo-strip{grid-template-columns:1.2fr 1fr 1fr}
-body[data-layout="bloom"] .photo-strip img{height:190px;border-radius:30px;}
-body[data-layout="bloom"] .arch-grid{grid-template-columns:1fr 1fr 1fr;grid-auto-rows:128px}
-body[data-layout="bloom"] .arch .ph{border-radius:30px}
-body[data-layout="neon"]{background:repeating-linear-gradient(45deg,rgba(74,222,128,.14) 0 10px,transparent 10px 28px),linear-gradient(180deg,#052e16,#14532d 55%,#f0fdf4 135%)}
-body[data-layout="neon"] .poster-title{order:5;text-align:right;transform:rotate(2deg);font-size:clamp(52px,16vw,88px);transform:rotate(2deg) skewX(-6deg);text-transform:uppercase}
-body[data-layout="neon"] .gradbar{order:1;margin:0 -14px;border-radius:0;transform:skewX(-8deg);background:linear-gradient(90deg,#052e16,#22c55e,#a3e635)}
-body[data-layout="neon"] .topbar{order:2}
-body[data-layout="neon"] .cover{order:3;border-radius:10px;margin:8px -12px 0;background:#111;}
-body[data-layout="neon"] .cover-img{height:380px;border-radius:10px;clip-path:polygon(0 3%,100% 0,97% 100%,2% 96%);}
-body[data-layout="neon"] .cover-body{background:#111;color:#f5f5f5}
-body[data-layout="neon"] .prof-name{background:transparent;box-shadow:none;color:#fff}
-body[data-layout="neon"] .topbar{color:#f5f5f5}body[data-layout="neon"] footer,body[data-layout="neon"] .note{color:#e5e5e5}
-body[data-layout="neon"] .home-tabs{order:4;background:rgba(17,17,17,.94);border:1px solid var(--t-accent)}
-body[data-layout="neon"] .sheet{background:rgba(17,17,17,.94);color:#f5f5f5;border:1px solid var(--t-accent)}
-body[data-layout="neon"] .collage .members{background:rgba(17,17,17,.94);color:#f5f5f5;border:1px solid var(--t-accent)}
-body[data-layout="neon"] .member{color:#e5e5e5}
-body[data-layout="neon"] .avatar{border-radius:16px;transform:rotate(-3.2deg)}
-body[data-layout="neon"] .collage{grid-template-columns:.92fr 1.08fr;grid-template-areas:"badges photo" "badges photo" "members members" "strip strip"}
-body[data-layout="neon"] .collage .big-photo{width:108%;margin-left:0;transform:rotate(1.8deg)}
-body[data-layout="neon"] .collage .big-photo img{height:370px;border-radius:10px;clip-path:polygon(5% 0,100% 4%,95% 100%,0 95%);}
-body[data-layout="neon"] .collage .about-card{width:112%;margin:24px 0 0 -10%;border-radius:12px;transform:rotate(-2deg);background:#052e16;}
-body[data-layout="neon"] .collage .about-card p{color:#bbf7d0}
-body[data-layout="neon"] .collage .badge{border-radius:12px;}
-body[data-layout="neon"] .member img{border-radius:14px;transform:rotate(1.8deg);}
-body[data-layout="neon"] .photo-strip{grid-template-columns:.8fr 1.3fr .8fr}
-body[data-layout="neon"] .photo-strip img{height:190px;border-radius:10px;clip-path:polygon(0 5%,100% 0,96% 100%,3% 96%);}
-body[data-layout="neon"] .arch-grid{grid-template-columns:1fr 1fr 1fr;grid-auto-rows:122px}
-body[data-layout="neon"] .arch .ph{border-radius:10px}
-body[data-layout="silver"]{background:repeating-linear-gradient(90deg,rgba(100,116,139,.10) 0 1px,transparent 1px 40px),linear-gradient(180deg,#f8fafc,#e2e8f0)}
-body[data-layout="silver"] .poster-title{order:4;text-align:center;transform:rotate(0deg);font-size:clamp(52px,16vw,88px);letter-spacing:.34em;text-transform:uppercase}
-body[data-layout="silver"] .gradbar{order:2;border-radius:999px;background:linear-gradient(90deg,#64748b,#cbd5e1,#64748b)}
-body[data-layout="silver"] .cover{order:3;border-radius:20px;}
-body[data-layout="silver"] .cover-img{height:360px;border-radius:20px;filter:saturate(.4);}
-body[data-layout="silver"] .avatar{border-radius:50%;transform:rotate(0.0deg)}
-body[data-layout="silver"] .collage{grid-template-columns:1fr 1fr;grid-template-areas:"badges badges" "badges photo" "members members" "strip strip"}
-body[data-layout="silver"] .collage .big-photo{width:104%;margin-left:0;transform:rotate(1.5deg)}
-body[data-layout="silver"] .collage .big-photo img{height:360px;border-radius:50% 50% 22px 22px;filter:saturate(.4);}
-body[data-layout="silver"] .collage .about-card{width:100%;margin:0;border-radius:24px;transform:rotate(0deg);background:linear-gradient(135deg,#e2e8f0,#f8fafc);}
-body[data-layout="silver"] .collage .about-card p{color:#475569}
-body[data-layout="silver"] .collage .badge{border-radius:50%;background:#e2e8f0;color:#475569}
-body[data-layout="silver"] .member img{border-radius:50%;transform:rotate(1.5deg);filter:grayscale(.35);}
-body[data-layout="silver"] .photo-strip{grid-template-columns:1fr 1.2fr 1fr}
-body[data-layout="silver"] .photo-strip img{height:195px;border-radius:999px 999px 20px 20px;filter:saturate(.4);}
-body[data-layout="silver"] .arch-grid{grid-template-columns:1fr 1fr;grid-auto-rows:160px}
-body[data-layout="silver"] .arch .ph{border-radius:999px 999px 20px 20px}
-body[data-layout="crown"]{background:radial-gradient(400px 300px at 90% 8%,rgba(196,181,253,.85),transparent 70%),linear-gradient(180deg,#f5f3ff,#fdf2f8)}
-body[data-layout="crown"] .poster-title{order:2;text-align:center;transform:rotate(-2deg);font-size:clamp(52px,16vw,88px);}
-body[data-layout="crown"] .gradbar{order:3;border-radius:999px;transform:rotate(1deg)}
-body[data-layout="crown"] .cover{order:3;border-radius:30px 30px 90px 90px;}
-body[data-layout="crown"] .cover-img{height:350px;border-radius:30px 30px 90px 90px;}
-body[data-layout="crown"] .avatar{border-radius:24px;transform:rotate(3.2deg)}
-body[data-layout="crown"] .collage{grid-template-columns:1.08fr .92fr;grid-template-areas:"photo badges" "photo badges" "members members" "strip strip"}
-body[data-layout="crown"] .collage .big-photo{width:110%;margin-left:-8%;transform:rotate(-2.5deg)}
-body[data-layout="crown"] .collage .big-photo img{height:380px;border-radius:28px 28px 110px 110px;}
-body[data-layout="crown"] .collage .about-card{width:112%;margin:24px 0 0 -10%;border-radius:28px;transform:rotate(2deg);}
-body[data-layout="crown"] .collage .badge{border-radius:24px;}
-body[data-layout="crown"] .member img{border-radius:24px;transform:rotate(-2.5deg);}
-body[data-layout="crown"] .photo-strip{grid-template-columns:1.25fr .85fr 1fr}
-body[data-layout="crown"] .photo-strip img{height:195px;border-radius:24px 24px 80px 80px;}
-body[data-layout="crown"] .arch-grid{grid-template-columns:1fr 1fr;grid-auto-rows:154px}
-body[data-layout="crown"] .arch .ph{border-radius:24px 24px 80px 80px}
-body[data-layout="midzy"]{background:repeating-linear-gradient(-45deg,rgba(236,72,153,.12) 0 12px,transparent 12px 30px),linear-gradient(180deg,#fdf2f8,#ffffff)}
-body[data-layout="midzy"] .poster-title{order:2;text-align:center;transform:rotate(2deg);font-size:clamp(52px,16vw,88px);text-transform:uppercase}
-body[data-layout="midzy"] .gradbar{order:3;border-radius:999px;transform:rotate(-1deg)}
-body[data-layout="midzy"] .cover{order:3;border-radius:30px 30px 90px 90px;}
-body[data-layout="midzy"] .cover-img{height:350px;border-radius:30px 30px 90px 90px;}
-body[data-layout="midzy"] .avatar{border-radius:24px;transform:rotate(-3.2deg)}
-body[data-layout="midzy"] .collage{grid-template-columns:.9fr 1.1fr;grid-template-areas:"badges photo" "badges photo" "strip strip" "members members"}
-body[data-layout="midzy"] .collage .big-photo{width:108%;margin-left:0;transform:rotate(2.5deg)}
-body[data-layout="midzy"] .collage .big-photo img{height:380px;border-radius:28px 28px 110px 110px;}
-body[data-layout="midzy"] .collage .about-card{width:112%;margin:24px 0 0 -10%;border-radius:28px;transform:rotate(-2deg);}
-body[data-layout="midzy"] .collage .badge{border-radius:24px;}
-body[data-layout="midzy"] .member img{border-radius:24px;transform:rotate(2.5deg);}
-body[data-layout="midzy"] .photo-strip{grid-template-columns:.85fr 1.25fr 1fr}
-body[data-layout="midzy"] .photo-strip img{height:195px;border-radius:24px 24px 80px 80px;}
-body[data-layout="midzy"] .arch-grid{grid-template-columns:1fr 1fr;grid-auto-rows:154px}
-body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
+body[data-home-layout="diamond"]{background:radial-gradient(circle at 15% 8%,rgba(249,168,212,.7),transparent 42%),radial-gradient(circle at 88% 30%,rgba(125,211,252,.75),transparent 45%),linear-gradient(180deg,#fff7fb,#e0f2fe)}
+body[data-home-layout="diamond"] .poster-title{order:2;text-align:center;transform:rotate(-2deg);font-size:clamp(52px,16vw,88px);}
+body[data-home-layout="diamond"] .gradbar{order:3;border-radius:999px;transform:rotate(.8deg)}
+body[data-home-layout="diamond"] .cover{order:3;border-radius:38px;}
+body[data-home-layout="diamond"] .cover-img{height:330px;border-radius:38px;}
+body[data-home-layout="diamond"] .avatar{border-radius:50%;transform:rotate(3.2deg)}
+body[data-home-layout="diamond"] .collage{grid-template-columns:.92fr 1.08fr;grid-template-areas:"badges photo" "badges photo" "members members" "strip strip"}
+body[data-home-layout="diamond"] .collage .big-photo{width:106%;margin-left:0;transform:rotate(2.5deg)}
+body[data-home-layout="diamond"] .collage .big-photo img{height:360px;border-radius:38px 38px 38px 8px;}
+body[data-home-layout="diamond"] .collage .about-card{width:112%;margin:24px 0 0 -10%;border-radius:30px;transform:rotate(-2deg);}
+body[data-home-layout="diamond"] .collage .badge{border-radius:16px;transform:rotate(45deg) scale(.82)}
+body[data-home-layout="diamond"] .collage .badge b,body[data-home-layout="diamond"] .collage .badge small{transform:rotate(-45deg)}
+body[data-home-layout="diamond"] .member img{border-radius:22px;transform:rotate(2.5deg);}
+body[data-home-layout="diamond"] .photo-strip{grid-template-columns:1fr 1.25fr 1fr}
+body[data-home-layout="diamond"] .photo-strip img{height:190px;border-radius:26px;}
+body[data-home-layout="diamond"] .arch-grid{grid-template-columns:1fr 1fr 1fr;grid-auto-rows:126px}
+body[data-home-layout="diamond"] .arch .ph{border-radius:26px}
+body[data-home-layout="noir"]{background:repeating-linear-gradient(115deg,#0a0a0a 0 26px,#141414 26px 52px)}
+body[data-home-layout="noir"] .poster-title{order:5;text-align:left;transform:rotate(-3deg);font-size:clamp(52px,16vw,88px);text-transform:uppercase;letter-spacing:.14em}
+body[data-home-layout="noir"] .gradbar{order:1;margin:0 -14px;border-radius:0;transform:skewX(-10deg)}
+body[data-home-layout="noir"] .topbar{order:2}
+body[data-home-layout="noir"] .cover{order:3;border-radius:0;margin:8px -12px 0;background:#111;}
+body[data-home-layout="noir"] .cover-img{height:400px;border-radius:0;clip-path:polygon(0 0,100% 6%,94% 100%,0 96%);}
+body[data-home-layout="noir"] .cover-body{background:#111;color:#f5f5f5}
+body[data-home-layout="noir"] .prof-name{background:transparent;box-shadow:none;color:#fff}
+body[data-home-layout="noir"] .topbar{color:#f5f5f5}body[data-home-layout="noir"] footer,body[data-home-layout="noir"] .note{color:#e5e5e5}
+body[data-home-layout="noir"] .home-tabs{order:4;background:rgba(17,17,17,.94);border:1px solid var(--t-accent)}
+body[data-home-layout="noir"] .sheet{background:rgba(17,17,17,.94);color:#f5f5f5;border:1px solid var(--t-accent)}
+body[data-home-layout="noir"] .collage .members{background:rgba(17,17,17,.94);color:#f5f5f5;border:1px solid var(--t-accent)}
+body[data-home-layout="noir"] .member{color:#e5e5e5}
+body[data-home-layout="noir"] .avatar{border-radius:8px;transform:rotate(4.800000000000001deg)}
+body[data-home-layout="noir"] .collage{grid-template-columns:1.15fr .85fr;grid-template-areas:"photo badges" "photo badges" "strip strip" "members members"}
+body[data-home-layout="noir"] .collage .big-photo{width:110%;margin-left:-8%;transform:rotate(-2deg)}
+body[data-home-layout="noir"] .collage .big-photo img{height:380px;border-radius:6px;clip-path:polygon(4% 0,100% 3%,96% 100%,0 97%);}
+body[data-home-layout="noir"] .collage .about-card{width:112%;margin:24px 0 0 -10%;border-radius:6px;transform:rotate(2deg);background:#171717;}
+body[data-home-layout="noir"] .collage .about-card p{color:#fbcfe8}
+body[data-home-layout="noir"] .collage .badge{border-radius:8px;background:#262626;color:#f9a8d4}
+body[data-home-layout="noir"] .member img{border-radius:8px;transform:rotate(-2deg);}
+body[data-home-layout="noir"] .photo-strip{grid-template-columns:1.3fr .8fr .8fr}
+body[data-home-layout="noir"] .photo-strip img{height:200px;border-radius:6px;clip-path:polygon(0 5%,100% 0,96% 100%,3% 96%);}
+body[data-home-layout="noir"] .arch-grid{grid-template-columns:1fr 1fr;grid-auto-rows:160px}
+body[data-home-layout="noir"] .arch .ph{border-radius:6px}
+body[data-home-layout="pop"]{background:radial-gradient(circle,#fbcfe8 2px,transparent 2.4px) 0 0/26px 26px,radial-gradient(circle,#bae6fd 2px,transparent 2.4px) 13px 13px/26px 26px,linear-gradient(180deg,#fff7fb,#fdf2f8)}
+body[data-home-layout="pop"] .poster-title{order:2;text-align:center;transform:rotate(2deg);font-size:clamp(52px,16vw,88px);}
+body[data-home-layout="pop"] .gradbar{order:3;border-radius:999px;transform:rotate(-1.2deg)}
+body[data-home-layout="pop"] .cover{order:3;border-radius:48px;}
+body[data-home-layout="pop"] .cover-img{height:320px;border-radius:48px;}
+body[data-home-layout="pop"] .avatar{border-radius:50%;transform:rotate(-3.2deg)}
+body[data-home-layout="pop"] .collage{grid-template-columns:1fr 1fr;grid-template-areas:"photo photo" "badges badges" "members members" "strip strip"}
+body[data-home-layout="pop"] .collage .big-photo{width:88%;margin-left:auto;transform:rotate(-2deg)}
+body[data-home-layout="pop"] .collage .big-photo img{height:330px;border-radius:50% 50% 44px 44px;}
+body[data-home-layout="pop"] .collage .about-card{width:112%;margin:24px 0 0 -10%;border-radius:34px;transform:rotate(-2deg);}
+body[data-home-layout="pop"] .collage .badge{border-radius:50%;}
+body[data-home-layout="pop"] .member img{border-radius:50%;transform:rotate(-2deg);}
+body[data-home-layout="pop"] .photo-strip{grid-template-columns:1fr 1fr 1fr}
+body[data-home-layout="pop"] .photo-strip img{height:180px;border-radius:36px;}
+body[data-home-layout="pop"] .arch-grid{grid-template-columns:1fr 1fr;grid-auto-rows:150px}
+body[data-home-layout="pop"] .arch .ph{border-radius:36px}
+body[data-home-layout="candy"]{background:radial-gradient(circle,#f9a8d4 2px,transparent 2.4px) 0 0/24px 24px,linear-gradient(180deg,#fdf2f8,#f5f3ff)}
+body[data-home-layout="candy"] .poster-title{order:2;text-align:center;transform:rotate(-2deg);font-size:clamp(52px,16vw,88px);font-style:italic}
+body[data-home-layout="candy"] .gradbar{order:3;border-radius:999px;transform:rotate(1.2deg)}
+body[data-home-layout="candy"] .cover{order:3;border-radius:52px;}
+body[data-home-layout="candy"] .cover-img{height:320px;border-radius:52px;}
+body[data-home-layout="candy"] .avatar{border-radius:50%;transform:rotate(3.2deg)}
+body[data-home-layout="candy"] .collage{grid-template-columns:.85fr 1.15fr;grid-template-areas:"badges photo" "badges photo" "strip strip" "members members"}
+body[data-home-layout="candy"] .collage .big-photo{width:108%;margin-left:0;transform:rotate(3deg)}
+body[data-home-layout="candy"] .collage .big-photo img{height:370px;border-radius:44% 56% 52% 48%/40% 44% 56% 60%;}
+body[data-home-layout="candy"] .collage .about-card{width:112%;margin:24px 0 0 -10%;border-radius:40px;transform:rotate(2.5deg);}
+body[data-home-layout="candy"] .collage .badge{border-radius:50%;}
+body[data-home-layout="candy"] .member img{border-radius:50%;transform:rotate(3deg);}
+body[data-home-layout="candy"] .photo-strip{grid-template-columns:1fr 1fr 1fr}
+body[data-home-layout="candy"] .photo-strip img{height:185px;border-radius:38px;}
+body[data-home-layout="candy"] .arch-grid{grid-template-columns:1fr 1fr;grid-auto-rows:152px}
+body[data-home-layout="candy"] .arch .ph{border-radius:38px}
+body[data-home-layout="slash"]{background:repeating-linear-gradient(-55deg,rgba(220,38,38,.16) 0 14px,transparent 14px 34px),linear-gradient(180deg,#18181b,#450a0a 60%,#fef2f2 135%)}
+body[data-home-layout="slash"] .poster-title{order:5;text-align:right;transform:rotate(2.5deg);font-size:clamp(52px,16vw,88px);transform:rotate(2.5deg) skewX(-6deg);text-transform:uppercase}
+body[data-home-layout="slash"] .gradbar{order:1;margin:0 -16px;border-radius:0;transform:rotate(-2deg) skewX(-12deg)}
+body[data-home-layout="slash"] .topbar{order:2}
+body[data-home-layout="slash"] .cover{order:3;border-radius:4px;margin:8px -12px 0;background:#111;}
+body[data-home-layout="slash"] .cover-img{height:380px;border-radius:4px;clip-path:polygon(0 4%,100% 0,97% 96%,3% 100%);}
+body[data-home-layout="slash"] .cover-body{background:#111;color:#f5f5f5}
+body[data-home-layout="slash"] .prof-name{background:transparent;box-shadow:none;color:#fff}
+body[data-home-layout="slash"] .topbar{color:#f5f5f5}body[data-home-layout="slash"] footer,body[data-home-layout="slash"] .note{color:#e5e5e5}
+body[data-home-layout="slash"] .home-tabs{order:4;background:rgba(17,17,17,.94);border:1px solid var(--t-accent)}
+body[data-home-layout="slash"] .sheet{background:rgba(17,17,17,.94);color:#f5f5f5;border:1px solid var(--t-accent)}
+body[data-home-layout="slash"] .collage .members{background:rgba(17,17,17,.94);color:#f5f5f5;border:1px solid var(--t-accent)}
+body[data-home-layout="slash"] .member{color:#e5e5e5}
+body[data-home-layout="slash"] .avatar{border-radius:10px;transform:rotate(-4.0deg)}
+body[data-home-layout="slash"] .collage{grid-template-columns:.9fr 1.1fr;grid-template-areas:"badges photo" "badges photo" "members members" "strip strip"}
+body[data-home-layout="slash"] .collage .big-photo{width:108%;margin-left:0;transform:rotate(2deg)}
+body[data-home-layout="slash"] .collage .big-photo img{height:370px;border-radius:4px;clip-path:polygon(6% 0,100% 5%,93% 100%,0 94%);}
+body[data-home-layout="slash"] .collage .about-card{width:112%;margin:24px 0 0 -10%;border-radius:4px;transform:rotate(-2.5deg);background:#1c1917;}
+body[data-home-layout="slash"] .collage .about-card p{color:#fecaca}
+body[data-home-layout="slash"] .collage .badge{border-radius:6px;transform:skewX(-10deg)}
+body[data-home-layout="slash"] .member img{border-radius:10px;transform:rotate(2deg);}
+body[data-home-layout="slash"] .photo-strip{grid-template-columns:.8fr 1.3fr .8fr}
+body[data-home-layout="slash"] .photo-strip img{height:190px;border-radius:4px;clip-path:polygon(0 6%,100% 0,95% 100%,4% 95%);}
+body[data-home-layout="slash"] .arch-grid{grid-template-columns:1fr 1fr 1fr;grid-auto-rows:122px}
+body[data-home-layout="slash"] .arch .ph{border-radius:4px}
+body[data-home-layout="pirate"]{background:repeating-linear-gradient(55deg,rgba(245,158,11,.18) 0 12px,transparent 12px 32px),linear-gradient(180deg,#1c1917,#451a03 58%,#fffbeb 135%)}
+body[data-home-layout="pirate"] .poster-title{order:5;text-align:left;transform:rotate(-2.5deg);font-size:clamp(52px,16vw,88px);transform:rotate(-2.5deg) skewX(-6deg);text-transform:uppercase}
+body[data-home-layout="pirate"] .gradbar{order:1;margin:0 -16px;border-radius:0;transform:rotate(1.6deg) skewX(-12deg)}
+body[data-home-layout="pirate"] .topbar{order:2}
+body[data-home-layout="pirate"] .cover{order:3;border-radius:4px;margin:8px -12px 0;background:#111;}
+body[data-home-layout="pirate"] .cover-img{height:380px;border-radius:4px;clip-path:polygon(0 0,100% 4%,96% 100%,3% 95%);}
+body[data-home-layout="pirate"] .cover-body{background:#111;color:#f5f5f5}
+body[data-home-layout="pirate"] .prof-name{background:transparent;box-shadow:none;color:#fff}
+body[data-home-layout="pirate"] .topbar{color:#f5f5f5}body[data-home-layout="pirate"] footer,body[data-home-layout="pirate"] .note{color:#e5e5e5}
+body[data-home-layout="pirate"] .home-tabs{order:4;background:rgba(17,17,17,.94);border:1px solid var(--t-accent)}
+body[data-home-layout="pirate"] .sheet{background:rgba(17,17,17,.94);color:#f5f5f5;border:1px solid var(--t-accent)}
+body[data-home-layout="pirate"] .collage .members{background:rgba(17,17,17,.94);color:#f5f5f5;border:1px solid var(--t-accent)}
+body[data-home-layout="pirate"] .member{color:#e5e5e5}
+body[data-home-layout="pirate"] .avatar{border-radius:10px;transform:rotate(4.0deg)}
+body[data-home-layout="pirate"] .collage{grid-template-columns:1.1fr .9fr;grid-template-areas:"photo badges" "photo badges" "strip strip" "members members"}
+body[data-home-layout="pirate"] .collage .big-photo{width:108%;margin-left:-6%;transform:rotate(-2deg)}
+body[data-home-layout="pirate"] .collage .big-photo img{height:370px;border-radius:4px;clip-path:polygon(0 5%,94% 0,100% 95%,6% 100%);}
+body[data-home-layout="pirate"] .collage .about-card{width:112%;margin:24px 0 0 -10%;border-radius:4px;transform:rotate(2.5deg);background:#1c1917;}
+body[data-home-layout="pirate"] .collage .about-card p{color:#fde68a}
+body[data-home-layout="pirate"] .collage .badge{border-radius:6px;transform:skewX(-10deg)}
+body[data-home-layout="pirate"] .member img{border-radius:10px;transform:rotate(-2deg);}
+body[data-home-layout="pirate"] .photo-strip{grid-template-columns:1.3fr .8fr .8fr}
+body[data-home-layout="pirate"] .photo-strip img{height:190px;border-radius:4px;clip-path:polygon(0 0,100% 6%,95% 95%,4% 100%);}
+body[data-home-layout="pirate"] .arch-grid{grid-template-columns:1fr 1fr 1fr;grid-auto-rows:122px}
+body[data-home-layout="pirate"] .arch .ph{border-radius:4px}
+body[data-home-layout="elegant"]{background:radial-gradient(420px 300px at 90% 4%,rgba(249,168,212,.8),transparent 70%),radial-gradient(380px 280px at 4% 42%,rgba(221,214,254,.85),transparent 70%),linear-gradient(180deg,#fff7fb,#fdf2f8)}
+body[data-home-layout="elegant"] .poster-title{order:4;text-align:center;transform:rotate(0deg);font-size:clamp(52px,16vw,88px);font-style:italic;letter-spacing:.06em}
+body[data-home-layout="elegant"] .gradbar{order:2;border-radius:999px}
+body[data-home-layout="elegant"] .cover{order:3;border-radius:120px 120px 34px 34px;}
+body[data-home-layout="elegant"] .cover-img{height:360px;border-radius:120px 120px 34px 34px;}
+body[data-home-layout="elegant"] .avatar{border-radius:50%;transform:rotate(0.0deg)}
+body[data-home-layout="elegant"] .collage{grid-template-columns:1fr 1fr;grid-template-areas:"badges badges" "photo badges" "members members" "strip strip"}
+body[data-home-layout="elegant"] .collage .big-photo{width:104%;margin-left:0;transform:rotate(-1.5deg)}
+body[data-home-layout="elegant"] .collage .big-photo img{height:370px;border-radius:999px 999px 36px 36px;}
+body[data-home-layout="elegant"] .collage .about-card{width:100%;margin:0;border-radius:36px;transform:rotate(0deg);}
+body[data-home-layout="elegant"] .collage .badge{border-radius:50%;}
+body[data-home-layout="elegant"] .member img{border-radius:50%;transform:rotate(-1.5deg);}
+body[data-home-layout="elegant"] .photo-strip{grid-template-columns:1.2fr .9fr 1.2fr}
+body[data-home-layout="elegant"] .photo-strip img{height:200px;border-radius:999px 999px 28px 28px;}
+body[data-home-layout="elegant"] .arch-grid{grid-template-columns:1fr 1fr;grid-auto-rows:164px}
+body[data-home-layout="elegant"] .arch .ph{border-radius:999px 999px 28px 28px}
+body[data-home-layout="velvet"]{background:radial-gradient(420px 300px at 8% 6%,rgba(253,164,175,.85),transparent 70%),linear-gradient(180deg,#fff1f2,#fdf2f8)}
+body[data-home-layout="velvet"] .poster-title{order:4;text-align:center;transform:rotate(0deg);font-size:clamp(52px,16vw,88px);font-style:italic}
+body[data-home-layout="velvet"] .gradbar{order:2;border-radius:999px;transform:rotate(-.7deg)}
+body[data-home-layout="velvet"] .cover{order:3;border-radius:999px 999px 34px 34px;}
+body[data-home-layout="velvet"] .cover-img{height:360px;border-radius:999px 999px 34px 34px;}
+body[data-home-layout="velvet"] .avatar{border-radius:50%;transform:rotate(0.0deg)}
+body[data-home-layout="velvet"] .collage{grid-template-columns:.95fr 1.05fr;grid-template-areas:"photo badges" "badges badges" "strip strip" "members members"}
+body[data-home-layout="velvet"] .collage .big-photo{width:104%;margin-left:-4%;transform:rotate(1.5deg)}
+body[data-home-layout="velvet"] .collage .big-photo img{height:370px;border-radius:999px 999px 36px 36px;}
+body[data-home-layout="velvet"] .collage .about-card{width:112%;margin:24px 0 0 -10%;border-radius:36px;transform:rotate(0deg);}
+body[data-home-layout="velvet"] .collage .badge{border-radius:50%;}
+body[data-home-layout="velvet"] .member img{border-radius:50%;transform:rotate(1.5deg);}
+body[data-home-layout="velvet"] .photo-strip{grid-template-columns:.9fr 1.2fr .9fr}
+body[data-home-layout="velvet"] .photo-strip img{height:200px;border-radius:999px 999px 28px 28px;}
+body[data-home-layout="velvet"] .arch-grid{grid-template-columns:1fr 1fr;grid-auto-rows:164px}
+body[data-home-layout="velvet"] .arch .ph{border-radius:999px 999px 28px 28px}
+body[data-home-layout="darkmoon"]{background:radial-gradient(circle at 82% 6%,rgba(165,180,252,.5),transparent 34%),linear-gradient(180deg,#0b1026,#1e1b4b 55%,#eef2ff 135%)}
+body[data-home-layout="darkmoon"] .poster-title{order:2;text-align:right;transform:rotate(2deg);font-size:clamp(52px,16vw,88px);font-style:italic}
+body[data-home-layout="darkmoon"] .gradbar{order:3;border-radius:999px 12px 999px 12px;transform:rotate(-1deg)}
+body[data-home-layout="darkmoon"] .cover{order:3;border-radius:18px;margin:8px -12px 0;background:#111;}
+body[data-home-layout="darkmoon"] .cover-img{height:390px;border-radius:18px;clip-path:polygon(0 0,100% 4%,98% 100%,2% 95%);}
+body[data-home-layout="darkmoon"] .cover-body{background:#111;color:#f5f5f5}
+body[data-home-layout="darkmoon"] .prof-name{background:transparent;box-shadow:none;color:#fff}
+body[data-home-layout="darkmoon"] .topbar{color:#f5f5f5}body[data-home-layout="darkmoon"] footer,body[data-home-layout="darkmoon"] .note{color:#e5e5e5}
+body[data-home-layout="darkmoon"] .home-tabs{order:4;background:rgba(17,17,17,.94);border:1px solid var(--t-accent)}
+body[data-home-layout="darkmoon"] .sheet{background:rgba(17,17,17,.94);color:#f5f5f5;border:1px solid var(--t-accent)}
+body[data-home-layout="darkmoon"] .collage .members{background:rgba(17,17,17,.94);color:#f5f5f5;border:1px solid var(--t-accent)}
+body[data-home-layout="darkmoon"] .member{color:#e5e5e5}
+body[data-home-layout="darkmoon"] .avatar{border-radius:50%;transform:rotate(-3.2deg)}
+body[data-home-layout="darkmoon"] .collage{grid-template-columns:.92fr 1.08fr;grid-template-areas:"badges photo" "badges photo" "strip strip" "members members"}
+body[data-home-layout="darkmoon"] .collage .big-photo{width:108%;margin-left:0;transform:rotate(2deg)}
+body[data-home-layout="darkmoon"] .collage .big-photo img{height:380px;border-radius:999px 999px 20px 20px;}
+body[data-home-layout="darkmoon"] .collage .about-card{width:112%;margin:24px 0 0 -10%;border-radius:24px;transform:rotate(-2deg);background:linear-gradient(140deg,#1e1b4b,#312e81);}
+body[data-home-layout="darkmoon"] .collage .about-card p{color:#c7d2fe}
+body[data-home-layout="darkmoon"] .collage .badge{border-radius:50%;}
+body[data-home-layout="darkmoon"] .member img{border-radius:50%;transform:rotate(2deg);}
+body[data-home-layout="darkmoon"] .photo-strip{grid-template-columns:.85fr 1.25fr .85fr}
+body[data-home-layout="darkmoon"] .photo-strip img{height:195px;border-radius:999px 999px 18px 18px;}
+body[data-home-layout="darkmoon"] .arch-grid{grid-template-columns:1fr 1fr 1fr;grid-auto-rows:124px}
+body[data-home-layout="darkmoon"] .arch .ph{border-radius:999px 999px 18px 18px}
+body[data-home-layout="dream"]{background:radial-gradient(380px 280px at 10% 8%,rgba(125,211,252,.85),transparent 70%),radial-gradient(420px 320px at 92% 36%,rgba(216,180,254,.85),transparent 70%),linear-gradient(180deg,#f0f9ff,#fdf4ff)}
+body[data-home-layout="dream"] .poster-title{order:2;text-align:left;transform:rotate(-3deg);font-size:clamp(52px,16vw,88px);font-style:italic}
+body[data-home-layout="dream"] .gradbar{order:3;border-radius:999px 16px 999px 16px;transform:rotate(1.2deg)}
+body[data-home-layout="dream"] .cover{order:3;border-radius:56px 28px 60px 30px;}
+body[data-home-layout="dream"] .cover-img{height:340px;border-radius:56px 28px 60px 30px;}
+body[data-home-layout="dream"] .avatar{border-radius:46% 54% 52% 48%/42% 46% 54% 58%;transform:rotate(4.800000000000001deg)}
+body[data-home-layout="dream"] .collage{grid-template-columns:1.08fr .92fr;grid-template-areas:"photo badges" "photo badges" "members members" "strip strip"}
+body[data-home-layout="dream"] .collage .big-photo{width:112%;margin-left:-10%;transform:rotate(-3deg)}
+body[data-home-layout="dream"] .collage .big-photo img{height:380px;border-radius:48% 52% 55% 45%/36% 40% 60% 64%;}
+body[data-home-layout="dream"] .collage .about-card{width:112%;margin:24px 0 0 -10%;border-radius:36px 20px 40px 22px;transform:rotate(2.5deg);}
+body[data-home-layout="dream"] .collage .badge{border-radius:50%;}
+body[data-home-layout="dream"] .member img{border-radius:46% 54% 52% 48%/42% 46% 54% 58%;transform:rotate(-3deg);}
+body[data-home-layout="dream"] .photo-strip{grid-template-columns:1.25fr .85fr 1fr}
+body[data-home-layout="dream"] .photo-strip img{height:195px;border-radius:34px 18px 38px 20px;}
+body[data-home-layout="dream"] .arch-grid{grid-template-columns:1fr 1fr;grid-auto-rows:156px}
+body[data-home-layout="dream"] .arch .ph{border-radius:34px 18px 38px 20px}
+body[data-home-layout="y2k"]{background:repeating-linear-gradient(0deg,rgba(59,130,246,.10) 0 2px,transparent 2px 30px),linear-gradient(180deg,#dbeafe,#fce7f3)}
+body[data-home-layout="y2k"] .poster-title{order:5;text-align:left;transform:rotate(-2deg);font-size:clamp(52px,16vw,88px);text-transform:lowercase}
+body[data-home-layout="y2k"] .gradbar{order:2;border-radius:14px;transform:rotate(.7deg)}
+body[data-home-layout="y2k"] .cover{order:3;border-radius:22px;}
+body[data-home-layout="y2k"] .cover-img{height:350px;border-radius:22px;}
+body[data-home-layout="y2k"] .avatar{border-radius:26px;transform:rotate(3.2deg)}
+body[data-home-layout="y2k"] .collage{grid-template-columns:1fr 1fr;grid-template-areas:"photo badges" "badges badges" "members members" "strip strip"}
+body[data-home-layout="y2k"] .collage .big-photo{width:108%;margin-left:-6%;transform:rotate(-2.5deg)}
+body[data-home-layout="y2k"] .collage .big-photo img{height:340px;border-radius:26px;}
+body[data-home-layout="y2k"] .collage .about-card{width:100%;margin:0;border-radius:22px;transform:rotate(1deg);background:#ffffff;}
+body[data-home-layout="y2k"] .collage .about-card p{color:#1e3a8a}
+body[data-home-layout="y2k"] .collage .badge{border-radius:22px;background:#dbeafe;color:#1d4ed8}
+body[data-home-layout="y2k"] .member img{border-radius:26px;transform:rotate(-2.5deg);}
+body[data-home-layout="y2k"] .photo-strip{grid-template-columns:1fr 1fr 1fr}
+body[data-home-layout="y2k"] .photo-strip img{height:175px;border-radius:24px;}
+body[data-home-layout="y2k"] .arch-grid{grid-template-columns:1fr 1fr 1fr;grid-auto-rows:120px}
+body[data-home-layout="y2k"] .arch .ph{border-radius:24px}
+body[data-home-layout="mono"]{background:repeating-linear-gradient(90deg,rgba(0,0,0,.06) 0 1px,transparent 1px 36px),linear-gradient(180deg,#fafafa,#e5e5e5)}
+body[data-home-layout="mono"] .poster-title{order:2;text-align:left;transform:rotate(0deg);font-size:clamp(52px,16vw,88px);letter-spacing:.22em;color:#111;text-shadow:4px 4px 0 #a3a3a3;text-transform:uppercase}
+body[data-home-layout="mono"] .gradbar{order:3;border-radius:0;background:#111}
+body[data-home-layout="mono"] .cover{order:3;border-radius:0;margin:8px -12px 0;}
+body[data-home-layout="mono"] .cover-img{height:390px;border-radius:0;filter:saturate(.4);}
+body[data-home-layout="mono"] .avatar{border-radius:0;transform:rotate(0.0deg)}
+body[data-home-layout="mono"] .collage{grid-template-columns:.9fr 1.1fr;grid-template-areas:"badges photo" "badges photo" "members members" "strip strip"}
+body[data-home-layout="mono"] .collage .big-photo{width:106%;margin-left:0;transform:rotate(0deg)}
+body[data-home-layout="mono"] .collage .big-photo img{height:380px;border-radius:0;filter:saturate(.4);}
+body[data-home-layout="mono"] .collage .about-card{width:112%;margin:24px 0 0 -10%;border-radius:0;transform:rotate(0deg);background:#111111;}
+body[data-home-layout="mono"] .collage .about-card p{color:#e5e5e5}
+body[data-home-layout="mono"] .collage .badge{border-radius:0;background:#fff;border:2px solid #111;color:#111;transform:none}
+body[data-home-layout="mono"] .member img{border-radius:0;transform:rotate(0deg);filter:grayscale(.35);}
+body[data-home-layout="mono"] .photo-strip{grid-template-columns:1.3fr .85fr .85fr}
+body[data-home-layout="mono"] .photo-strip img{height:190px;border-radius:0;filter:saturate(.4);}
+body[data-home-layout="mono"] .arch-grid{grid-template-columns:1fr 1fr;grid-auto-rows:158px}
+body[data-home-layout="mono"] .arch .ph{border-radius:0}
+body[data-home-layout="fresh"]{background:radial-gradient(circle at 12% 10%,rgba(252,211,77,.75),transparent 40%),linear-gradient(180deg,#fffbeb,#ffedd5)}
+body[data-home-layout="fresh"] .poster-title{order:4;text-align:center;transform:rotate(-1.5deg);font-size:clamp(52px,16vw,88px);}
+body[data-home-layout="fresh"] .gradbar{order:2;border-radius:999px;transform:rotate(-.8deg)}
+body[data-home-layout="fresh"] .cover{order:3;border-radius:34px;}
+body[data-home-layout="fresh"] .cover-img{height:340px;border-radius:34px;}
+body[data-home-layout="fresh"] .avatar{border-radius:30px;transform:rotate(2.4000000000000004deg)}
+body[data-home-layout="fresh"] .collage{grid-template-columns:1.1fr .9fr;grid-template-areas:"photo badges" "photo badges" "strip strip" "members members"}
+body[data-home-layout="fresh"] .collage .big-photo{width:108%;margin-left:-6%;transform:rotate(-2deg)}
+body[data-home-layout="fresh"] .collage .big-photo img{height:370px;border-radius:34px;}
+body[data-home-layout="fresh"] .collage .about-card{width:112%;margin:24px 0 0 -10%;border-radius:30px;transform:rotate(2deg);}
+body[data-home-layout="fresh"] .collage .badge{border-radius:26px;}
+body[data-home-layout="fresh"] .member img{border-radius:28px;transform:rotate(-2deg);}
+body[data-home-layout="fresh"] .photo-strip{grid-template-columns:1fr 1.2fr 1fr}
+body[data-home-layout="fresh"] .photo-strip img{height:190px;border-radius:30px;}
+body[data-home-layout="fresh"] .arch-grid{grid-template-columns:1fr 1fr 1fr;grid-auto-rows:128px}
+body[data-home-layout="fresh"] .arch .ph{border-radius:30px}
+body[data-home-layout="bloom"]{background:radial-gradient(circle at 88% 8%,rgba(125,211,252,.8),transparent 42%),linear-gradient(180deg,#f0f9ff,#e0f2fe)}
+body[data-home-layout="bloom"] .poster-title{order:4;text-align:center;transform:rotate(1.5deg);font-size:clamp(52px,16vw,88px);}
+body[data-home-layout="bloom"] .gradbar{order:2;border-radius:999px;transform:rotate(.8deg)}
+body[data-home-layout="bloom"] .cover{order:3;border-radius:34px;}
+body[data-home-layout="bloom"] .cover-img{height:340px;border-radius:34px;}
+body[data-home-layout="bloom"] .avatar{border-radius:30px;transform:rotate(-2.4000000000000004deg)}
+body[data-home-layout="bloom"] .collage{grid-template-columns:.9fr 1.1fr;grid-template-areas:"badges photo" "badges photo" "members members" "strip strip"}
+body[data-home-layout="bloom"] .collage .big-photo{width:108%;margin-left:0;transform:rotate(2deg)}
+body[data-home-layout="bloom"] .collage .big-photo img{height:370px;border-radius:34px;}
+body[data-home-layout="bloom"] .collage .about-card{width:112%;margin:24px 0 0 -10%;border-radius:30px;transform:rotate(-2deg);}
+body[data-home-layout="bloom"] .collage .badge{border-radius:26px;}
+body[data-home-layout="bloom"] .member img{border-radius:28px;transform:rotate(2deg);}
+body[data-home-layout="bloom"] .photo-strip{grid-template-columns:1.2fr 1fr 1fr}
+body[data-home-layout="bloom"] .photo-strip img{height:190px;border-radius:30px;}
+body[data-home-layout="bloom"] .arch-grid{grid-template-columns:1fr 1fr 1fr;grid-auto-rows:128px}
+body[data-home-layout="bloom"] .arch .ph{border-radius:30px}
+body[data-home-layout="neon"]{background:repeating-linear-gradient(45deg,rgba(74,222,128,.14) 0 10px,transparent 10px 28px),linear-gradient(180deg,#052e16,#14532d 55%,#f0fdf4 135%)}
+body[data-home-layout="neon"] .poster-title{order:5;text-align:right;transform:rotate(2deg);font-size:clamp(52px,16vw,88px);transform:rotate(2deg) skewX(-6deg);text-transform:uppercase}
+body[data-home-layout="neon"] .gradbar{order:1;margin:0 -14px;border-radius:0;transform:skewX(-8deg);background:linear-gradient(90deg,#052e16,#22c55e,#a3e635)}
+body[data-home-layout="neon"] .topbar{order:2}
+body[data-home-layout="neon"] .cover{order:3;border-radius:10px;margin:8px -12px 0;background:#111;}
+body[data-home-layout="neon"] .cover-img{height:380px;border-radius:10px;clip-path:polygon(0 3%,100% 0,97% 100%,2% 96%);}
+body[data-home-layout="neon"] .cover-body{background:#111;color:#f5f5f5}
+body[data-home-layout="neon"] .prof-name{background:transparent;box-shadow:none;color:#fff}
+body[data-home-layout="neon"] .topbar{color:#f5f5f5}body[data-home-layout="neon"] footer,body[data-home-layout="neon"] .note{color:#e5e5e5}
+body[data-home-layout="neon"] .home-tabs{order:4;background:rgba(17,17,17,.94);border:1px solid var(--t-accent)}
+body[data-home-layout="neon"] .sheet{background:rgba(17,17,17,.94);color:#f5f5f5;border:1px solid var(--t-accent)}
+body[data-home-layout="neon"] .collage .members{background:rgba(17,17,17,.94);color:#f5f5f5;border:1px solid var(--t-accent)}
+body[data-home-layout="neon"] .member{color:#e5e5e5}
+body[data-home-layout="neon"] .avatar{border-radius:16px;transform:rotate(-3.2deg)}
+body[data-home-layout="neon"] .collage{grid-template-columns:.92fr 1.08fr;grid-template-areas:"badges photo" "badges photo" "members members" "strip strip"}
+body[data-home-layout="neon"] .collage .big-photo{width:108%;margin-left:0;transform:rotate(1.8deg)}
+body[data-home-layout="neon"] .collage .big-photo img{height:370px;border-radius:10px;clip-path:polygon(5% 0,100% 4%,95% 100%,0 95%);}
+body[data-home-layout="neon"] .collage .about-card{width:112%;margin:24px 0 0 -10%;border-radius:12px;transform:rotate(-2deg);background:#052e16;}
+body[data-home-layout="neon"] .collage .about-card p{color:#bbf7d0}
+body[data-home-layout="neon"] .collage .badge{border-radius:12px;}
+body[data-home-layout="neon"] .member img{border-radius:14px;transform:rotate(1.8deg);}
+body[data-home-layout="neon"] .photo-strip{grid-template-columns:.8fr 1.3fr .8fr}
+body[data-home-layout="neon"] .photo-strip img{height:190px;border-radius:10px;clip-path:polygon(0 5%,100% 0,96% 100%,3% 96%);}
+body[data-home-layout="neon"] .arch-grid{grid-template-columns:1fr 1fr 1fr;grid-auto-rows:122px}
+body[data-home-layout="neon"] .arch .ph{border-radius:10px}
+body[data-home-layout="silver"]{background:repeating-linear-gradient(90deg,rgba(100,116,139,.10) 0 1px,transparent 1px 40px),linear-gradient(180deg,#f8fafc,#e2e8f0)}
+body[data-home-layout="silver"] .poster-title{order:4;text-align:center;transform:rotate(0deg);font-size:clamp(52px,16vw,88px);letter-spacing:.34em;text-transform:uppercase}
+body[data-home-layout="silver"] .gradbar{order:2;border-radius:999px;background:linear-gradient(90deg,#64748b,#cbd5e1,#64748b)}
+body[data-home-layout="silver"] .cover{order:3;border-radius:20px;}
+body[data-home-layout="silver"] .cover-img{height:360px;border-radius:20px;filter:saturate(.4);}
+body[data-home-layout="silver"] .avatar{border-radius:50%;transform:rotate(0.0deg)}
+body[data-home-layout="silver"] .collage{grid-template-columns:1fr 1fr;grid-template-areas:"badges badges" "badges photo" "members members" "strip strip"}
+body[data-home-layout="silver"] .collage .big-photo{width:104%;margin-left:0;transform:rotate(1.5deg)}
+body[data-home-layout="silver"] .collage .big-photo img{height:360px;border-radius:50% 50% 22px 22px;filter:saturate(.4);}
+body[data-home-layout="silver"] .collage .about-card{width:100%;margin:0;border-radius:24px;transform:rotate(0deg);background:linear-gradient(135deg,#e2e8f0,#f8fafc);}
+body[data-home-layout="silver"] .collage .about-card p{color:#475569}
+body[data-home-layout="silver"] .collage .badge{border-radius:50%;background:#e2e8f0;color:#475569}
+body[data-home-layout="silver"] .member img{border-radius:50%;transform:rotate(1.5deg);filter:grayscale(.35);}
+body[data-home-layout="silver"] .photo-strip{grid-template-columns:1fr 1.2fr 1fr}
+body[data-home-layout="silver"] .photo-strip img{height:195px;border-radius:999px 999px 20px 20px;filter:saturate(.4);}
+body[data-home-layout="silver"] .arch-grid{grid-template-columns:1fr 1fr;grid-auto-rows:160px}
+body[data-home-layout="silver"] .arch .ph{border-radius:999px 999px 20px 20px}
+body[data-home-layout="crown"]{background:radial-gradient(400px 300px at 90% 8%,rgba(196,181,253,.85),transparent 70%),linear-gradient(180deg,#f5f3ff,#fdf2f8)}
+body[data-home-layout="crown"] .poster-title{order:2;text-align:center;transform:rotate(-2deg);font-size:clamp(52px,16vw,88px);}
+body[data-home-layout="crown"] .gradbar{order:3;border-radius:999px;transform:rotate(1deg)}
+body[data-home-layout="crown"] .cover{order:3;border-radius:30px 30px 90px 90px;}
+body[data-home-layout="crown"] .cover-img{height:350px;border-radius:30px 30px 90px 90px;}
+body[data-home-layout="crown"] .avatar{border-radius:24px;transform:rotate(3.2deg)}
+body[data-home-layout="crown"] .collage{grid-template-columns:1.08fr .92fr;grid-template-areas:"photo badges" "photo badges" "members members" "strip strip"}
+body[data-home-layout="crown"] .collage .big-photo{width:110%;margin-left:-8%;transform:rotate(-2.5deg)}
+body[data-home-layout="crown"] .collage .big-photo img{height:380px;border-radius:28px 28px 110px 110px;}
+body[data-home-layout="crown"] .collage .about-card{width:112%;margin:24px 0 0 -10%;border-radius:28px;transform:rotate(2deg);}
+body[data-home-layout="crown"] .collage .badge{border-radius:24px;}
+body[data-home-layout="crown"] .member img{border-radius:24px;transform:rotate(-2.5deg);}
+body[data-home-layout="crown"] .photo-strip{grid-template-columns:1.25fr .85fr 1fr}
+body[data-home-layout="crown"] .photo-strip img{height:195px;border-radius:24px 24px 80px 80px;}
+body[data-home-layout="crown"] .arch-grid{grid-template-columns:1fr 1fr;grid-auto-rows:154px}
+body[data-home-layout="crown"] .arch .ph{border-radius:24px 24px 80px 80px}
+body[data-home-layout="midzy"]{background:repeating-linear-gradient(-45deg,rgba(236,72,153,.12) 0 12px,transparent 12px 30px),linear-gradient(180deg,#fdf2f8,#ffffff)}
+body[data-home-layout="midzy"] .poster-title{order:2;text-align:center;transform:rotate(2deg);font-size:clamp(52px,16vw,88px);text-transform:uppercase}
+body[data-home-layout="midzy"] .gradbar{order:3;border-radius:999px;transform:rotate(-1deg)}
+body[data-home-layout="midzy"] .cover{order:3;border-radius:30px 30px 90px 90px;}
+body[data-home-layout="midzy"] .cover-img{height:350px;border-radius:30px 30px 90px 90px;}
+body[data-home-layout="midzy"] .avatar{border-radius:24px;transform:rotate(-3.2deg)}
+body[data-home-layout="midzy"] .collage{grid-template-columns:.9fr 1.1fr;grid-template-areas:"badges photo" "badges photo" "strip strip" "members members"}
+body[data-home-layout="midzy"] .collage .big-photo{width:108%;margin-left:0;transform:rotate(2.5deg)}
+body[data-home-layout="midzy"] .collage .big-photo img{height:380px;border-radius:28px 28px 110px 110px;}
+body[data-home-layout="midzy"] .collage .about-card{width:112%;margin:24px 0 0 -10%;border-radius:28px;transform:rotate(-2deg);}
+body[data-home-layout="midzy"] .collage .badge{border-radius:24px;}
+body[data-home-layout="midzy"] .member img{border-radius:24px;transform:rotate(2.5deg);}
+body[data-home-layout="midzy"] .photo-strip{grid-template-columns:.85fr 1.25fr 1fr}
+body[data-home-layout="midzy"] .photo-strip img{height:195px;border-radius:24px 24px 80px 80px;}
+body[data-home-layout="midzy"] .arch-grid{grid-template-columns:1fr 1fr;grid-auto-rows:154px}
+body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
 
   @media (max-width:400px){
-    body[data-layout] .collage .big-photo img{height:300px}
-    body[data-layout] .cover-img{height:310px}
-    body[data-layout] .poster-title{font-size:50px}
+    body[data-home-layout] .collage .big-photo img{height:300px}
+    body[data-home-layout] .cover-img{height:310px}
+    body[data-home-layout] .poster-title{font-size:50px}
     .member{width:76px}.member img{width:72px;height:72px}
   }
 
@@ -926,7 +926,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
   .goods-hit .add{display:block;text-align:center;font-size:11px;font-weight:800;color:#db2777;margin-top:6px}
   .goods-thumb{width:56px;height:56px;object-fit:cover;border-radius:12px;flex:none;background:#f3e8ff}
   .pc-hit{background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px;text-align:left;box-shadow:0 6px 16px rgba(60,30,90,.14)}
-  .pc-hit img{width:100%;max-width:100%;height:auto;aspect-ratio:55/85;object-fit:cover;object-position:50% 15%;border-radius:10px;display:block;background:#faf5ff}
+  .pc-hit img{width:100%;max-width:100%;height:auto;aspect-ratio:55/85;object-fit:cover;object-position:50% 20%;border-radius:10px;display:block;background:#faf5ff}
   .pc-series{display:block;width:fit-content;max-width:100%;box-sizing:border-box;background:linear-gradient(90deg,var(--t-accent,#ec4899),var(--t-accent2,#a855f7));color:#fff;border-radius:999px;padding:2px 8px;font-size:10px;font-weight:900;margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .pc-hit b{font-size:10px;line-height:1.4;margin-top:4px;color:var(--muted);overflow-wrap:anywhere;word-break:break-word;
     display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -945,7 +945,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
   .mypc-filebtn{flex:1 1 0;min-width:0;margin:0;text-align:center;background:#fff;border:1.5px dashed var(--t-accent-soft,#f9a8d4);
     color:var(--t-accent,#db2777);border-radius:999px;padding:13px 4px;font-size:13.5px;font-weight:900;cursor:pointer;letter-spacing:0}
   .mypc-filebtn:active{transform:scale(.985)}
-  .mypc-preview{display:none;width:132px;max-width:60%;aspect-ratio:55/85;object-fit:cover;object-position:50% 15%;
+  .mypc-preview{display:none;width:132px;max-width:60%;aspect-ratio:55/85;object-fit:cover;object-position:50% 20%;
     border-radius:12px;margin:2px auto;box-shadow:0 10px 24px rgba(60,30,90,.22);transform:rotate(-2deg);background:#faf5ff}
   .mypc-preview.on{display:block}
   .mypc-status{display:flex;gap:6px;margin:2px 0}
@@ -1037,25 +1037,87 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
      縦長すぎる枠を緩めて写真比率に近づけ、横方向の顔切れ
      （特にグループ写真の端のメンバー）を減らす */
   img{object-fit:cover !important}
-  .avatar,.member img,.collage .member img,.oshi-hero img,.oshi-sw img,.artist-result img{object-position:50% 15% !important}
-  .arch .ph img,.photo-strip img,.idcard img{object-position:50% 18% !important}
-  .collage .big-photo img{object-position:50% 18% !important;height:270px !important;max-height:270px !important}
-  .cover-img{background-size:cover !important;background-position:50% 18% !important;height:300px !important}
+  /* 人物（アーティスト/メンバー）枠は全て cover + 50% 20% で顔切れ防止 */
+  .avatar,.member img,.collage .member img,.oshi-hero img,.oshi-sw img,.artist-result img,
+  .arch .ph img,.photo-strip img,.idcard img,.collage .big-photo img{
+    object-fit:cover !important;object-position:50% 20% !important}
+  .collage .big-photo img{height:270px !important;max-height:270px !important}
+  .cover-img{background-size:cover !important;background-position:50% 20% !important;height:300px !important}
+  /* 横長集合写真（naturalWidth/naturalHeight>=1.3）のみ contain + 50% 35% + ぼかし背景。
+     端のメンバーを切らないための例外で、JSが比率判定して .wide-person を付ける */
+  img.wide-person{object-fit:contain !important;object-position:50% 35% !important;background:transparent !important}
+  .has-wide-bg{position:relative;overflow:hidden}
+  .has-wide-bg::before{content:"";position:absolute;inset:-14px;z-index:0;
+    background-image:var(--person-bg);background-size:cover;background-position:50% 35%;
+    filter:blur(18px) brightness(.85)}
+  .has-wide-bg>img{position:relative;z-index:1}
+  .has-wide-bg>.tag,.has-wide-bg>.heart,.has-wide-bg>.cover-sticker{z-index:2}
+  .cover-img.wide-cover{background-size:contain !important;background-position:50% 35% !important;background-repeat:no-repeat !important}
+  .cover-img.wide-cover::before{content:"";position:absolute;inset:-14px;z-index:0;
+    background-image:var(--person-bg);background-size:cover;background-position:50% 35%;
+    filter:blur(18px) brightness(.85)}
+  .cover-img.wide-cover>*{position:relative;z-index:1}
+  img.person-placeholder{object-fit:cover !important;object-position:50% 20% !important}
   .photo-strip img{height:142px !important}
   .arch-grid{grid-auto-rows:142px !important}
   /* 推し活カレンダーのカードは横2列ぶんの全幅なのに高さ1行で
      パノラマ枠になり、顔の上下が切れていた。2行ぶんの高さにして
      写真比率に近づけ、枠いっぱいcoverのまま顔が収まるようにする */
   .arch[data-go="life:cal"]{grid-row:span 2 !important}
-  .arch[data-go="life:cal"] .ph img{object-fit:cover !important;object-position:50% 12% !important}
-  .pc-hit img{object-fit:cover !important;object-position:50% 15% !important;background:none !important}
-  .goods-hit img,.goods-thumb{object-position:50% 18% !important}
+  .arch[data-go="life:cal"] .ph img{object-fit:cover !important;object-position:50% 20% !important}
+  .pc-hit img{object-fit:cover !important;object-position:50% 20% !important;background:none !important}
+  .goods-hit img,.goods-thumb{object-position:50% 20% !important}
   @media (max-width:400px){
     .collage .big-photo img{height:250px !important;max-height:250px !important}
     .cover-img{height:280px !important}
     .photo-strip img{height:132px !important}
     .arch-grid{grid-auto-rows:132px !important}
   }
+
+  /* ===== artist detail theme system (4 layouts) ===== */
+  #oshiDetail{background-image:var(--bg-pattern,none);background-color:var(--bg-surface,#fff7fb);color:var(--ink-primary,#2b2430);border-radius:var(--radius-card,24px);padding:18px 14px 22px;margin:0 -4px}
+  #oshiDetail .oshi-name{font-family:var(--font-display,inherit);color:var(--ink-primary,#2b2430)}
+  #oshiDetail .oshi-sec-title{font-family:var(--font-display,inherit);color:var(--accent,#9333ea)}
+  #oshiDetail .chip{border-radius:var(--radius-card,24px)}
+  #oshiDetail>div[id^="oshiSec"]{background:var(--bg-card,#fff);border:var(--card-border,1px solid rgba(0,0,0,.08));border-radius:var(--radius-card,24px);box-shadow:var(--card-shadow,none);backdrop-filter:var(--card-backdrop,none);-webkit-backdrop-filter:var(--card-backdrop,none);padding:4px 14px 14px;margin-top:14px}
+  #oshiDetail .mv-row{border-bottom:1px solid var(--card-line,rgba(0,0,0,.08))}
+  #oshiDetail .album-item img{border-radius:var(--radius-card,24px)}
+  /* editorial: left tall visual, right big serif title, radius 0, hairlines */
+  body[data-layout="editorial"] #oshiDetail{padding:22px 18px}
+  body[data-layout="editorial"] #oshiDetail .oshi-hero{display:grid;grid-template-columns:42% 58%;column-gap:16px;text-align:left;align-items:start}
+  body[data-layout="editorial"] #oshiDetail .oshi-hero img{grid-row:1/4;width:100%;height:230px;border-radius:0;box-shadow:none}
+  body[data-layout="editorial"] #oshiDetail .oshi-name{font-size:34px;line-height:1.15;font-weight:600;margin-top:6px}
+  body[data-layout="editorial"] #oshiDetail .oshi-sub{border-top:1px solid var(--accent);padding-top:8px;margin-top:10px;letter-spacing:.14em}
+  body[data-layout="editorial"] #oshiDetail .oshi-actions{justify-content:flex-start}
+  body[data-layout="editorial"] #oshiDetail .grid{grid-template-columns:1fr 1fr !important}
+  body[data-layout="editorial"] #oshiDetail .oshi-sec-title{font-size:17px;border-bottom:1px solid var(--accent);padding-bottom:6px;letter-spacing:.08em}
+  /* y2k_cyber: full-width banner + mono status bar, sharp borders, skewed tags */
+  body[data-layout="y2k_cyber"] #oshiDetail{border:2px solid var(--accent)}
+  body[data-layout="y2k_cyber"] #oshiDetail .oshi-hero{text-align:left}
+  body[data-layout="y2k_cyber"] #oshiDetail .oshi-hero img{width:100%;height:190px;border-radius:8px;box-shadow:6px 6px 0 var(--accent)}
+  body[data-layout="y2k_cyber"] #oshiDetail .oshi-name{font-size:30px;text-transform:uppercase;letter-spacing:.1em;margin-top:14px}
+  body[data-layout="y2k_cyber"] #oshiDetail .oshi-sub{background:var(--accent);color:#fff;font-family:ui-monospace,Menlo,monospace;padding:5px 10px;display:inline-block;transform:skewX(-8deg);margin-top:8px}
+  body[data-layout="y2k_cyber"] #oshiDetail .oshi-actions{justify-content:flex-start}
+  body[data-layout="y2k_cyber"] #oshiDetail .grid{grid-template-columns:1fr 1fr !important}
+  body[data-layout="y2k_cyber"] #oshiDetail .grid .chip{transform:skewX(-6deg);border:1.5px solid var(--accent);font-family:ui-monospace,Menlo,monospace}
+  body[data-layout="y2k_cyber"] #oshiDetail .oshi-sec-title{text-transform:uppercase;letter-spacing:.18em}
+  /* zine_scrap: tilted polaroid, tape labels, round bold */
+  body[data-layout="zine_scrap"] #oshiDetail .oshi-hero{text-align:center}
+  body[data-layout="zine_scrap"] #oshiDetail .oshi-hero img{width:190px;height:220px;border-radius:6px;background:#fff;padding:8px 8px 26px;box-shadow:0 14px 28px rgba(0,0,0,.18);transform:rotate(-1.5deg)}
+  body[data-layout="zine_scrap"] #oshiDetail .oshi-name{font-size:30px;font-weight:900;transform:rotate(1deg);margin-top:12px}
+  body[data-layout="zine_scrap"] #oshiDetail .oshi-sub{display:inline-block;background:var(--accent);color:#fff;padding:3px 14px;transform:rotate(-1deg);margin-top:8px}
+  body[data-layout="zine_scrap"] #oshiDetail .grid .chip:nth-child(odd){transform:rotate(-1.2deg)}
+  body[data-layout="zine_scrap"] #oshiDetail .grid .chip:nth-child(even){transform:rotate(1.2deg)}
+  body[data-layout="zine_scrap"] #oshiDetail>div[id^="oshiSec"]:nth-of-type(odd){transform:rotate(-.4deg)}
+  body[data-layout="zine_scrap"] #oshiDetail>div[id^="oshiSec"]:nth-of-type(even){transform:rotate(.4deg)}
+  /* minimal_stage: dark spotlight, centered typography */
+  body[data-layout="minimal_stage"] #oshiDetail{background-image:radial-gradient(ellipse 90% 340px at 50% 0%,var(--stage-glow,rgba(255,255,255,.28)),transparent 70%),var(--bg-pattern,none)}
+  body[data-layout="minimal_stage"] #oshiDetail .oshi-hero{text-align:center;padding-top:10px}
+  body[data-layout="minimal_stage"] #oshiDetail .oshi-hero img{width:170px;height:170px;border-radius:50%;box-shadow:0 0 0 2px var(--accent),0 0 60px var(--stage-glow,rgba(255,255,255,.35))}
+  body[data-layout="minimal_stage"] #oshiDetail .oshi-name{font-size:36px;letter-spacing:.06em;margin-top:16px}
+  body[data-layout="minimal_stage"] #oshiDetail .oshi-sub{letter-spacing:.3em;text-transform:uppercase;font-size:11px}
+  body[data-layout="minimal_stage"] #oshiDetail .grid{grid-template-columns:1fr 1fr !important}
+  body[data-layout="minimal_stage"] #oshiDetail .oshi-sec-title{text-align:center;letter-spacing:.22em}
 </style>
 </head>
 <body>
@@ -1305,32 +1367,104 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
   var playingKey = "";
   var playingBtn = null;
   function $(id){ return document.getElementById(id); }
-  function hiRes(u){
-    if(!u) return u;
-    return String(u).replace(/\\/(56|120|250|500)x\\1-/, "/1000x1000-");
+  // ===== アーティスト/メンバー画像の厳格ルール =====
+  // 画像URLはDeezer APIのアーティストオブジェクトの picture_xl / picture_big のみ。
+  // small/mediumサイズ、外部画像検索、固定キャッシュの旧写真、推測URL書き換えは使わない。
+  // 完全一致しない/メンバー単体がAPIに無い/低解像度/読込失敗は、グループカラー+イニシャルのプレースホルダー。
+  function deezerPicOfKind(u, kind){
+    u = String(u || "");
+    var prefix = "https://cdn-images.dzcdn.net/images/" + kind + "/";
+    if(u.indexOf(prefix) !== 0) return "";
+    var rest = u.slice(prefix.length).split("/");
+    if(rest.length < 2 || !/^[a-f0-9]+$/.test(rest[0])) return "";
+    if(rest[1].indexOf("1000x1000-") !== 0 && rest[1].indexOf("500x500-") !== 0) return "";
+    return u;
   }
-  // 同一画像の重複排除キー（URL違い・サイズ違い・再投稿でも元ファイル名/ハッシュで判定）
-  function imgKeysOf(u, title){
-    var keys = [];
-    var s = String(u || "");
-    if(s){
-      keys.push("u:" + s.split("?")[0].toLowerCase());
-      var dz = s.match(/dzcdn\\.net\\/images\\/(?:artist|album)\\/([a-f0-9]{16,})/i);
-      if(dz) keys.push("dz:" + dz[1].toLowerCase());
-      if(s.indexOf("bing.net/th") !== -1){
-        var bm = s.match(/[?&]id=([^&]+)/);
-        if(bm){ try { keys.push("bing:" + decodeURIComponent(bm[1]).toLowerCase()); } catch(e){} }
-      }
-      var tail = s.split("?")[0].split("/").pop() || "";
-      try { tail = decodeURIComponent(tail); } catch(e){}
-      tail = tail.toLowerCase();
-      if(tail.length >= 8 && tail !== "media" && tail !== "img" && tail !== "crawler"){
-        keys.push("file:" + tail.replace(/\\.(jpe?g|png|webp|gif)$/, "").replace(/[-_](\\d{2,4}x\\d{2,4}|\\d{3,4})$/, ""));
-      }
+  function deezerArtistPic(u){ return deezerPicOfKind(u, "artist"); }
+  function deezerCoverPic(u){ return deezerPicOfKind(u, "cover"); }
+  // 旧hiResの置き換え: サイズ書き換え（推測URL）はせず、xl/big相当だけをそのまま通す
+  function hiRes(u){ return deezerArtistPic(u) || deezerCoverPic(u); }
+  function personInitial(name){
+    var t = String(name || "").trim();
+    for(var i=0;i<t.length;i++){
+      var c = t.charAt(i);
+      if(/[A-Za-z0-9]/.test(c)) return c.toUpperCase();
     }
-    var t = String(title || "").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9]+/g, "");
-    if(t.length >= 12 && !/photo\\d+$/.test(t)) keys.push("title:" + t);
-    return keys;
+    return t ? t.charAt(0) : "✦";
+  }
+  function personPlaceholder(name, themeKey){
+    var t = (typeof THEMES !== "undefined" && themeKey && THEMES[themeKey]) ? THEMES[themeKey] : null;
+    var c1 = t ? t.accent : "#a855f7";
+    var c2 = t ? t.accent2 : "#ec4899";
+    var ini = personInitial(name).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(
+      "<svg xmlns='http://www.w3.org/2000/svg' width='800' height='800'>"
+      + "<defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'>"
+      + "<stop offset='0' stop-color='" + c1 + "'/><stop offset='1' stop-color='" + c2 + "'/>"
+      + "</linearGradient></defs>"
+      + "<rect width='800' height='800' fill='url(#g)'/>"
+      + "<circle cx='400' cy='360' r='190' fill='rgba(255,255,255,.22)'/>"
+      + "<text x='400' y='445' font-size='230' font-weight='900' font-family='Helvetica,Arial,sans-serif' text-anchor='middle' fill='#ffffff'>" + ini + "</text>"
+      + "<text x='400' y='640' font-size='64' text-anchor='middle' fill='rgba(255,255,255,.9)'>✦</text></svg>");
+  }
+  function clearWideBg(el){
+    if(!el) return;
+    el.classList.remove("wide-person");
+    var par = el.parentElement;
+    if(par && par.classList && par.classList.contains("has-wide-bg")){
+      par.classList.remove("has-wide-bg");
+      par.style.removeProperty("--person-bg");
+    }
+  }
+  function setPlaceholderImg(el, name, themeKey){
+    if(!el) return;
+    el.__imgToken = (el.__imgToken || 0) + 1;
+    el.onload = null; el.onerror = null;
+    clearWideBg(el);
+    el.classList.add("person-placeholder");
+    el.src = personPlaceholder(name || el.__personName || el.alt || "", themeKey || el.__personTheme || "");
+  }
+  function applyPersonFit(el, url, naturalWidth, naturalHeight){
+    if(!el) return;
+    var ratio = (naturalWidth && naturalHeight) ? naturalWidth / naturalHeight : 0;
+    if(ratio >= 1.3){
+      // 横長集合写真: 端のメンバーが切れないよう contain + 50% 35% + 同画像のぼかし背景
+      el.classList.add("wide-person");
+      el.style.objectFit = "contain";
+      el.style.objectPosition = "50% 35%";
+      var par = el.parentElement;
+      if(par && par.classList && (par.classList.contains("ph") || par.classList.contains("big-photo"))){
+        par.classList.add("has-wide-bg");
+        par.style.setProperty("--person-bg", 'url("' + String(url).replace(/"/g, "") + '")');
+      } else {
+        el.style.backgroundImage = 'url("' + String(url).replace(/"/g, "") + '")';
+        el.style.backgroundSize = "cover";
+        el.style.backgroundPosition = "50% 35%";
+      }
+    } else {
+      clearWideBg(el);
+      el.style.objectFit = "cover";
+      el.style.objectPosition = "50% 20%";
+      el.style.backgroundImage = "";
+    }
+  }
+  var __exactArtistImageCache = {};
+  function fetchExactArtistImage(names, groupName){
+    var clean = (names || []).map(function(x){ return String(x || "").trim(); }).filter(Boolean).slice(0, 6);
+    if(!clean.length) return Promise.resolve(null);
+    var key = clean.join("|").toLowerCase() + "@" + String(groupName || "").toLowerCase();
+    if(__exactArtistImageCache[key]) return __exactArtistImageCache[key];
+    var url = "/api/artistimage?names=" + encodeURIComponent(clean.join("|"))
+      + (groupName ? "&group=" + encodeURIComponent(groupName) : "");
+    __exactArtistImageCache[key] = fetch(url, { headers: { "Accept": "application/json" } })
+      .then(function(res){ return res.ok ? res.json() : null; })
+      .then(function(data){
+        var a = data && data.artist;
+        if(!a || !deezerArtistPic(a.picture)) return null;
+        return { id:a.id, name:a.name || clean[0], picture:deezerArtistPic(a.picture) };
+      })
+      .catch(function(){ return null; });
+    return __exactArtistImageCache[key];
   }
   // アーティスト切替の写真ラグ対策: プリロード済みを即表示し、未読込でも前アーティストを残さない
   var __preloadedImgs = {};
@@ -1352,24 +1486,49 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
   function clearImgEl(el){
     if(!el) return;
     el.__imgToken = (el.__imgToken || 0) + 1;
-    el.__candidSet = false;
     el.onload = null; el.onerror = null;
     el.removeAttribute("src");
   }
-  function setImgWhenReady(el, u, seq, onLoad, onFail){
+  function setImgWhenReady(el, u, seq, onLoad, onFail, name, themeKey){
     if(!el) return;
+    if(name) el.__personName = name;
+    if(themeKey) el.__personTheme = themeKey;
     var token = el.__imgToken = (el.__imgToken || 0) + 1;
     var stale = function(){ return token !== el.__imgToken || (seq !== undefined && seq !== homePhotoSeq); };
-    if(!u){ clearImgEl(el); if(onFail && (seq === undefined || seq === homePhotoSeq)) onFail(); return; }
-    var pre = preloadImg(u, "high");
+    var pic = deezerArtistPic(u);
+    if(!pic){
+      // Deezer picture_xl/big 以外は人物画像として表示しない
+      setPlaceholderImg(el, name, themeKey);
+      if(onFail && (seq === undefined || seq === homePhotoSeq)) onFail();
+      return;
+    }
+    var pre = preloadImg(pic, "high");
     var done = false;
-    var fail = function(){ if(done || stale()) return; done = true; if(onFail) onFail(); };
-    var apply = function(){
+    var fail = function(){
       if(done || stale()) return; done = true;
-      el.onerror = function(){ if(stale()) return; clearImgEl(el); if(onFail) onFail(); };
-      el.onload = function(){ if(!stale() && onLoad) onLoad(el); };
-      el.src = u;
-      if(el.complete && el.naturalWidth && onLoad) onLoad(el);
+      setPlaceholderImg(el, name, themeKey);
+      if(onFail) onFail();
+    };
+    var apply = function(){
+      if(done || stale()) return;
+      // 解像度チェック: naturalWidth/naturalHeight が400未満なら即プレースホルダー
+      if(!pre.naturalWidth || pre.naturalWidth < 400 || !pre.naturalHeight || pre.naturalHeight < 400){ fail(); return; }
+      done = true;
+      el.classList.remove("person-placeholder");
+      el.onerror = function(){ if(stale()) return; setPlaceholderImg(el, name, themeKey); if(onFail) onFail(); };
+      el.onload = function(){
+        if(stale()) return;
+        if(!el.naturalWidth || el.naturalWidth < 400 || !el.naturalHeight || el.naturalHeight < 400){
+          setPlaceholderImg(el, name, themeKey); if(onFail) onFail(); return;
+        }
+        applyPersonFit(el, pic, el.naturalWidth, el.naturalHeight);
+        if(onLoad) onLoad(el);
+      };
+      el.src = pic;
+      if(el.complete && el.naturalWidth){
+        if(el.naturalWidth < 400 || el.naturalHeight < 400){ setPlaceholderImg(el, name, themeKey); if(onFail) onFail(); }
+        else { applyPersonFit(el, pic, el.naturalWidth, el.naturalHeight); if(onLoad) onLoad(el); }
+      }
     };
     if(pre.complete){ if(pre.naturalWidth) apply(); else fail(); }
     else {
@@ -1377,30 +1536,51 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       pre.addEventListener("error", fail);
     }
   }
-  function setCoverWhenReady(u, seq){
+  function applyPersonImgEl(el, u, name, themeKey){
+    setImgWhenReady(el, u, undefined, null, null, name, themeKey);
+  }
+  function setCoverWhenReady(u, seq, name, themeKey){
     var el = $("coverImg"); if(!el) return;
-    el.style.backgroundImage = "";
-    if(!u) return;
-    var pre = preloadImg(u, "high");
-    var apply = function(){ if(seq === homePhotoSeq) el.style.backgroundImage = 'url("' + String(u).replace(/"/g, "") + '")'; };
-    if(pre.complete){ if(pre.naturalWidth) apply(); }
-    else pre.addEventListener("load", apply);
+    var pic = deezerArtistPic(u);
+    var showPlaceholder = function(){
+      if(seq !== undefined && seq !== homePhotoSeq) return;
+      el.classList.remove("wide-cover");
+      el.style.removeProperty("--person-bg");
+      el.style.backgroundSize = "cover";
+      el.style.backgroundPosition = "50% 20%";
+      el.style.backgroundImage = 'url("' + personPlaceholder(name || "", themeKey || "") + '")';
+    };
+    showPlaceholder();
+    if(!pic) return;
+    var pre = preloadImg(pic, "high");
+    var apply = function(){
+      if(seq !== undefined && seq !== homePhotoSeq) return;
+      if(!pre.naturalWidth || pre.naturalWidth < 400 || !pre.naturalHeight || pre.naturalHeight < 400){ showPlaceholder(); return; }
+      var ratio = pre.naturalWidth / pre.naturalHeight;
+      if(ratio >= 1.3){
+        el.classList.add("wide-cover");
+        el.style.setProperty("--person-bg", 'url("' + pic.replace(/"/g, "") + '")');
+        el.style.backgroundSize = "contain";
+        el.style.backgroundPosition = "50% 35%";
+      } else {
+        el.classList.remove("wide-cover");
+        el.style.removeProperty("--person-bg");
+        el.style.backgroundSize = "cover";
+        el.style.backgroundPosition = "50% 20%";
+      }
+      el.style.backgroundImage = 'url("' + pic.replace(/"/g, "") + '")';
+    };
+    if(pre.complete){ if(pre.naturalWidth) apply(); else showPlaceholder(); }
+    else {
+      pre.addEventListener("load", apply);
+      pre.addEventListener("error", showPlaceholder);
+    }
   }
   function preloadArtistCache(a, pri){
     if(!a) return;
-    preloadImg(hiRes(a.picture), pri || "low");
-    try {
-      var tk = (typeof themeFor === "function") ? themeFor(a.name) : "";
-      var norm = function(x){ return String(x || "").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9]/g, ""); };
-      var candid = readFixedCandid(a, tk);
-      if(candid && candid.pics) candid.pics.slice(0, 24).forEach(function(pic){ if(pic) preloadImg(pic.i, pri || "low"); });
-      var soloPre = (typeof soloMemberFor === "function") ? soloMemberFor(a.name, tk) : "";
-      var members = soloPre ? [soloPre] : ((typeof MEMBERS !== "undefined" && tk && MEMBERS[tk]) || []);
-      members.forEach(function(mn){
-        var c = readFixedMember(tk, mn);
-        if(c && c.i) preloadImg(c.i, pri || "low");
-      });
-    } catch(e){}
+    // 旧固定キャッシュ（外部画像）は読まない。Deezer picture_xl/big のみプリロード。
+    var pic = deezerArtistPic(a.picture);
+    if(pic) preloadImg(pic, pri || "low");
   }
   function preloadOshiPhotos(){
     try {
@@ -1669,331 +1849,41 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     });
     return found;
   }
-  function candidCacheKeyFor(a, themeKey){
-    if(!a) return "krt_candid11_groupfirst_";
-    var tk = themeKey || themeFor(a.name);
-    var solo = soloMemberFor(a.name, tk);
-    // ソロはグループ用キャッシュ（他メンバー・集合写真入り）を絶対に再利用しない
-    if(solo) return (tk === "bts" && solo === "JUNGKOOK" ? "krt_candid13_jungkook_cool_" : "krt_candid12_solo_") + tk + "_" + normArtistName(solo);
-    return "krt_candid11_groupfirst_" + (tk || normArtistName(a.name));
+  // Deezer完全一致用の名前候補（英語表記・別名）。外部画像検索は使わない。
+  var DEEZER_GROUP_NAMES = {bts:["BTS"],aespa:["aespa"],seventeen:["SEVENTEEN"],blackpink:["BLACKPINK"],
+    twice:["TWICE"],straykids:["Stray Kids"],ive:["IVE"],enhypen:["ENHYPEN"],
+    txt:["TOMORROW X TOGETHER","TXT"],newjeans:["NewJeans","NJZ"],lesserafim:["LE SSERAFIM"],
+    illit:["ILLIT"],riize:["RIIZE"],redvelvet:["Red Velvet"],itzy:["ITZY"],
+    gidle:["(G)I-DLE","I-DLE"],zerobaseone:["ZEROBASEONE"],ateez:["ATEEZ"],nct:["NCT"],
+    exo:["EXO"],andteam:["&TEAM"]};
+  function deezerGroupName(themeKey){
+    var list = DEEZER_GROUP_NAMES[themeKey] || [];
+    return list[0] || "";
   }
-  // ===== 写真の固定保存 =====
-  // 一度決まった写真は再検索で変えない。固定キーは版数なしで今後も変えず、
-  // 旧キャッシュは消さずに固定キーへ移行（コピー）してそのまま使い続ける。
-  function fixedMemberKey(tk, mn){ return "krt_photo_fixed_member_" + tk + "_" + normArtistName(mn); }
-  function fixedCandidKey(a, tk){
-    var solo = a ? soloMemberFor(a.name, tk) : "";
-    if(solo) return "krt_photo_fixed_candid_solo_" + tk + "_" + normArtistName(solo);
-    return "krt_photo_fixed_candid_" + (tk || normArtistName(a ? a.name : ""));
-  }
-  function isJungkookMember(tk, mn){ return tk === "bts" && mn === "JUNGKOOK"; }
-  // グクの嫌な写真（紫背景イベントの顔アップ）だけを除外判定する。他メンバーには適用しない
-  function isBannedJungkookPic(pic){
-    var u = String((pic && pic.i) || "") + " " + String((pic && pic.t) || "");
-    u = u.toLowerCase();
-    var words = ["purple-background","purple_background","purplebackdrop","purple-backdrop","photocall","photo-call","backdrop","step-and-repeat","step_and_repeat"];
-    for(var i=0;i<words.length;i++){ if(u.indexOf(words[i]) !== -1) return true; }
-    return false;
-  }
-  // グクだけ強制リセット: 嫌な写真のURLに除外ワードが無く固定キャッシュに残っていたため、
-  // 既存のグク写真（固定・旧キャッシュ全部）の画像キーをブラックリスト化して破棄し、別写真を確定させる。
-  // 他メンバー・他アーティストの固定写真には一切触らない。一度だけ実行（マーカー）。
-  function jungkookBannedKeys(){
-    try { var a = JSON.parse(storeGet("krt_jungkook_member_banned_keys") || "[]"); return Array.isArray(a) ? a : []; } catch(e){ return []; }
-  }
-  function isJungkookBannedPic(pic){
-    if(!pic) return false;
-    if(isBannedJungkookPic(pic)) return true;
-    var banned = jungkookBannedKeys();
-    if(!banned.length) return false;
-    var keys = imgKeysOf(pic.i, pic.k || "").concat(imgKeysOf(pic.t, ""));
-    return keys.some(function(k){ return banned.indexOf(k) !== -1; });
-  }
-  function forceResetJungkookMember(tk, mn){
-    if(!isJungkookMember(tk, mn)) return;
-    if(storeGet("krt_jungkook_member_reset_20261220b") === "1") return;
-    var suffix = tk + "_" + normArtistName(mn);
-    var oldKeys = [fixedMemberKey(tk, mn),
-      "krt_member_profile9_jungkook_official_upper_" + suffix,
-      "krt_member_profile8_jungkook_cool_" + suffix,
-      "krt_member_profile7_latest_official_" + suffix,
-      "krt_member_profile6_btsreselect_" + suffix,
-      "krt_member_profile5_" + suffix];
-    var banned = jungkookBannedKeys();
-    oldKeys.forEach(function(k){
-      try {
-        var c = JSON.parse(storeGet(k) || "null");
-        if(c && c.i) imgKeysOf(c.i, "").concat(imgKeysOf(c.t, "")).forEach(function(x){ if(banned.indexOf(x) === -1) banned.push(x); });
-      } catch(e){}
+  function memberImageNames(themeKey, mname){
+    var names = [mname];
+    var aliases = (SOLO_ALIASES[themeKey] && SOLO_ALIASES[themeKey][mname]) || [];
+    aliases.forEach(function(al){
+      // 英語表記・別名だけをDeezer完全一致候補にする
+      if(/^[A-Za-z][A-Za-z .'-]*$/.test(al) && al.replace(/[^A-Za-z]/g, "").length >= 2) names.push(al);
     });
-    storeSet("krt_jungkook_member_banned_keys", JSON.stringify(banned));
-    try { localStorage.removeItem(fixedMemberKey(tk, mn)); } catch(e){}
-    storeSet("krt_jungkook_member_reset_20261220b", "1");
-  }
-  // グク写真を全部選び直す（2026-12-20依頼・一度だけ）:
-  // メンバー一覧／ソロのコラージュ・ストリップ・アーカイブ・ID／ソロ会場メモ／
-  // BTS表示中のグク個人枠をすべて対象にし、既存写真をブラックリスト化して二度と選ばない。
-  // 他メンバー・他アーティストの固定写真には触らない。BTS表示中の他枠は位置も写真もそのままにし、
-  // グク枠だけ jkPending にして後から同じ位置へ新しいグク写真を入れる。
-  function forceResetAllJungkookPhotos(){
-    if(storeGet("krt_jungkook_all_reset_20261220c") === "1") return;
-    var banned = jungkookBannedKeys();
-    var banPic = function(pic){
-      if(!pic || !pic.i) return;
-      imgKeysOf(pic.i, pic.k || "").concat(imgKeysOf(pic.t, "")).forEach(function(x){
-        if(banned.indexOf(x) === -1) banned.push(x);
-      });
-    };
-    var readJson = function(k){ try { return JSON.parse(storeGet(k) || "null"); } catch(e){ return null; } };
-    var suffix = "bts_" + normArtistName("JUNGKOOK");
-    // メンバー一覧（固定＋旧キャッシュ全部）
-    [fixedMemberKey("bts", "JUNGKOOK"),
-     "krt_member_profile9_jungkook_official_upper_" + suffix,
-     "krt_member_profile8_jungkook_cool_" + suffix,
-     "krt_member_profile7_latest_official_" + suffix,
-     "krt_member_profile6_btsreselect_" + suffix,
-     "krt_member_profile5_" + suffix].forEach(function(k){ banPic(readJson(k)); });
-    try { localStorage.removeItem(fixedMemberKey("bts", "JUNGKOOK")); } catch(e){}
-    // ソロ表示の非宣材セット（コラージュ／ストリップ／アーカイブ／ID）は全部グクなので丸ごと破棄。
-    // 旧キャッシュも消さないと移行で戻ってしまうため、グクのキーだけ削除する
-    ["krt_photo_fixed_candid_solo_" + suffix,
-     "krt_candid13_jungkook_cool_" + suffix,
-     "krt_candid12_solo_" + suffix].forEach(function(k){
-      var c = readJson(k);
-      if(c && c.pics) c.pics.forEach(banPic);
-      try { localStorage.removeItem(k); } catch(e){}
+    var seen = {}, out = [];
+    names.forEach(function(n){
+      var k = normArtistName(n);
+      if(k && !seen[k]){ seen[k] = 1; out.push(n); }
     });
-    // ソロ会場メモ
-    banPic(readJson("krt_photo_fixed_venue_solo_" + normArtistName("JUNGKOOK")));
-    try { localStorage.removeItem("krt_photo_fixed_venue_solo_" + normArtistName("JUNGKOOK")); } catch(e){}
-    // BTS表示の非宣材セット: グク個人写真（タイトルで判定・集合写真は除く）だけ pending 化。
-    // 他メンバー／グループ写真は同じ位置・同じ写真のまま残す
-    ["krt_photo_fixed_candid_bts", "krt_candid11_groupfirst_bts"].forEach(function(k){
-      var c = readJson(k);
-      if(!c || !c.pics || !c.pics.length) return;
-      var changed = false;
-      c.pics = c.pics.map(function(pic){
-        if(pic && pic.i && !pic.g && titleHasMember(pic.k || "", "bts", "JUNGKOOK")){
-          banPic(pic); changed = true;
-          return { i:"", t:"", k:"", g:0, jkPending:1 };
-        }
-        return pic;
-      });
-      if(changed) storeSet(k, JSON.stringify(c));
+    return out.slice(0, 6);
+  }
+  function artistImageNames(main, themeKey, soloMember){
+    if(!main) return [];
+    if(soloMember) return memberImageNames(themeKey, soloMember);
+    var names = [main.name].concat(DEEZER_GROUP_NAMES[themeKey] || []);
+    var seen = {}, out = [];
+    names.forEach(function(n){
+      var k = normArtistName(n);
+      if(k && !seen[k]){ seen[k] = 1; out.push(n); }
     });
-    storeSet("krt_jungkook_member_banned_keys", JSON.stringify(banned));
-    storeSet("krt_jungkook_all_reset_20261220c", "1");
-  }
-  function readFixedMember(tk, mn){
-    forceResetJungkookMember(tk, mn);
-    if(tk === "bts") forceResetAllJungkookPhotos();
-    var key = fixedMemberKey(tk, mn);
-    try {
-      var fixed = JSON.parse(storeGet(key) || "null");
-      if(fixed && fixed.i){
-        if(fixedMemberIsStranger(fixed, tk, mn)){
-          try { localStorage.removeItem(key); } catch(e){}
-        } else if(isJungkookMember(tk, mn) && isJungkookBannedPic(fixed)){
-          try { localStorage.removeItem(key); } catch(e){}
-        } else return fixed;
-      }
-    } catch(e){}
-    // 旧キャッシュから移行。グクだけは嫌な写真が入っている旧キーを使わず、
-    // 除外済みの新しい選び直し（profile9）だけを引き継ぐ。他は現状の写真をそのまま固定する
-    var suffix = tk + "_" + normArtistName(mn);
-    var legacy = isJungkookMember(tk, mn)
-      ? ["krt_member_profile9_jungkook_official_upper_" + suffix]
-      : ["krt_member_profile7_latest_official_" + suffix,
-         "krt_member_profile6_btsreselect_" + suffix,
-         "krt_member_profile5_" + suffix];
-    for(var i=0;i<legacy.length;i++){
-      try {
-        var c = JSON.parse(storeGet(legacy[i]) || "null");
-        if(c && c.i && !fixedMemberIsStranger(c, tk, mn) && !(isJungkookMember(tk, mn) && isJungkookBannedPic(c))){
-          storeSet(key, JSON.stringify(c));
-          return c;
-        }
-      } catch(e){}
-    }
-    return null;
-  }
-  function saveFixedMember(tk, mn, pic){
-    if(isJungkookMember(tk, mn) && isJungkookBannedPic(pic)) return pic;
-    var key = fixedMemberKey(tk, mn);
-    try {
-      var fixed = JSON.parse(storeGet(key) || "null");
-      if(fixed && fixed.i && !fixedMemberIsStranger(fixed, tk, mn)) return fixed; // 既に決まっている写真は上書きしない
-    } catch(e){}
-    storeSet(key, JSON.stringify(pic));
-    return pic;
-  }
-  function sanitizeFixedCandid(a, tk, data, key){
-    if(!data || !data.pics) return data;
-    var changed = false;
-    data.pics = data.pics.map(function(pic){
-      if(pic && pic.i && fixedCandidIsStranger(pic, a, tk)){
-        changed = true;
-        return { i:"", t:"", k:"", g:pic.g ? 1 : 0, pending:1 };
-      }
-      return pic;
-    });
-    if(changed && key) storeSet(key, JSON.stringify(data));
-    return data;
-  }
-  function readFixedCandid(a, tk){
-    if(tk === "bts") forceResetAllJungkookPhotos();
-    var key = fixedCandidKey(a, tk);
-    try {
-      var fixed = JSON.parse(storeGet(key) || "null");
-      if(fixed && fixed.pics && fixed.pics.length){
-        // BTSグループ表示の復旧: 固定セットの欠けた枠（jkPending/空）だけ、
-        // 旧キャッシュの同じ位置にグク以外の写真が残っていればそこから戻す。
-        // 既にある写真は位置も含め一切触らない（グク枠は差し替え待ちのまま）。
-        if(tk === "bts" && a && !soloMemberFor(a.name, tk) &&
-           fixed.pics.some(function(p){ return !p || !p.i; })){
-          var legacyKeys = ["krt_candid11_groupfirst_bts",
-            "krt_candid10_btsreselect_bts", "krt_candid9_bts", "krt_candid8_bts",
-            "krt_candid7_bts", "krt_candid6_bts", "krt_candid5_bts", "krt_candid4_bts"];
-          var restored = false;
-          for(var li = 0; li < legacyKeys.length && fixed.pics.some(function(p){ return !p || !p.i; }); li++){
-            try {
-              var legacySet = JSON.parse(storeGet(legacyKeys[li]) || "null");
-              if(!legacySet || !legacySet.pics) continue;
-              legacySet.pics.forEach(function(lp, idx){
-                var cur = fixed.pics[idx];
-                if((!cur || !cur.i) && lp && lp.i && !lp.jkPending &&
-                   (lp.g || !titleHasMember(lp.k || "", "bts", "JUNGKOOK")) &&
-                   !isJungkookBannedPic(lp)){
-                  fixed.pics[idx] = lp; restored = true;
-                }
-              });
-            } catch(e){}
-          }
-          if(restored) storeSet(key, JSON.stringify(fixed));
-        }
-        return sanitizeFixedCandid(a, tk, fixed, key);
-      }
-    } catch(e){}
-    try {
-      var legacy = JSON.parse(storeGet(candidCacheKeyFor(a, tk)) || "null");
-      if(legacy && legacy.pics && legacy.pics.length){
-        legacy = sanitizeFixedCandid(a, tk, legacy, null);
-        storeSet(key, JSON.stringify(legacy)); // 旧キャッシュは消さずコピーして固定
-        return legacy;
-      }
-    } catch(e){}
-    return null;
-  }
-  function saveFixedCandid(a, tk, pics){
-    var key = fixedCandidKey(a, tk);
-    try {
-      var fixed = JSON.parse(storeGet(key) || "null");
-      if(fixed && fixed.pics && fixed.pics.length) return fixed; // 既に決まった写真は上書きしない
-    } catch(e){}
-    var data = { at: Date.now(), pics: pics };
-    storeSet(key, JSON.stringify(data));
-    return data;
-  }
-  // ===== 本人判定（別人画像を出さないための要） =====
-  // 短い名前（V/RM/DK/HAN/SAN/JOY/LIA/REI/K/JO等）は部分一致させない。
-  // 例: HAN が Hannah、SAN が Sana、JOY が enjoy、IVE が live に当たる誤判定を防ぐ。
-  // 単語列の一致か、6文字以上の連結表記（JungKook/BangChan等）のみ許可する。
-  function titleWordsOf(title){
-    return String(title || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter(Boolean);
-  }
-  function aliasInTitle(title, alias){
-    if(!alias) return false;
-    if(/[^a-zA-Z0-9 .()-]/.test(alias)) return String(title || "").indexOf(alias) !== -1; // 日本語・韓国語別名
-    var words = titleWordsOf(title);
-    var aw = titleWordsOf(alias);
-    if(!aw.length) return false;
-    for(var i=0;i+aw.length<=words.length;i++){
-      var ok = true;
-      for(var j=0;j<aw.length;j++){ if(words[i+j] !== aw[j]){ ok = false; break; } }
-      if(ok) return true;
-    }
-    var na = normArtistName(alias);
-    if(na.length >= 6 && normArtistName(title).indexOf(na) !== -1) return true;
-    return false;
-  }
-  function titleHasMember(title, themeKey, mn){
-    var aliases = [mn].concat((SOLO_ALIASES[themeKey] && SOLO_ALIASES[themeKey][mn]) || []);
-    for(var i=0;i<aliases.length;i++){ if(aliasInTitle(title, aliases[i])) return true; }
-    return false;
-  }
-  var GROUP_IDENTITY = {
-    bts:["BTS","Bangtan","防弾少年団","방탄소년단","バンタン"],
-    aespa:["aespa","エスパ","에스파"],
-    seventeen:["SEVENTEEN","セブチ","세븐틴"],
-    blackpink:["BLACKPINK","ブルピン","블랙핑크"],
-    twice:["TWICE","トゥワイス","트와이스"],
-    straykids:["Stray Kids","スキズ","스트레이 키즈"],
-    ive:["IVE","アイヴ","아이브"],
-    enhypen:["ENHYPEN","エナプ","엔하이픈"],
-    txt:["TXT","TOMORROW X TOGETHER","トゥバ","투모로우바이투게더"],
-    newjeans:["NewJeans","New Jeans","ニュジ","뉴진스","NJZ"],
-    lesserafim:["LE SSERAFIM","ルセラ","르세라핌"],
-    illit:["ILLIT","アイリット","아일릿"],
-    riize:["RIIZE","ライズ","라이즈"],
-    redvelvet:["Red Velvet","レドベル","레드벨벳"],
-    itzy:["ITZY","イッチ","있지"],
-    gidle:["(G)I-DLE","GIDLE","アイドゥル","여자아이들"],
-    zerobaseone:["ZEROBASEONE","ZB1","ゼベワン","제로베이스원"],
-    ateez:["ATEEZ","アチズ","에이티즈"],
-    nct:["NCT","イリチル","엔시티"],
-    exo:["EXO","エクソ","엑소"],
-    andteam:["&TEAM","ANDTEAM","エンティーム","앤팀"]
-  };
-  function titleHasGroup(title, themeKey, fallbackName){
-    var t = String(title || "");
-    if(themeKey === "andteam"){
-      var low = t.toLowerCase();
-      if(low.indexOf("&team") !== -1 || low.indexOf("andteam") !== -1) return true;
-      if(t.indexOf("エンティーム") !== -1 || t.indexOf("앤팀") !== -1) return true;
-      var w = titleWordsOf(t);
-      // 一般語 team だけでは本人判定にしない（Flickr/Vecteezy等の別人が出た原因）
-      return w.indexOf("team") !== -1 && (w.indexOf("hybe") !== -1 || w.indexOf("lune") !== -1 || t.indexOf("LUNÉ") !== -1);
-    }
-    var aliases = GROUP_IDENTITY[themeKey] || (fallbackName ? [fallbackName] : []);
-    for(var i=0;i<aliases.length;i++){ if(aliasInTitle(t, aliases[i])) return true; }
-    return false;
-  }
-  // Deezer代替（グループ/アルバム画像）と合成タイトル（検索語+photo N）は本人判定を通さない
-  function isSyntheticOrDeezerPic(pic){
-    if(!pic) return false;
-    var u = (String(pic.i || "") + " " + String(pic.t || "")).toLowerCase();
-    if(u.indexOf("dzcdn.net") !== -1 || u.indexOf("deezer.com") !== -1) return true;
-    var k = String(pic.k || "");
-    if(/ photo [0-9]+$/.test(k)) return true;
-    return false;
-  }
-  function resultIsSyntheticOrDeezer(r){
-    if(!r) return true;
-    var host = String(r.host || "").toLowerCase();
-    if(host.indexOf("deezer") !== -1) return true;
-    return isSyntheticOrDeezerPic({ i:r.img || "", t:r.thumb || "", k:r.title || "" });
-  }
-  // 固定済みメンバー写真が別人の疑いが強いか。タイトル無し（旧形式）は判断できないので維持する。
-  function fixedMemberIsStranger(pic, tk, mn){
-    if(!pic || !pic.i) return false;
-    if(isSyntheticOrDeezerPic(pic)) return true;
-    if(pic.k && tk && MEMBERS[tk] && !titleHasMember(pic.k, tk, mn)) return true;
-    return false;
-  }
-  // 固定済み非宣材写真が別人の疑いが強いか。グループ名かメンバー名のどちらかが
-  // タイトルにあれば維持し、どちらも無いものだけ破棄する（良い写真は変えない）。
-  function fixedCandidIsStranger(pic, a, tk){
-    if(!pic || !pic.i || pic.jkPending) return false;
-    if(isSyntheticOrDeezerPic(pic)) return true;
-    if(!pic.k) return false;
-    var solo = a ? soloMemberFor(a.name, tk) : "";
-    if(solo) return !titleHasMember(pic.k, tk, solo);
-    if(tk && MEMBERS[tk]){
-      if(titleHasGroup(pic.k, tk, a ? a.name : "")) return false;
-      for(var i=0;i<MEMBERS[tk].length;i++){ if(titleHasMember(pic.k, tk, MEMBERS[tk][i])) return false; }
-      return true;
-    }
-    return a ? !aliasInTitle(pic.k, a.name) : false;
+    return out.slice(0, 6);
   }
   var BDAY_PREFIX = {bts:"BTS",seventeen:"SEVENTEEN",aespa:"aespa",blackpink:"BLACKPINK",twice:"TWICE",straykids:"Stray Kids",ive:"IVE",enhypen:"ENHYPEN",txt:"TXT",andteam:"&TEAM"};
   function oshiBirthdays(){
@@ -2026,6 +1916,131 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     }
     return "";
   }
+
+  // ===== アーティスト詳細テーマシステム =====
+  // [layout, font, radius, cardStyle, pattern, bgSurface, bgCard, ink]
+  var artistThemes = {
+    bts:["minimal_stage","serif","8px","glass","noise","#1d0b38","rgba(59,27,110,.55)","#f3e8ff"],
+    aespa:["y2k_cyber","mono","0px","flat","grid","#0b1026","#141a38","#e0e7ff"],
+    seventeen:["zine_scrap","round","24px","shadow","dots","#fff5f9","#ffffff","#4a2b3d"],
+    blackpink:["editorial","sans","0px","magazine","plain","#111111","#1c1c1c","#fdf2f8"],
+    twice:["zine_scrap","round","24px","shadow","dots","#fff7ed","#ffffff","#5b2a1a"],
+    straykids:["y2k_cyber","sans","0px","flat","grid","#101012","#1b1b1f","#fef2f2"],
+    ive:["editorial","serif","0px","magazine","plain","#fdf6fa","#ffffff","#4a1633"],
+    enhypen:["minimal_stage","serif","8px","glass","noise","#120e33","rgba(49,46,129,.5)","#eef2ff"],
+    txt:["zine_scrap","round","24px","shadow","dots","#f0f9ff","#ffffff","#1e3a5f"],
+    newjeans:["y2k_cyber","sans","8px","flat","grid","#eff6ff","#ffffff","#1e3a8a"],
+    lesserafim:["editorial","sans","0px","magazine","plain","#f8fafc","#ffffff","#0f2a33"],
+    illit:["zine_scrap","round","24px","shadow","dots","#fdf2f8","#ffffff","#5b2144"],
+    riize:["y2k_cyber","sans","8px","flat","grid","#fffbeb","#ffffff","#5f3a08"],
+    nct:["y2k_cyber","mono","0px","flat","grid","#06130a","#0d2416","#dcfce7"],
+    exo:["minimal_stage","serif","8px","glass","noise","#141a22","rgba(71,85,105,.45)","#f1f5f9"],
+    redvelvet:["editorial","serif","0px","magazine","dots","#fff5f6","#ffffff","#5f1220"],
+    itzy:["y2k_cyber","sans","0px","flat","grid","#160a12","#24101d","#fdf2f8"],
+    gidle:["editorial","serif","8px","magazine","plain","#faf7ff","#ffffff","#3b1d63"],
+    zerobaseone:["zine_scrap","round","24px","shadow","dots","#f0f9ff","#ffffff","#0c3a57"],
+    ateez:["minimal_stage","sans","8px","glass","noise","#17110a","rgba(120,72,20,.4)","#fffbeb"],
+    andteam:["editorial","serif","8px","magazine","plain","#f4fbf9","#ffffff","#123b35"]
+  };
+  var THEME_FONTS = {
+    serif:"Georgia,'Hiragino Mincho ProN','Yu Mincho',serif",
+    sans:"'Helvetica Neue',Arial,'Hiragino Kaku Gothic ProN',sans-serif",
+    mono:"ui-monospace,Menlo,Consolas,monospace",
+    round:"'Hiragino Maru Gothic ProN','M PLUS Rounded 1c','Hiragino Sans',sans-serif"
+  };
+  var THEME_PATTERNS = {
+    plain:"none",
+    dots:"radial-gradient(circle,rgba(127,127,127,.20) 1.4px,transparent 1.8px)",
+    grid:"linear-gradient(rgba(127,127,127,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(127,127,127,.16) 1px,transparent 1px)",
+    noise:"repeating-radial-gradient(circle at 17% 23%,rgba(255,255,255,.07) 0 1px,transparent 1px 3px),repeating-radial-gradient(circle at 73% 61%,rgba(0,0,0,.10) 0 1px,transparent 1px 4px)"
+  };
+  var THEME_PATTERN_SIZE = {plain:"auto",dots:"18px 18px",grid:"22px 22px",noise:"auto"};
+  var THEME_CARD_STYLES = {
+    flat:["1px solid var(--accent)","none","none"],
+    shadow:["1px solid rgba(0,0,0,.06)","0 14px 30px rgba(0,0,0,.14)","none"],
+    glass:["1px solid rgba(255,255,255,.28)","0 18px 40px rgba(0,0,0,.35)","blur(14px)"],
+    magazine:["1px solid var(--accent)","6px 6px 0 var(--accent)","none"]
+  };
+  var THEME_LAYOUT_DEFAULTS = {
+    editorial:["serif","0px","magazine","plain"],
+    y2k_cyber:["mono","0px","flat","grid"],
+    zine_scrap:["round","24px","shadow","dots"],
+    minimal_stage:["serif","8px","glass","noise"]
+  };
+  // 未登録アーティスト用パレット [accent, surface, card, ink]
+  var THEME_PALETTES = [
+    ["#9333ea","#1d0b38","rgba(59,27,110,.55)","#f3e8ff"],
+    ["#0891b2","#ecfeff","#ffffff","#083344"],
+    ["#db2777","#fdf2f8","#ffffff","#500724"],
+    ["#16a34a","#06130a","#0d2416","#dcfce7"],
+    ["#f59e0b","#fffbeb","#ffffff","#451a03"],
+    ["#4f46e5","#eef2ff","#ffffff","#1e1b4b"],
+    ["#e11d48","#fff1f2","#ffffff","#4c0519"],
+    ["#0f766e","#f0fdfa","#ffffff","#042f2e"]
+  ];
+  function artistHash(str){
+    var h = 2166136261;
+    str = String(str || "");
+    for(var i=0;i<str.length;i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    h ^= h >>> 16; h = Math.imul(h, 2246822519); h ^= h >>> 13;
+    return h >>> 0;
+  }
+  function applyArtistTheme(main, key){
+    var body = document.body;
+    var detail = document.getElementById("oshiDetail");
+    if(!main){
+      body.removeAttribute("data-layout");
+      if(detail){ detail.removeAttribute("data-theme"); detail.removeAttribute("data-layout"); }
+      return "";
+    }
+    var preset = key ? artistThemes[key] : null;
+    var layout, font, radius, cardStyle, pattern, surface, card, ink, accent;
+    if(preset){
+      layout = preset[0]; font = preset[1]; radius = preset[2]; cardStyle = preset[3];
+      pattern = preset[4]; surface = preset[5]; card = preset[6]; ink = preset[7];
+      accent = (THEMES[key] && THEMES[key].accent) || "#9333ea";
+    } else {
+      var h = artistHash(String(main.id) + ":" + String(main.name || ""));
+      var layouts = ["editorial","y2k_cyber","zine_scrap","minimal_stage"];
+      layout = layouts[h % 4];
+      var d = THEME_LAYOUT_DEFAULTS[layout];
+      font = d[0]; radius = d[1]; cardStyle = d[2]; pattern = d[3];
+      var pal = THEME_PALETTES[(h >> 2) % THEME_PALETTES.length];
+      accent = pal[0]; surface = pal[1]; card = pal[2]; ink = pal[3];
+      // ホーム側の色変数も残らないようパレットで上書き
+      body.style.setProperty("--t-accent", accent);
+      body.style.setProperty("--t-accent2", accent);
+      body.style.setProperty("--t-accent-soft", accent);
+      body.style.setProperty("--t-accent2-soft", accent);
+      body.style.setProperty("--t-soft-bg", surface);
+      body.style.setProperty("--t-glow", "rgba(0,0,0,.25)");
+      body.style.setProperty("--t-bg1", surface);
+      body.style.setProperty("--t-bg2", surface);
+      body.style.setProperty("--t-bg3", surface);
+      body.style.setProperty("--t-gradbar", accent);
+      body.style.setProperty("--t-poster", accent);
+      body.style.setProperty("--t-poster-shadow", surface);
+    }
+    var themeName = key || ("custom-" + layout);
+    body.setAttribute("data-theme", themeName);
+    body.setAttribute("data-layout", layout);
+    if(detail){
+      detail.setAttribute("data-theme", themeName);
+      detail.setAttribute("data-layout", layout);
+    }
+    var cs = THEME_CARD_STYLES[cardStyle] || THEME_CARD_STYLES.flat;
+    var vars = {
+      "--bg-surface":surface, "--bg-card":card, "--ink-primary":ink, "--accent":accent,
+      "--font-display":THEME_FONTS[font] || THEME_FONTS.sans,
+      "--radius-card":radius, "--card-style":cardStyle,
+      "--bg-pattern":THEME_PATTERNS[pattern] || "none",
+      "--card-border":cs[0], "--card-shadow":cs[1], "--card-backdrop":cs[2],
+      "--stage-glow":accent
+    };
+    for(var v in vars) body.style.setProperty(v, vars[v]);
+    if(detail) detail.style.backgroundSize = THEME_PATTERN_SIZE[pattern] || "auto";
+    return layout;
+  }
   function applyTheme(){
     var main = selectedOshi();
     var key = main ? themeFor(main.name) : "";
@@ -2033,7 +2048,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     var body = document.body;
     if(t){
       body.setAttribute("data-theme", key);
-      body.setAttribute("data-layout", LAYOUTS[key] || "soft");
+      body.setAttribute("data-home-layout", LAYOUTS[key] || "soft");
       var vars = {"--t-accent":t.accent,"--t-accent2":t.accent2,"--t-accent-soft":t.accentSoft,"--t-accent2-soft":t.accent2Soft,
         "--t-soft-bg":t.softBg,"--t-glow":t.glow,"--t-bg1":t.bg1,"--t-bg2":t.bg2,"--t-bg3":t.bg3,
         "--t-gradbar":t.gradbar,"--t-poster":t.poster,"--t-poster-shadow":t.posterShadow};
@@ -2045,9 +2060,9 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       body.style.setProperty("--t-ls", shape[3]);
       body.style.setProperty("--t-chip-radius", shape[4]);
     } else {
-      body.removeAttribute("data-theme");
-      body.removeAttribute("data-layout");
+      body.removeAttribute("data-home-layout");
     }
+    applyArtistTheme(main, key);
     document.body.classList.toggle("no-oshi", !main);
     var pt = $("posterTitle");
     if(pt) pt.textContent = main ? ("★" + main.name + "!♡") : "★OSHI LIFE!♡";
@@ -2068,7 +2083,20 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       var btn = document.createElement("button");
       btn.type = "button";
       btn.className = "oshi-sw" + (String(a.id)===String(oshiMainId) ? " main" : "") + (String(a.id)===String(oshiCurrentId) ? " sel" : "");
-      var img = document.createElement("img"); img.decoding = "async"; preloadImg(hiRes(a.picture), "low"); img.src = hiRes(a.picture) || ""; img.alt = "";
+      var img = document.createElement("img"); img.decoding = "async"; img.alt = a.name;
+      applyPersonImgEl(img, a.picture, a.name, themeFor(a.name));
+      if(!deezerArtistPic(a.picture)){
+        (function(artist, imgEl){
+          var tk = themeFor(artist.name);
+          fetchExactArtistImage(artistImageNames(artist, tk, soloMemberFor(artist.name, tk)), deezerGroupName(tk))
+            .then(function(found){
+              if(!found) return;
+              artist.picture = found.picture;
+              storeSet("krt_oshi_list", JSON.stringify(oshiList));
+              applyPersonImgEl(imgEl, found.picture, artist.name, tk);
+            });
+        })(a, img);
+      }
       btn.appendChild(img);
       btn.appendChild(document.createTextNode(a.name));
       if(String(a.id)===String(oshiCurrentId) || String(a.id)===String(oshiMainId)){
@@ -2094,7 +2122,22 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     $("oshiDetail").classList.toggle("hidden", !a);
     if(!a) return;
     oshiCurrentId = String(a.id);
-    clearImgEl($("oshiImg")); setImgWhenReady($("oshiImg"), hiRes(a.picture), homePhotoSeq);
+    clearImgEl($("oshiImg"));
+    setImgWhenReady($("oshiImg"), a.picture, homePhotoSeq, null, null, a.name, themeFor(a.name));
+    if(!deezerArtistPic(a.picture)){
+      (function(artist){
+        var tk = themeFor(artist.name);
+        fetchExactArtistImage(artistImageNames(artist, tk, soloMemberFor(artist.name, tk)), deezerGroupName(tk))
+          .then(function(found){
+            if(!found) return;
+            artist.picture = found.picture;
+            storeSet("krt_oshi_list", JSON.stringify(oshiList));
+            if(currentOshi() && String(currentOshi().id) === String(artist.id)){
+              setImgWhenReady($("oshiImg"), found.picture, homePhotoSeq, null, null, artist.name, tk);
+            }
+          });
+      })(a);
+    }
     $("oshiName").textContent = a.name;
     $("oshiMeta").textContent = String(a.id)===String(oshiMainId) ? "メイン推し" : "登録中の推し";
     $("oshiMainBtn").style.display = String(a.id)===String(oshiMainId) ? "none" : "";
@@ -2136,7 +2179,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
           var item = document.createElement("button"); item.type = "button"; item.className = "album-item";
           item.style.background = "none"; item.style.border = "none"; item.style.cursor = "pointer"; item.style.padding = "0";
           item.addEventListener("click", function(){ openAlbum(a, al); });
-          var img = document.createElement("img"); img.src = hiRes(al.cover) || ""; img.alt = "";
+          var img = document.createElement("img"); img.src = deezerCoverPic(al.cover) || personPlaceholder(al.title, themeFor(a.name)); img.alt = "";
           item.appendChild(img);
           item.appendChild(document.createTextNode(al.title));
           var sm = document.createElement("small"); sm.textContent = (al.date || "").slice(0,4); item.appendChild(sm);
@@ -2404,11 +2447,12 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         if(!results.length){ box.textContent = "見つかりませんでした。英語名でも試してみてね。"; return; }
         results.forEach(function(r){
           var btn = document.createElement("button"); btn.type = "button"; btn.className = "artist-result";
-          var img = document.createElement("img"); img.src = hiRes(r.picture) || ""; img.alt = "";
+          var img = document.createElement("img"); img.alt = r.name;
+          applyPersonImgEl(img, r.picture, r.name, themeFor(r.name));
           btn.appendChild(img); btn.appendChild(document.createTextNode(r.name));
           btn.addEventListener("click", function(){
             var exists = oshiList.some(function(x){ return String(x.id)===String(r.id); });
-            if(!exists) oshiList.push({ id:r.id, name:r.name, picture:r.picture });
+            if(!exists) oshiList.push({ id:r.id, name:r.name, picture:deezerArtistPic(r.picture) });
             if(!oshiMainId) oshiMainId = String(r.id);
             oshiCurrentId = String(r.id);
             saveOshi(); box.innerHTML = ""; $("artistQuery").value = "";
@@ -2434,18 +2478,25 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
 
   function renderHome(){
     var photoSeq = ++homePhotoSeq;
-    window.__memberSeq = (window.__memberSeq || 0) + 1;
-    window.__candidSeq = (window.__candidSeq || 0) + 1;
-    // 前アーティストの写真を即消去（読込待ちの間も残さない）
-    $("coverImg").style.backgroundImage = "";
-    ["profAvatar","idImg","collageImg"].forEach(function(id){ clearImgEl($(id)); });
-    Array.prototype.forEach.call(document.querySelectorAll("[data-arch-img],[data-strip-img]"), clearImgEl);
+    // 前アーティストの写真を即消去し、プレースホルダーから始める（読込待ちでも残さない）
+    normalizeOshi();
+    var main = selectedOshi();
+    var themeKey = main ? themeFor(main.name) : "";
+    var soloMember = main ? soloMemberFor(main.name, themeKey) : "";
+    var allMembers = MEMBERS[themeKey] || [];
+    var members = soloMember ? [soloMember] : allMembers;
+    setCoverWhenReady("", photoSeq, main ? main.name : "OSHI", themeKey);
+    ["profAvatar","idImg","collageImg"].forEach(function(id){
+      setPlaceholderImg($(id), main ? main.name : "OSHI", themeKey);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-arch-img],[data-strip-img]"), function(el, i){
+      var nm = members.length ? members[i % members.length] : (main ? main.name : "OSHI");
+      setPlaceholderImg(el, nm, themeKey);
+    });
     $("memberRow").innerHTML = ""; $("badgeRow").innerHTML = "";
     var now = new Date();
     var months = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
     $("todayPill").textContent = months[now.getMonth()] + ", " + now.getDate() + "TH";
-    normalizeOshi();
-    var main = selectedOshi();
     homeRenderedFor = main ? String(main.id) : "";
     preloadOshiPhotos();
     document.body.classList.toggle("no-oshi", !main);
@@ -2453,33 +2504,18 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       $("profName").textContent = main.name + " .";
       $("profHandle").textContent = "(my oshi)";
       $("profSub").textContent = (String(main.id)===String(oshiMainId) ? "メイン推し" : "選択中") + " ♡ 登録中 " + oshiList.length + "組";
-      // 1番最初の画像（カバー）はアーティスト公式写真。それ以外は非宣材写真
-      // （セルカ・マスター等）で、同じ画像は1枠まで（使用済みキーを全枠で共有）
-      window.__imgUsed = {};
-      var coverArtist = hiRes(main.picture);
-      if(coverArtist) imgKeysOf(coverArtist, "").forEach(function(k){ window.__imgUsed[k] = 1; });
-      setCoverWhenReady(coverArtist, photoSeq);
-      // アイコンはアーティスト公式写真。他の枠も取得待ちの間アー写を即表示（空枠なし）
-      ["profAvatar","idImg","collageImg"].forEach(function(id){ setImgWhenReady($(id), coverArtist, photoSeq); });
       $("idName").textContent = main.name;
       $("idSub").textContent = "OSHI LIFE 会員証 ✦";
     } else {
       $("profName").textContent = "oshi life .";
       $("profHandle").textContent = "(k-pop)";
       $("profSub").textContent = "推し活ぜんぶ入り ✦ ファンメイド";
-      // 写真は冒頭で消去済み
       $("idName").textContent = "まだ未登録";
       $("idSub").textContent = "推しを登録してね";
-      $("badgeRow").innerHTML = "";
-      $("memberRow").innerHTML = "";
     }
-    var themeKey = applyTheme();
+    themeKey = applyTheme() || themeKey;
     if(main){
-      var t = themeKey ? THEMES[themeKey] : null;
       $("collageSticker").textContent = main.name + " ★";
-      var soloMember = soloMemberFor(main.name, themeKey);
-      var allMembers = MEMBERS[themeKey] || [];
-      var members = soloMember ? [soloMember] : allMembers;
       var bdays = oshiBirthdays();
       var nextB = null;
       if(bdays.length && typeof daysUntil === "function"){
@@ -2496,150 +2532,49 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       });
       $("membersCard").style.display = members.length ? "" : "none";
       var mrow = $("memberRow"); mrow.innerHTML = "";
-      // 全員が切れずに見える列数（BTS7人=4+3、SEVENTEEN13人=5+5+3 など）
       var mcols = members.length <= 4 ? Math.max(members.length, 1)
         : members.length <= 6 ? members.length
         : members.length <= 8 ? 4 : 5;
       mrow.style.gridTemplateColumns = "repeat(" + mcols + ",1fr)";
-      var memberSeq = (window.__memberSeq = (window.__memberSeq || 0) + 1);
-      var normName = function(x){ return String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, ""); };
-      var groupSearch = GROUP_SEARCH[themeKey] || main.name;
-      var thumbHi = function(u){ return u && u.indexOf("bing.net/th?") !== -1 ? u + "&w=800&h=800&c=7&rs=1" : u; };
-      // メンバー紹介は今公式が使っている最新アー写: 本人判定（メンバー名+グループ名）を必須に、
-      // 2025-2026年の公式プロフィール/アーティスト写真を厳選し、古い宣材・セルカ・マスター系を下げる
-      var memberScore = function(r, mname){
-        var title = String(r.title || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-        var words = title.split(/[^a-z0-9]+/).filter(Boolean);
-        var normTitle = normName(title);
-        var score = 0;
-        var isJungkookProfile = (themeKey === "bts" && mname === "JUNGKOOK");
-        if(resultIsSyntheticOrDeezer(r)) return -999;
-        var memberMatch = titleHasMember(r.title, themeKey, mname);
-        if(!memberMatch) return -999;
-        score += 50;
-        var groupMatch = titleHasGroup(r.title, themeKey, groupSearch);
-        var host0 = String(r.host || "").toLowerCase();
-        var link0 = String(r.link || "").toLowerCase();
-        var officialHost0 = /ibighit|hybecorp|bts-official|weverse|smtown|smglobal|jyp|ygfamily|ygselect|pledis|starship|cubeent|ador|belift|sourcemusic|kqent|wakeone|fncent|rbw|woollim|fantagio|ist-ent|theblacklabel|andteam-official|hybe/.test(host0 + " " + link0);
-        if(!groupMatch && !officialHost0) return -999;
-        if(groupMatch) score += 30;
-        if(/airport|incheon|gimpo|departure|arrival|street style|fashion week|press conference|red carpet|back view|from behind|rear view|back of|turned away|face hidden|hidden face|covered face|face covered|masked|silhouette|far away|distant|wide shot|long shot|full body|crowd|audience/.test(title) || /空港|後ろ姿|顔隠|マスク|遠景/.test(title)) return -999;
-        // グク: 紫背景のイベント顔アップ写真自体を不採用（表示位置では直さない）
-        if(isJungkookProfile && /purple (background|backdrop|wall)|photocall|photo ?call|press|awards?|ceremony|event|backdrop|step and repeat|media day|interview|close ?up|closeup|face close|zoom/.test(title)) return -999;
-        var host = String(r.host || "").toLowerCase();
-        var link = String(r.link || "").toLowerCase();
-        var officialHost = /ibighit|hybecorp|bts-official|weverse|smtown|smglobal|jyp|ygfamily|ygselect|pledis|starship|cubeent|ador|belift|sourcemusic|kqent|wakeone|fncent|rbw|woollim|fantagio|ist-ent|theblacklabel/.test(host + " " + link);
-        if(/official (profile|artist) (photo|image|picture)|artist photo|profile photo|公式プロフィール|公式アー写|아티스트 프로필|공식 프로필/.test(title)) score += 55;
-        else if(/concept|teaser|profile|official|photoshoot|photo ?shoot|pictorial|photo-?folio/.test(title)) score += 20;
-        if(officialHost) score += 45;
-        else if(/dbkpop|kprofiles|kpopping/.test(host) && /profile/.test(title)) score += 70;
-        else if(r.shop === 0) score -= 30;
-        // 雑誌・ニュース・広告の2025/2026写真を公式アー写と誤認しない
-        if(/magazine|rolling ?stone|pinkvilla|billboard|allkpop|teenvogue|bazaar|vogue|elle|gq|cosmopolitan|ambassador|campaign|interview|exhibition|art basel|news|herald|times|dispatch|soompi|koreaboo|live tour|sns update|instagram update|calvin klein|chanel|dior|gucci|prada|louis vuitton|celine|balenciaga|cartier|tiffany|bulgari|saint laurent|valentino|fendi|burberry|versace|armani|hublot|omega|birthday|rm day|jin day|suga day/.test(title + " " + host)) score -= 130;
-        if(/pinterest|youtube|instagram|facebook|tiktok|twitter|x\\.com/.test(host)) score -= 90;
-        if(!officialHost && !/dbkpop|kprofiles|kpopping|reddit/.test(host)) score -= 30;
-        if(/map of the soul|love yourself|wings|persona|dark & wild|fri\\(end\\)s/.test(title)) score -= 100;
-        if(!officialHost && !/dbkpop|kprofiles|kpopping/.test(host) && !/official|profile|concept|teaser|photoshoot|photo ?shoot|pictorial|photo-?folio/.test(title)) score -= 120;
-        if(isJungkookProfile){
-          // 顔全体に余白のある公式アー写（上半身・縦長・高解像度）を優先
-          if(/upper body|half body|waist up|medium shot|bust/.test(title)) score += 70;
-          if(/official (profile|artist)|artist photo|profile photo|concept photo/.test(title)) score += 45;
-          if(r.w && r.h){ var pr = r.h / r.w; if(pr >= 1.1 && pr <= 1.7) score += 55; else if(pr < 0.95) score -= 70; }
-          if(r.w && r.w < 900) score -= 120;
-          if(r.w && r.w >= 1200) score += 45;
-          if(r.w && r.w >= 1600) score += 35;
-          var urlText = String(r.img || "") + " " + String(r.link || "");
-          if(/arirang[^ ]*concept|concept[^ ]*arirang/i.test(urlText)) score += 130;
-          else if(/concept[_-]?photo/i.test(urlText)) score += 60;
-          if(/outtake|sketch/.test(title)) score -= 70;
-          if(/\bseven\b|golden/.test(title)) score -= 85;
-          if(/reddit|facebook/.test(host)) score -= 55;
-        } else if(/close ?up|portrait|face|looking at camera|eye contact|smile|smiling/.test(title)) score += 20;
-        var yrAll = title.match(/20(1[3-9]|2[0-9])/g);
-        if(yrAll){
-          var yv = Math.max.apply(null, yrAll.map(Number));
-          score += yv >= 2026 ? 95 : yv === 2025 ? 80 : yv === 2024 ? 18 : yv === 2023 ? -110 : -170;
-        } else if(!officialHost) score -= 15;
-        if(r.w && r.h && r.w / r.h > 1.9) score -= 35;
-        if(/selfie|selca|fansite|fancam|instagram|mirror|concert|wallpaper|photo ?card|trading|slogan|merch|fanart|news|dispatch/.test(title)) score -= 40;
-        if(r.w) score += Math.min(r.w, 1600) / 80;
-        if(r.w && r.w < 600) score -= 60;
-        if(r.w && r.w >= 1000) score += 15;
-        allMembers.forEach(function(other){
-          if(other === mname) return;
-          if(titleHasMember(r.title, themeKey, other)){
-            if(soloMember) score = -999; else score -= 25;
-          }
+      var archImgs = Array.prototype.slice.call(document.querySelectorAll("[data-arch-img]"));
+      var stripImgs = Array.prototype.slice.call(document.querySelectorAll("[data-strip-img]"));
+      var groupName = deezerGroupName(themeKey);
+      // アーティスト本人（グループ/ソロ）: 保存済みでもDeezer picture_xl/big以外は使わず、
+      // 無ければ名前（英語表記・別名）完全一致でDeezer APIから取得する。
+      var applyArtistPic = function(pic){
+        if(photoSeq !== homePhotoSeq) return;
+        setCoverWhenReady(pic, photoSeq, main.name, themeKey);
+        ["profAvatar","idImg","collageImg"].forEach(function(id){
+          setImgWhenReady($(id), pic, photoSeq, null, null, main.name, themeKey);
         });
-        if(soloMember && /group photo|group selfie|all members|ot7|full group|members together|group picture/.test(title)) score = -999;
-        return score;
+        if(stripImgs[2]) setImgWhenReady(stripImgs[2], pic, photoSeq, null, null, main.name, themeKey);
       };
-      members.forEach(function(mname){
+      var storedPic = deezerArtistPic(main.picture);
+      if(storedPic) applyArtistPic(storedPic);
+      else {
+        fetchExactArtistImage(artistImageNames(main, themeKey, soloMember), groupName)
+          .then(function(found){
+            if(photoSeq !== homePhotoSeq || !found) return;
+            main.picture = found.picture;
+            storeSet("krt_oshi_list", JSON.stringify(oshiList));
+            applyArtistPic(found.picture);
+          });
+      }
+      // メンバー一覧: メンバー単体のDeezerアーティストが完全一致で特定できた場合だけ写真。
+      // 無いメンバーはグループカラー+イニシャル（別人の写真・集合写真で埋めない）。
+      members.forEach(function(mname, mi){
         var d = document.createElement("div"); d.className = "member";
         var im = document.createElement("img"); im.alt = mname;
-        var initial = document.createElement("div"); initial.className = "initial";
-        initial.textContent = mname.charAt(0);
-        // フォールバックはイニシャルのみ。アルバム写真にも別人にも落とさない
-        var fallback = function(){
-          if(photoSeq !== homePhotoSeq || memberSeq !== window.__memberSeq) return;
-          if(coverArtist){ im.style.display = ""; initial.style.display = "none"; setImgWhenReady(im, coverArtist, photoSeq, null, function(){ im.style.display = "none"; initial.style.display = "flex"; }); }
-          else { im.style.display = "none"; initial.style.display = "flex"; }
-        };
-        if(coverArtist){ initial.style.display = "none"; setImgWhenReady(im, coverArtist, photoSeq, null, fallback); }
-        else im.style.display = "none";
-        d.appendChild(im); d.appendChild(initial); d.appendChild(document.createTextNode(mname));
+        setPlaceholderImg(im, mname, themeKey);
+        d.appendChild(im); d.appendChild(document.createTextNode(mname));
         mrow.appendChild(d);
-        // 写真は固定保存。一度決まったら再検索しない（旧キャッシュも消さない）
-        var fixedPic = readFixedMember(themeKey, mname);
-        var usePic = function(pic, thumb){
-          if(!pic || photoSeq !== homePhotoSeq || memberSeq !== window.__memberSeq) return;
-          im.style.display = ""; initial.style.display = "none";
-          // 読込完了までは新アーティストのアー写を表示したまま、完了したら即差替
-          setImgWhenReady(im, pic, photoSeq, null, function(){
-            if(thumb) setImgWhenReady(im, thumbHi(thumb), photoSeq, null, fallback);
-            else fallback();
+        fetchExactArtistImage(memberImageNames(themeKey, mname), groupName)
+          .then(function(found){
+            if(photoSeq !== homePhotoSeq || !found) return;
+            setImgWhenReady(im, found.picture, photoSeq, null, null, mname, themeKey);
+            if(mi < 2 && stripImgs[mi]) setImgWhenReady(stripImgs[mi], found.picture, photoSeq, null, null, mname, themeKey);
+            if(archImgs[mi]) setImgWhenReady(archImgs[mi], found.picture, photoSeq, null, null, mname, themeKey);
           });
-        };
-        if(fixedPic && fixedPic.i){
-          // 固定済みの写真は他の枠と重複していても変えず、そのまま使う
-          var cKeys = imgKeysOf(fixedPic.i, "").concat(imgKeysOf(fixedPic.t, ""));
-          cKeys.forEach(function(k){ if(window.__imgUsed) window.__imgUsed[k] = 1; });
-          usePic(fixedPic.i, fixedPic.t); return;
-        }
-        // グループ名+メンバー名+official profile photo（サーバー側で2026/2025公式アー写に展開。
-        // V/RM等の短い名前でも本人に当てる）
-        var searchName = mname;
-        var genericNames = ["V","RM","DK","JUN","HAN","SAN","JOY","LIA","REI","LIZ","JAY","KAI","LAY","MARK","YUNA","YUJIN","WINTER","ROSE","LISA","MINA","SANA","MOMO","K","EJ","JO","TAKI","MAKI","YUMA","JIN"];
-        if(normName(mname).length <= 4 || genericNames.indexOf(mname.toUpperCase()) !== -1){
-          var aliasList = (SOLO_ALIASES[themeKey] && SOLO_ALIASES[themeKey][mname]) || [];
-          for(var ai=0;ai<aliasList.length;ai++){
-            if(/^[a-zA-Z ]+$/.test(aliasList[ai]) && aliasList[ai].indexOf(" ") !== -1){ searchName = aliasList[ai]; break; }
-          }
-        }
-        fetch("/api/imgsearch?kind=profile&q=" + encodeURIComponent((themeKey === "bts" && mname === "JUNGKOOK") ? "BTS JUNGKOOK ARIRANG concept photo official" : groupSearch + " " + searchName + " official profile photo"), { headers: { "Accept": "application/json" } })
-          .then(function(res){ return res.ok ? res.json() : null; })
-          .then(function(data){
-            if(memberSeq !== window.__memberSeq || photoSeq !== homePhotoSeq) return;
-            var results = (data && data.results) || [];
-            var ranked = results.filter(function(r){ return r.img || r.thumb; })
-              .map(function(r){ return { r:r, s:memberScore(r, mname) }; })
-              .filter(function(x){ return x.s >= 50; })
-              .sort(function(a, b){ return b.s - a.s; });
-            // メンバー名がタイトルに無いものは別人リスクがあるので採用しない。
-            // 他の枠で使用済みの画像は飛ばして次候補を使う（同じ画像は1つまで）
-            for(var ri = 0; ri < ranked.length; ri++){
-              var best = ranked[ri].r;
-              var pic = best.img || thumbHi(best.thumb);
-              var pKeys = imgKeysOf(pic, best.title).concat(imgKeysOf(best.thumb, ""));
-              if(mname === "JUNGKOOK" && themeKey === "bts" && isJungkookBannedPic({ i: pic, t: best.thumb || "", k: best.title || "" })) continue;
-              if(pKeys.some(function(k){ return window.__imgUsed && window.__imgUsed[k]; })) continue;
-              pKeys.forEach(function(k){ if(window.__imgUsed) window.__imgUsed[k] = 1; });
-              // 既に固定済みなら保存済みの写真を表示する（表示だけ別写真にしない）
-              var savedMember = saveFixedMember(themeKey, mname, { i: pic, t: best.thumb || "", k: best.title || "" });
-              usePic(savedMember.i, savedMember.t);
-              break;
-            }
-          }).catch(function(){});
       });
       var subs = {oshi:main.name + "の人気曲・アルバム・MV","life:compat":(soloMember || !allMembers.length ? main.name + "との相性は？" : main.name + "の誰と相性いい？"),
         "life:trade":main.name + "のトレカ譲・求","life:gacha":"今日の" + main.name + "曲",
@@ -2659,717 +2594,6 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       $("noteBody").innerHTML = soon.length ? soon.map(function(b){
         return "♡ " + b.name + "（" + b.m + "/" + b.d + "）まで <b>あと" + b.left + "日</b>";
       }).join("<br>") : "登録した推しの誕生日データはまだないよ";
-    }
-    // カバー/コラージュ/ストリップ/アーカイブ/アイコン/IDは非宣材写真
-    // （セルカ・マスター・現場・日常）だけ。アルバムジャケットは使わない
-    var archImgs = document.querySelectorAll("[data-arch-img]");
-    var stripImgs = document.querySelectorAll("[data-strip-img]");
-    var placeholder = main ? hiRes(main.picture) : "";
-    // 枠いっぱいcover固定（余白なし）。比率差に応じて表示位置だけ調整:
-    // 縦長写真は顔のある上側を残し、横長写真は顔の高さに合わせて少し下げる
-    var fitFace = function(el){
-      el.style.objectFit = "cover";
-      if(!el.naturalWidth || !el.naturalHeight || !el.clientWidth || !el.clientHeight){ el.style.objectPosition = "50% 18%"; return; }
-      var ir = el.naturalWidth / el.naturalHeight;
-      var sr = el.clientWidth / el.clientHeight;
-      if(ir < sr * 0.75) el.style.objectPosition = "50% 8%";
-      else if(ir > sr * 1.5) el.style.objectPosition = "50% 15%";
-      else el.style.objectPosition = "50% 12%";
-    };
-    Array.prototype.forEach.call(archImgs, function(el){ setImgWhenReady(el, placeholder, photoSeq, fitFace); });
-    Array.prototype.forEach.call(stripImgs, function(el){ setImgWhenReady(el, placeholder, photoSeq, fitFace); });
-    if(main){
-      var candidSeq = (window.__candidSeq = (window.__candidSeq || 0) + 1);
-      var normKey = function(x){ return String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, ""); };
-      var thumbHi2 = function(u){ return u && u.indexOf("bing.net/th?") !== -1 ? u + "&w=800&h=800&c=7&rs=1" : u; };
-      var cGroup = GROUP_SEARCH[themeKey] || main.name;
-      var soloCandid = soloMemberFor(main.name, themeKey);
-      var cAllMembers = MEMBERS[themeKey] || [];
-      var cMembers = soloCandid ? [soloCandid] : cAllMembers;
-      // 私の推しはセクションの写真ストリップ3枚目（slot 3）をグループ写真に固定
-      // BTSの会場メモカードだけ別写真にする。会場メモはアーカイブ最後の枠なので、
-      // candid配置から外しても他の枠の写真は一切ずれない。他アーティストでは従来どおり。
-      var venueImg = document.querySelector('.arch[data-go="life:venue"] img[data-arch-img]');
-      var isBtsVenue = themeKey === "bts" && !!venueImg;
-      var slotEls = [$("collageImg")]
-        .concat(Array.prototype.slice.call(stripImgs))
-        .concat([$("idImg")])
-        .concat(Array.prototype.slice.call(archImgs).filter(function(el){ return !(isBtsVenue && el === venueImg); }));
-      var needPics = slotEls.length; // カバーはアーティスト写真なので除く
-      var sparePics = [];
-      var applyCandid = function(pics){
-        if(!pics || !pics.length || candidSeq !== window.__candidSeq || photoSeq !== homePhotoSeq) return;
-        // 【写真固定の要】保存された順序＝枠の順序として、そのまま index 対応で表示する。
-        // 以前は表示のたびにグループ/メンバーで振り分け直して再配置し、さらに
-        // カバー・メンバー一覧と重複する写真を除外していたため、グク枠が pending に
-        // なった瞬間やメンバー写真の取得タイミング次第で後ろの枠が全部ずれて
-        // 「写真が全部変わった」ように見えていた。再配置も除外も二度としない。
-        // 配置パターン（1枚目グループ・ストリップ3枚目グループ等）は保存前の
-        // dedupePics で決まっているので、ここでは一切並べ替えない。
-        pics.forEach(function(pic){
-          if(!pic) return;
-          imgKeysOf(pic.i, pic.k || "").concat(imgKeysOf(pic.t, "")).forEach(function(k){
-            if(window.__imgUsed) window.__imgUsed[k] = 1;
-          });
-        });
-        sparePics = pics.slice(slotEls.length).filter(function(pic){ return pic && pic.i && !pic.jkPending && !pic.pending; });
-        var setEl = function(el, slotIdx){
-          if(!el || candidSeq !== window.__candidSeq || photoSeq !== homePhotoSeq) return;
-          var pic = pics[slotIdx] || null;
-          el.__candidPic = pic || null;
-          if(pic && pic.jkPending){
-            // グク枠の差し替え待ち: その枠だけプレースホルダー。他枠は一切ずらさない
-            if(!el.__candidSet) setImgWhenReady(el, placeholder, photoSeq, fitFace);
-            return;
-          }
-          if(!pic || !pic.i){
-            if(!el.__candidSet) setImgWhenReady(el, placeholder, photoSeq, fitFace);
-            return;
-          }
-          el.__candidSet = true;
-          var useSpare = function(){
-            if(candidSeq !== window.__candidSeq || photoSeq !== homePhotoSeq) return;
-            var spare = sparePics.shift();
-            if(spare){
-              el.__candidPic = spare;
-              setImgWhenReady(el, spare.i, photoSeq, fitFace, function(){
-                if(spare.t) setImgWhenReady(el, thumbHi2(spare.t), photoSeq, fitFace, useSpare);
-                else useSpare();
-              });
-            } else setImgWhenReady(el, placeholder, photoSeq, fitFace);
-          };
-          // 読込完了までは新アーティストのアー写のまま、完了したら即差替（旧写真・空白を出さない）
-          setImgWhenReady(el, pic.i, photoSeq, fitFace, function(){
-            if(candidSeq !== window.__candidSeq || photoSeq !== homePhotoSeq) return;
-            if(pic.t) setImgWhenReady(el, thumbHi2(pic.t), photoSeq, fitFace, useSpare);
-            else useSpare();
-          });
-        };
-        slotEls.forEach(setEl);
-        // カバー用アーティスト写真が無い場合だけ、予備の1枚をカバーに使う
-        if(!main.picture && sparePics.length){
-          var coverPic = sparePics.shift();
-          var pre = new Image();
-          pre.onload = function(){ if(candidSeq === window.__candidSeq && photoSeq === homePhotoSeq) $("coverImg").style.backgroundImage = 'url("' + coverPic.i.replace(/"/g, "") + '")'; };
-          pre.onerror = function(){ if(coverPic.t && pre.src !== thumbHi2(coverPic.t)) pre.src = thumbHi2(coverPic.t); };
-          pre.src = coverPic.i;
-        }
-      };
-      var venueApplied = false;
-      var applyVenueOverride = function(){
-        if(!isBtsVenue || venueApplied) return;
-        venueApplied = true;
-        var vKey = "krt_photo_fixed_venue_" + (soloCandid ? "solo_" + normArtistName(soloCandid) : "bts");
-        var setVenue = function(pic){
-          if(!pic || !pic.i || candidSeq !== window.__candidSeq || photoSeq !== homePhotoSeq) return;
-          setImgWhenReady(venueImg, pic.i, photoSeq, fitFace, function(){
-            if(candidSeq !== window.__candidSeq || photoSeq !== homePhotoSeq) return;
-            if(pic.t) setImgWhenReady(venueImg, thumbHi2(pic.t), photoSeq, fitFace);
-          });
-        };
-        try {
-          var fixedVenue = JSON.parse(storeGet(vKey) || "null");
-          if(fixedVenue && fixedVenue.i && !isSyntheticOrDeezerPic(fixedVenue)){ setVenue(fixedVenue); return; }
-        } catch(e){}
-        // 他の全枠（固定candid含む）で使われていない写真だけを選ぶので、前の会場メモ写真とも必ず別になる
-        var vQueries = soloCandid
-          ? [cGroup + " " + soloCandid + " 2026 handsome portrait selfie", cGroup + " " + soloCandid + " cool fansite stage portrait"]
-          : ["BTS 2025 group selfie pretty close up", "BTS fansite stage close up", "BTS 2026 group photo aesthetic portrait"];
-        var vqi = 0;
-        var tryVenueQuery = function(){
-          if(candidSeq !== window.__candidSeq || photoSeq !== homePhotoSeq) return;
-          if(vqi >= vQueries.length) return; // 失敗時はアーティスト写真のまま（空枠にしない）
-          var q = vQueries[vqi++];
-          fetch("/api/imgsearch?kind=candid&q=" + encodeURIComponent(q), { headers: { "Accept": "application/json" } })
-            .then(function(res){ return res.ok ? res.json() : null; })
-            .then(function(data){
-              if(candidSeq !== window.__candidSeq || photoSeq !== homePhotoSeq) return;
-              var results = ((data && data.results) || []).filter(function(r){ return r.img || r.thumb; });
-              for(var vi = 0; vi < results.length; vi++){
-                var r = results[vi];
-                var pic = r.img || thumbHi2(r.thumb);
-                var keys = imgKeysOf(pic, r.title || "").concat(imgKeysOf(r.thumb, ""));
-                if(keys.some(function(k){ return window.__imgUsed && window.__imgUsed[k]; })) continue;
-                if(resultIsSyntheticOrDeezer(r)) continue;
-                if(!titleHasGroup(r.title, themeKey, cGroup)) continue;
-                if(soloCandid && !titleHasMember(r.title, themeKey, soloCandid)) continue;
-                if(soloCandid === "JUNGKOOK" && isJungkookBannedPic({ i: pic, t: r.thumb || "", k: r.title || "" })) continue;
-                var vt = String(r.title || "").toLowerCase();
-                if(/calendar|calendario|icon|pfp|poster|wallpaper|merch|album cover|concept photo|teaser|profile|news|dispatch|airport|press/.test(vt)) continue;
-                if(!soloCandid && !/selfie|selca|group|fansite|stage|concert|mirror|weverse|instagram/.test(vt)) continue;
-                keys.forEach(function(k){ if(window.__imgUsed) window.__imgUsed[k] = 1; });
-                var chosen = { i: pic, t: r.thumb || "", k: r.title || "" };
-                storeSet(vKey, JSON.stringify(chosen));
-                setVenue(chosen);
-                return;
-              }
-              tryVenueQuery();
-            }).catch(function(){ tryVenueQuery(); });
-        };
-        tryVenueQuery();
-      };
-      // BTS参戦ログカードだけ別写真にする。枠の配置・固定セットには触らず、
-      // この枠の表示だけを、他枠のどれとも重ならない写真で上書きして固定する。
-      var logImg = document.querySelector('.arch[data-go="life:log"] img[data-arch-img]');
-      var isBtsLog = themeKey === "bts" && !!logImg;
-      var logApplied = false;
-      var applyLogOverride = function(){
-        if(!isBtsLog || logApplied) return;
-        logApplied = true;
-        var lKey = "krt_photo_fixed_log_" + (soloCandid ? "solo_" + normArtistName(soloCandid) : "bts");
-        var setLog = function(pic){
-          if(!pic || !pic.i || candidSeq !== window.__candidSeq || photoSeq !== homePhotoSeq) return;
-          setImgWhenReady(logImg, pic.i, photoSeq, fitFace, function(){
-            if(candidSeq !== window.__candidSeq || photoSeq !== homePhotoSeq) return;
-            if(pic.t) setImgWhenReady(logImg, thumbHi2(pic.t), photoSeq, fitFace);
-          });
-        };
-        // 会場メモの固定写真とも重ならないようにする
-        var venueKeys = {};
-        try {
-          var fv = JSON.parse(storeGet("krt_photo_fixed_venue_" + (soloCandid ? "solo_" + normArtistName(soloCandid) : "bts")) || "null");
-          if(fv && fv.i) imgKeysOf(fv.i, fv.k || "").concat(imgKeysOf(fv.t, "")).forEach(function(k){ venueKeys[k] = 1; });
-        } catch(e){}
-        try {
-          var fixedLog = JSON.parse(storeGet(lKey) || "null");
-          if(fixedLog && fixedLog.i && !isSyntheticOrDeezerPic(fixedLog)){
-            var fk = imgKeysOf(fixedLog.i, fixedLog.k || "").concat(imgKeysOf(fixedLog.t, ""));
-            // 固定済みでも他枠・会場メモと重なっていたら捨てて選び直す（重複の再発防止）
-            var dupFixed = fk.some(function(k){ return venueKeys[k] || (window.__imgUsed && window.__imgUsed[k]); });
-            if(!dupFixed){
-              fk.forEach(function(k){ if(window.__imgUsed) window.__imgUsed[k] = 1; });
-              setLog(fixedLog); return;
-            }
-          }
-        } catch(e){}
-        // 選び直しの間は重複写真を見せない（この枠だけプレースホルダー）
-        setImgWhenReady(logImg, placeholder, photoSeq, fitFace);
-        var lQueries = soloCandid
-          ? [cGroup + " " + soloCandid + " 2025 concert handsome portrait", cGroup + " " + soloCandid + " fansite stage portrait smile"]
-          : ["BTS 2026 concert group photo stage", "BTS fansite concert stage close up", "BTS 2025 group selfie concert pretty"];
-        var lqi = 0;
-        var tryLogQuery = function(){
-          if(candidSeq !== window.__candidSeq || photoSeq !== homePhotoSeq) return;
-          if(lqi >= lQueries.length) return; // 失敗時はプレースホルダーのまま（重複写真は出さない）
-          var q = lQueries[lqi++];
-          fetch("/api/imgsearch?kind=candid&q=" + encodeURIComponent(q), { headers: { "Accept": "application/json" } })
-            .then(function(res){ return res.ok ? res.json() : null; })
-            .then(function(data){
-              if(candidSeq !== window.__candidSeq || photoSeq !== homePhotoSeq) return;
-              var results = ((data && data.results) || []).filter(function(r){ return r.img || r.thumb; });
-              for(var li = 0; li < results.length; li++){
-                var r = results[li];
-                var pic = r.img || thumbHi2(r.thumb);
-                var keys = imgKeysOf(pic, r.title || "").concat(imgKeysOf(r.thumb, ""));
-                if(keys.some(function(k){ return (window.__imgUsed && window.__imgUsed[k]) || venueKeys[k]; })) continue;
-                if(resultIsSyntheticOrDeezer(r)) continue;
-                if(!titleHasGroup(r.title, themeKey, cGroup)) continue;
-                if(soloCandid && !titleHasMember(r.title, themeKey, soloCandid)) continue;
-                if(soloCandid === "JUNGKOOK" && isJungkookBannedPic({ i: pic, t: r.thumb || "", k: r.title || "" })) continue;
-                var lt = String(r.title || "").toLowerCase();
-                if(/calendar|calendario|icon|pfp|poster|wallpaper|merch|album cover|concept photo|teaser|profile|news|dispatch|airport|press|photocall|backdrop/.test(lt)) continue;
-                if(!soloCandid && !/selfie|selca|group|fansite|stage|concert|mirror|weverse|instagram/.test(lt)) continue;
-                keys.forEach(function(k){ if(window.__imgUsed) window.__imgUsed[k] = 1; });
-                var chosen = { i: pic, t: r.thumb || "", k: r.title || "" };
-                storeSet(lKey, JSON.stringify(chosen));
-                setLog(chosen);
-                return;
-              }
-              tryLogQuery();
-            }).catch(function(){ tryLogQuery(); });
-        };
-        tryLogQuery();
-      };
-
-      // aespaコラージュ1枚目（アー写以外）だけ高画質な別写真に差し替えて固定する。
-      // 固定セット・他枠の写真と位置には触らず、この枠の表示だけを上書きする。
-      var aespaFirstImg = $("collageImg");
-      var isAespaFirst = themeKey === "aespa" && !!aespaFirstImg;
-      var aespaFirstApplied = false;
-      var applyAespaFirstOverride = function(){
-        if(!isAespaFirst || aespaFirstApplied) return;
-        aespaFirstApplied = true;
-        var aKey = "krt_photo_fixed_first_aespa" + (soloCandid ? "_solo_" + normArtistName(soloCandid) : "");
-        var oldPic = aespaFirstImg.__candidPic || null;
-        var setFirst = function(pic){
-          if(!pic || !pic.i || candidSeq !== window.__candidSeq || photoSeq !== homePhotoSeq) return;
-          setImgWhenReady(aespaFirstImg, pic.i, photoSeq, fitFace, function(){
-            if(candidSeq !== window.__candidSeq || photoSeq !== homePhotoSeq) return;
-            if(pic.t) setImgWhenReady(aespaFirstImg, thumbHi2(pic.t), photoSeq, fitFace);
-          });
-        };
-        try {
-          var fixedFirst = JSON.parse(storeGet(aKey) || "null");
-          if(fixedFirst && fixedFirst.i && !isSyntheticOrDeezerPic(fixedFirst)){
-            var fk2 = imgKeysOf(fixedFirst.i, fixedFirst.k || "").concat(imgKeysOf(fixedFirst.t, ""));
-            var dupFirst = fk2.some(function(k){ return window.__imgUsed && window.__imgUsed[k]; });
-            if(!dupFirst){
-              fk2.forEach(function(k){ if(window.__imgUsed) window.__imgUsed[k] = 1; });
-              setFirst(fixedFirst); return;
-            }
-          }
-        } catch(e){}
-        var aQueries = soloCandid
-          ? ["aespa " + soloCandid + " 2025 pretty selfie portrait", "aespa " + soloCandid + " fansite stage portrait", "aespa " + soloCandid + " aesthetic selfie smile"]
-          : ["aespa 2025 group selfie pretty portrait", "aespa fansite stage group portrait", "aespa 2026 group photo aesthetic selfie", "aespa mirror selfie group pretty"];
-        var collected = [];
-        var aqi = 0;
-        var scoreFirst = function(r){
-          var title = String(r.title || "").toLowerCase();
-          if(resultIsSyntheticOrDeezer(r)) return -999;
-          if(!titleHasGroup(r.title, themeKey, cGroup)) return -999;
-          if(soloCandid){
-            if(!titleHasMember(r.title, themeKey, soloCandid)) return -999;
-            for(var oi2=0;oi2<cAllMembers.length;oi2++){
-              if(cAllMembers[oi2] !== soloCandid && titleHasMember(r.title, themeKey, cAllMembers[oi2])) return -999;
-            }
-            if(/group photo|group selfie|all members|full group/.test(title)) return -999;
-          }
-          if(/calendar|icon|pfp|poster|wallpaper|merch|album cover|concept photo|teaser|profile|news|dispatch|airport|incheon|press|photocall|backdrop|red carpet|back view|face hidden|masked|silhouette|distant|wide shot|full body|crowd|audience|photo ?card|fanart/.test(title)) return -999;
-          var score = 0;
-          if(/selfie|selca|mirror/.test(title)) score += 35;
-          if(/fansite|stage|concert/.test(title)) score += 30;
-          if(/pretty|aesthetic|cute|visual|portrait|smile/.test(title)) score += 25;
-          if(/group/.test(title) && !soloCandid) score += 20;
-          var ym2 = title.match(/20(1[3-9]|2[0-9])/);
-          if(ym2){ var y2 = Number(ym2[0]); score += y2 >= 2026 ? 48 : y2 === 2025 ? 42 : y2 === 2024 ? 34 : y2 <= 2021 ? -70 : y2 === 2022 ? -35 : 0; }
-          if(r.w && r.h){ var ratio2 = r.h / r.w; if(ratio2 >= 0.7 && ratio2 <= 1.8) score += 20; else if(ratio2 < 0.55) score -= 40; }
-          if(r.w) score += Math.min(r.w, 2400) / 20;
-          if(r.w && r.w < 900) score -= 120; else if(r.w && r.w < 1200) score -= 40;
-          if(r.w && r.w >= 1600) score += 50; else if(r.w && r.w >= 1200) score += 30;
-          return score;
-        };
-        var finishFirst = function(){
-          if(candidSeq !== window.__candidSeq || photoSeq !== homePhotoSeq) return;
-          collected.sort(function(x, y){ return y.score - x.score; });
-          // 高画質優先: 幅1200px以上があればそれだけから選ぶ
-          var hi = collected.filter(function(c){ return c.r.w && c.r.w >= 1200; });
-          var pool = hi.length ? hi : collected;
-          for(var ci=0; ci<pool.length; ci++){
-            var r = pool[ci].r;
-            var pic = r.img || thumbHi2(r.thumb);
-            var keys = imgKeysOf(pic, r.title || "").concat(imgKeysOf(r.thumb, ""));
-            if(keys.some(function(k){ return window.__imgUsed && window.__imgUsed[k]; })) continue;
-            keys.forEach(function(k){ if(window.__imgUsed) window.__imgUsed[k] = 1; });
-            var chosen = { i: pic, t: r.thumb || "", k: r.title || "" };
-            storeSet(aKey, JSON.stringify(chosen));
-            setFirst(chosen);
-            return;
-          }
-          if(oldPic && oldPic.i) setFirst(oldPic);
-        };
-        var tryFirstQuery = function(){
-          if(candidSeq !== window.__candidSeq || photoSeq !== homePhotoSeq) return;
-          if(aqi >= aQueries.length){ finishFirst(); return; }
-          var q = aQueries[aqi++];
-          fetch("/api/imgsearch?kind=candid&q=" + encodeURIComponent(q), { headers: { "Accept": "application/json" } })
-            .then(function(res){ return res.ok ? res.json() : null; })
-            .then(function(data){
-              if(candidSeq !== window.__candidSeq || photoSeq !== homePhotoSeq) return;
-              ((data && data.results) || []).forEach(function(r){
-                if(!(r.img || r.thumb)) return;
-                var sc = scoreFirst(r);
-                if(sc > 0) collected.push({ r: r, score: sc });
-              });
-              tryFirstQuery();
-            }).catch(function(){ tryFirstQuery(); });
-        };
-        tryFirstQuery();
-      };
-      var cachedCandid = readFixedCandid(main, themeKey);
-      var candidApplied = false;
-      // BTS表示でグク枠だけ差し替え待ちの場合: 他枠は固定のまま表示し、
-      // 新しいかっこいい高画質グク写真（顔が枠内・旧写真ブラックリスト除外）を同じ位置に入れる
-      var replacePendingJungkook = function(){
-        if(themeKey !== "bts" || soloCandid) return;
-        var pendingIdx = [];
-        cachedCandid.pics.forEach(function(pic, idx){ if(pic && pic.jkPending) pendingIdx.push(idx); });
-        if(!pendingIdx.length) return;
-        var usedKeys = {};
-        cachedCandid.pics.forEach(function(pic){
-          if(pic && pic.i) imgKeysOf(pic.i, pic.k || "").concat(imgKeysOf(pic.t, "")).forEach(function(k){ usedKeys[k] = 1; });
-        });
-        if(window.__imgUsed) Object.keys(window.__imgUsed).forEach(function(k){ usedKeys[k] = 1; });
-        var jkScore = function(r){
-          var title = String(r.title || "").toLowerCase();
-          if(resultIsSyntheticOrDeezer(r)) return -999;
-          if(!titleHasMember(r.title, "bts", "JUNGKOOK")) return -999;
-          if(!titleHasGroup(r.title, "bts", "BTS")) return -999;
-          for(var oi=0;oi<cAllMembers.length;oi++){
-            if(cAllMembers[oi] !== "JUNGKOOK" && titleHasMember(r.title, "bts", cAllMembers[oi])) return -999;
-          }
-          if(/group photo|group selfie|all members|all 7|ot7|full group|members together/.test(title)) return -999;
-          if(/airport|incheon|gimpo|departure|arrival|street style|fashion week|press|red carpet|photocall|backdrop|purple background|awards?|ceremony|back view|from behind|face hidden|masked|silhouette|far away|distant|wide shot|long shot|full body|crowd|audience|wallpaper|concept|teaser|profile|album|photo ?card|poster|merch|fanart|news|dispatch/.test(title)) return -999;
-          if(isJungkookBannedPic({ i:r.img || "", t:r.thumb || "", k:r.title || "" })) return -999;
-          if(/facebook|rollingstone|billboard|pinkvilla|allkpop|soompi|koreaboo|dispatch|teenvogue|bazaar|vogue|elle|gq|cosmopolitan/.test(String(r.host || "").toLowerCase())) return -999;
-          var score = 0;
-          if(/handsome|cool|charisma|hot/.test(title)) score += 45;
-          if(/selfie|selca|mirror/.test(title)) score += 35;
-          if(/fansite|fancam|stage|concert/.test(title)) score += 30;
-          if(/portrait|looking at camera|eye contact|smile|smiling|upper body|half body/.test(title)) score += 30;
-          if(/close ?up/.test(title)) score += 10;
-          var ym = title.match(/20(1[3-9]|2[0-9])/);
-          if(ym){ var y = Number(ym[0]); score += y >= 2026 ? 48 : y === 2025 ? 42 : y === 2024 ? 34 : y <= 2021 ? -70 : y === 2022 ? -35 : 0; }
-          if(r.w && r.h){ var ratio = r.h / r.w; if(ratio >= 0.8 && ratio <= 1.8) score += 20; else if(ratio < 0.6) score -= 40; }
-          if(r.w) score += Math.min(r.w, 2000) / 25;
-          if(r.w && r.w < 800) score -= 90; else if(r.w && r.w < 1000) score -= 30;
-          if(r.w && r.w >= 1200) score += 36;
-          return score;
-        };
-        var jkQueries = ["BTS JUNGKOOK 2026 handsome portrait selfie", "BTS JUNGKOOK 2025 cool fansite stage portrait",
-          "BTS JUNGKOOK handsome mirror selfie 2025", "BTS JUNGKOOK aesthetic portrait smile 2024",
-          "BTS JUNGKOOK concert handsome portrait", "BTS JUNGKOOK weverse selfie handsome",
-          "BTS JUNGKOOK instagram selfie cool", "BTS JUNGKOOK stage charisma portrait"];
-        var collectedJk = [];
-        var qpos = 0;
-        var finishJk = function(){
-          if(candidSeq !== window.__candidSeq || photoSeq !== homePhotoSeq) return;
-          var ranked = collectedJk.filter(function(x){ return x.s >= 30; }).sort(function(a,b){ return b.s - a.s; });
-          var chosen = [];
-          ranked.forEach(function(x){
-            if(chosen.length >= pendingIdx.length) return;
-            var pic = x.r.img || thumbHi2(x.r.thumb);
-            var keys = imgKeysOf(pic, x.r.title || "").concat(imgKeysOf(x.r.thumb, ""));
-            if(keys.some(function(k){ return usedKeys[k]; })) return;
-            keys.forEach(function(k){ usedKeys[k] = 1; if(window.__imgUsed) window.__imgUsed[k] = 1; });
-            chosen.push({ i:pic, t:x.r.thumb || "", k:x.r.title || "", g:0 });
-          });
-          if(!chosen.length) return; // 見つからなければ pending のまま次回再試行（旧写真は出さない）
-          pendingIdx.forEach(function(idx, n){
-            if(chosen[n]) cachedCandid.pics[idx] = chosen[n];
-          });
-          storeSet(fixedCandidKey(main, themeKey), JSON.stringify(cachedCandid));
-          var ci = 0;
-          slotEls.forEach(function(el){
-            if(el.__candidPic && el.__candidPic.jkPending && chosen[ci]){
-              var pic = chosen[ci++];
-              el.__candidPic = pic; el.__candidSet = true;
-              setImgWhenReady(el, pic.i, photoSeq, fitFace, function(){
-                if(candidSeq !== window.__candidSeq || photoSeq !== homePhotoSeq) return;
-                if(pic.t) setImgWhenReady(el, thumbHi2(pic.t), photoSeq, fitFace);
-              });
-            }
-          });
-        };
-        var nextJkBatch = function(){
-          if(candidSeq !== window.__candidSeq || photoSeq !== homePhotoSeq) return;
-          var enough = collectedJk.filter(function(x){ return x.s >= 60; }).length >= pendingIdx.length * 3;
-          if((enough && qpos >= 4) || qpos >= jkQueries.length){ finishJk(); return; }
-          var batch = jkQueries.slice(qpos, qpos + 4); qpos += batch.length;
-          Promise.all(batch.map(function(q){
-            return fetch("/api/imgsearch?kind=candid&q=" + encodeURIComponent(q), { headers: { "Accept": "application/json" } })
-              .then(function(res){ return res.ok ? res.json() : null; })
-              .then(function(data){ ((data && data.results) || []).forEach(function(r){ if(r.img || r.thumb) collectedJk.push({ r:r, s:jkScore(r) }); }); })
-              .catch(function(){});
-          })).then(nextJkBatch);
-        };
-        nextJkBatch();
-      };
-      var replacePendingCandid = function(){
-        var pendingIdx = [];
-        cachedCandid.pics.forEach(function(pic, idx){ if(pic && pic.pending) pendingIdx.push(idx); });
-        if(!pendingIdx.length) return;
-        var usedKeys = {};
-        cachedCandid.pics.forEach(function(pic){
-          if(pic && pic.i) imgKeysOf(pic.i, pic.k || "").concat(imgKeysOf(pic.t, "")).forEach(function(k){ usedKeys[k] = 1; });
-        });
-        if(window.__imgUsed) Object.keys(window.__imgUsed).forEach(function(k){ usedKeys[k] = 1; });
-        var refillScore = function(r){
-          if(resultIsSyntheticOrDeezer(r)) return -999;
-          var title = String(r.title || "").toLowerCase();
-          if(/airport|incheon|gimpo|departure|arrival|street style|fashion week|press conference|red carpet|back view|from behind|face hidden|masked|silhouette|far away|distant|wide shot|long shot|full body|crowd|audience|wallpaper|concept|teaser|profile|album|photo ?card|poster|merch|fanart|news|dispatch/.test(title)) return -999;
-          var hits = 0;
-          cAllMembers.forEach(function(mn){ if(titleHasMember(r.title, themeKey, mn)) hits++; });
-          if(soloCandid){
-            if(!titleHasMember(r.title, themeKey, soloCandid)) return -999;
-            if(!titleHasGroup(r.title, themeKey, cGroup)) return -999;
-            for(var oi=0;oi<cAllMembers.length;oi++){
-              if(cAllMembers[oi] !== soloCandid && titleHasMember(r.title, themeKey, cAllMembers[oi])) return -999;
-            }
-            if(/group photo|group selfie|all members|full group|members together/.test(title)) return -999;
-          } else if(themeKey){
-            if(!titleHasGroup(r.title, themeKey, cGroup) && hits < 2) return -999;
-          } else if(!aliasInTitle(r.title, main.name)) return -999;
-          var score = 0;
-          if(/selfie|selca|mirror/.test(title)) score += 35;
-          if(/fansite|fancam|stage|concert/.test(title)) score += 30;
-          if(/pretty|aesthetic|cute|handsome|cool|visual/.test(title)) score += 20;
-          if(/close ?up|portrait|smile|smiling/.test(title)) score += 25;
-          if(hits === 1) score += 20;
-          if(/group photo|group selfie|all members|full group/.test(title)) score += 25;
-          if(r.w) score += Math.min(r.w, 2000) / 25;
-          if(r.w && r.w < 800) score -= 60;
-          if(r.w && r.w >= 1200) score += 30;
-          return score;
-        };
-        var refillQueries = [];
-        if(soloCandid){
-          [" pretty selfie close up"," fansite stage close up"," aesthetic selfie portrait"," mirror selfie smile"," instagram selfie"," weverse selfie"].forEach(function(sfx){
-            refillQueries.push(cGroup + " " + soloCandid + sfx);
-          });
-        } else if(cMembers.length){
-          cMembers.forEach(function(mn){ refillQueries.push(cGroup + " " + mn + " pretty selfie"); });
-          cMembers.forEach(function(mn){ refillQueries.push(cGroup + " " + mn + " fansite stage"); });
-          refillQueries.push(cGroup + " all members group photo selfie");
-          refillQueries.push(cGroup + " group selfie pretty");
-        } else {
-          refillQueries = [cGroup + " selfie", cGroup + " fansite stage", cGroup + " instagram selfie", cGroup + " group photo"];
-        }
-        var collectedR = [];
-        var qposR = 0;
-        var finishR = function(){
-          if(candidSeq !== window.__candidSeq || photoSeq !== homePhotoSeq) return;
-          var ranked = collectedR.filter(function(x){ return x.s >= 20; }).sort(function(a,b){ return b.s - a.s; });
-          var chosen = [];
-          ranked.forEach(function(x){
-            if(chosen.length >= pendingIdx.length) return;
-            var pic = x.r.img || thumbHi2(x.r.thumb);
-            var keys = imgKeysOf(pic, x.r.title || "").concat(imgKeysOf(x.r.thumb, ""));
-            if(keys.some(function(k){ return usedKeys[k]; })) return;
-            keys.forEach(function(k){ usedKeys[k] = 1; if(window.__imgUsed) window.__imgUsed[k] = 1; });
-            var isG = /group photo|group selfie|all members|full group/.test(String(x.r.title || "").toLowerCase()) ? 1 : 0;
-            chosen.push({ i:pic, t:x.r.thumb || "", k:x.r.title || "", g:isG });
-          });
-          if(!chosen.length) return;
-          pendingIdx.forEach(function(idx, n){ if(chosen[n]) cachedCandid.pics[idx] = chosen[n]; });
-          storeSet(fixedCandidKey(main, themeKey), JSON.stringify(cachedCandid));
-          var ci = 0;
-          slotEls.forEach(function(el){
-            if(el.__candidPic && el.__candidPic.pending && chosen[ci]){
-              var pic = chosen[ci++];
-              el.__candidPic = pic; el.__candidSet = true;
-              setImgWhenReady(el, pic.i, photoSeq, fitFace, function(){
-                if(candidSeq !== window.__candidSeq || photoSeq !== homePhotoSeq) return;
-                if(pic.t) setImgWhenReady(el, thumbHi2(pic.t), photoSeq, fitFace);
-              });
-            }
-          });
-        };
-        var nextR = function(){
-          if(candidSeq !== window.__candidSeq || photoSeq !== homePhotoSeq) return;
-          if(qposR >= refillQueries.length || (collectedR.filter(function(x){ return x.s >= 50; }).length >= pendingIdx.length * 3 && qposR >= 4)){ finishR(); return; }
-          var batch = refillQueries.slice(qposR, qposR + 4); qposR += batch.length;
-          Promise.all(batch.map(function(q){
-            return fetch("/api/imgsearch?kind=candid&q=" + encodeURIComponent(q), { headers: { "Accept": "application/json" } })
-              .then(function(res){ return res.ok ? res.json() : null; })
-              .then(function(data){ ((data && data.results) || []).forEach(function(r){ if(r.img || r.thumb) collectedR.push({ r:r, s:refillScore(r) }); }); })
-              .catch(function(){});
-          })).then(nextR);
-        };
-        nextR();
-      };
-
-      if(cachedCandid && cachedCandid.pics && cachedCandid.pics.length){
-        applyCandid(cachedCandid.pics);
-        candidApplied = true;
-        replacePendingJungkook();
-        replacePendingCandid();
-        applyVenueOverride(); applyLogOverride(); applyAespaFirstOverride();
-      }
-      if(!candidApplied){
-        var candidScore = function(r){
-          var title = String(r.title || "").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "");
-          var words = title.split(/[^a-z0-9]+/).filter(Boolean);
-          var normTitle = normKey(title);
-          if(resultIsSyntheticOrDeezer(r)) return -999;
-          if(soloCandid){
-            if(!titleHasMember(r.title, themeKey, soloCandid)) return -999;
-            if(!titleHasGroup(r.title, themeKey, cGroup)) return -999;
-            for(var oi=0;oi<cAllMembers.length;oi++){
-              if(cAllMembers[oi] !== soloCandid && titleHasMember(r.title, themeKey, cAllMembers[oi])) return -999;
-            }
-            if(/group photo|group selfie|all members|all 7|ot7|full group|members together|group picture|group shot/.test(title)) return -999;
-          }
-          if(themeKey === "bts" && isJungkookBannedPic({ i:r.img || "", t:r.thumb || "", k:r.title || "" })) return -999;
-          if(soloCandid === "JUNGKOOK" && /facebook|rollingstone|billboard|pinkvilla|allkpop|soompi|koreaboo|dispatch|teenvogue|bazaar|vogue|elle|gq|cosmopolitan/.test(String(r.host || "").toLowerCase())) return -999;
-          var memberHits0 = 0;
-          cAllMembers.forEach(function(mn){ if(titleHasMember(r.title, themeKey, mn)) memberHits0++; });
-          var hit = soloCandid ? true
-            : (themeKey ? (titleHasGroup(r.title, themeKey, cGroup) || memberHits0 >= 2)
-                        : aliasInTitle(r.title, main.name));
-          if(!hit) return -999;
-          // 空港ファッション・報道系は完全除外
-          if(/airport|incheon|gimpo|departure|arrival|street style|fashion week|press conference|red carpet|back view|from behind|rear view|back of|turned away|face hidden|hidden face|covered face|face covered|masked|silhouette|far away|distant|wide shot|long shot|full body|crowd|audience|wallpaper|stock photo/.test(title) || /空港|後ろ姿|顔隠|マスク|遠景/.test(title)) return -999;
-          var score = 0;
-          // メンバー個人写真を最優先: タイトルに1人だけ名前があるものを上げ、
-          // 複数メンバー/グループ写真は下げる（BTSは7人の個人写真中心に）
-          var memberHits = memberHits0;
-          if(memberHits === 1) score += 30;
-          else if(memberHits === 2) score += 10;
-          else if(memberHits >= 3) score += 15;
-          if(/group photo|group selfie|all members|ot7|full group|members together/.test(title)) score += 40;
-          else if(/group/.test(title)) score += 15;
-          // グループ全員写真は枠に収まりやすい正方形〜縦寄りを優先、横長すぎるものは下げる
-          if((memberHits >= 3 || /group photo|group selfie|all members|ot7|full group/.test(title)) && r.w && r.h){
-            var gr = r.w / r.h;
-            if(gr >= 0.65 && gr <= 1.45) score += 28;
-            else if(gr > 1.9) score -= 30;
-          }
-          if(/selfie|selca|mirror/.test(title)) score += 35;
-          if(/fansite|fancam|stage|concert|music bank|inkigayo|showcase/.test(title)) score += 30;
-          if(/pretty|aesthetic|cute|beautiful|visual|icon|pfp/.test(title)) score += 20;
-          if(/handsome|cool|hot|sexy|charisma|stage presence/.test(title)) score += (soloCandid === "JUNGKOOK" ? 45 : 15);
-          if(/close ?up|portrait|face|looking at camera|eye contact|smile|smiling/.test(title)) score += 34;
-          var yrC = title.match(/20(1[3-9]|2[0-9])/);
-          if(yrC){ var yc = Number(yrC[0]); score += yc >= 2026 ? 48 : yc === 2025 ? 42 : yc === 2024 ? 34 : yc === 2023 ? 12 : yc <= 2021 ? -70 : yc === 2022 ? -35 : 0; }
-          if(themeKey === "bts" && yrC && Number(yrC[0]) <= 2019 && (!r.w || r.w < 1200)) score -= 60;
-          if(r.w && r.h && r.w / r.h > 2.1) score -= 40;
-          if(r.w && r.h && r.h / r.w >= 0.85 && r.h / r.w <= 1.8) score += 14;
-          if(/instagram|weverse|behind|twitter|update|daily/.test(title)) score += 12;
-          if(/concept|teaser|profile|photoshoot|photo ?shoot|pictorial|album|wallpaper|photo ?card|poster|merch|fanart|drawing|news|dispatch|press|street|fashion/.test(title)) score -= 45;
-          // 原寸・高解像度を厳しく優先、小さい画像はぼやけるので大きく下げる
-          if(r.img && r.thumb && r.img !== r.thumb) score += 10;
-          if(r.w) score += Math.min(r.w, 2000) / 25;
-          if(r.w && r.w < 800) score -= 90;
-          else if(r.w && r.w < 1000) score -= 30;
-          if(r.w && r.w >= 1200) score += 36;
-          if(r.w && r.w >= 1600) score += 18;
-          return score;
-        };
-        // グループ写真とメンバー写真を程よく: メンバー別とグループ検索を交互に回す
-        var queries = [];
-        var isBts = themeKey === "bts";
-        var groupQueries = isBts
-          ? [cGroup + " all 7 members group photo selfie", cGroup + " 2025 group selfie pretty close up", cGroup + " 2026 group photo aesthetic portrait",
-             cGroup + " 2024 all members selfie smile", cGroup + " 2025 pretty selfie close up", cGroup + " 2025 fansite stage close up",
-             cGroup + " 2024 aesthetic selfie portrait", cGroup + " 2025 concert pretty close up", cGroup + " 2026 instagram selfie",
-             cGroup + " 2025 weverse selfie", cGroup + " group mirror selfie close up"]
-          : [cGroup + " all members group photo selfie", cGroup + " group selfie pretty", cGroup + " group photo aesthetic",
-             cGroup + " all members selfie", cGroup + " pretty selfie", cGroup + " fansite stage",
-             cGroup + " aesthetic selfie", cGroup + " concert pretty", cGroup + " instagram selfie",
-             cGroup + " weverse selfie", cGroup + " group mirror selfie"];
-        if(soloCandid){
-          // ソロ選択時: 本人検索だけを多めに回し、グループ検索は一切しない
-          (soloCandid === "JUNGKOOK"
-            ? [" 2026 handsome portrait selfie", " 2025 cool fansite stage portrait", " handsome mirror selfie 2025",
-               " aesthetic portrait smile 2024", " concert handsome portrait", " weverse selfie handsome",
-               " instagram selfie cool", " stage charisma portrait", " handsome selfie smile portrait",
-               " fansite handsome portrait", " cool portrait looking at camera", " 2026 stage handsome portrait"]
-            : [" 2025 pretty selfie close up", " 2026 fansite stage close up", " 2024 aesthetic selfie portrait",
-           " mirror selfie close up smile", " pretty selfie", " fansite stage", " aesthetic selfie",
-           " concert pretty close up", " instagram selfie", " weverse selfie", " close up portrait smile",
-           " 2025 selfie", " 2026 selfie", " stage close up"]).forEach(function(suffix){
-            queries.push({ q:cGroup + " " + soloCandid + suffix, m:soloCandid });
-          });
-        } else {
-          (isBts ? [" 2025 pretty selfie close up", " 2026 fansite stage close up", " 2024 aesthetic selfie portrait", " mirror selfie close up smile"]
-                 : [" pretty selfie", " fansite stage", " aesthetic selfie", " mirror selfie"]).forEach(function(suffix, round){
-            cMembers.forEach(function(mn){ queries.push({ q:cGroup + " " + mn + suffix, m:mn }); });
-            // 各ラウンドの後にグループ検索を2件ずつ挟む（グループ約4割分を確保）
-            groupQueries.slice(round * 2, round * 2 + 2).forEach(function(q){ queries.push({ q:q, m:"" }); });
-          });
-          groupQueries.slice(8).forEach(function(q){ queries.push({ q:q, m:"" }); });
-        }
-        var targetPics = needPics + 14; // 枠数＋読み込み失敗時の予備
-        var collected = [];
-        var collectFrom = function(list, member){
-          list.forEach(function(r){
-            if(!r.img && !r.thumb) return;
-            var s = candidScore(r);
-            if(member) s += 10;
-            // グループ全員写真判定: 検索由来だけでは判定しない（ソロ写真の混入防止）。
-            // タイトルに複数メンバー名、または全員/グループを明示する語があるものだけ
-            var tLow = String(r.title || "").toLowerCase();
-            var hits = 0;
-            cAllMembers.forEach(function(mn){ if(titleHasMember(r.title, themeKey, mn)) hits++; });
-            var isGroup = !soloCandid && (hits >= 3 || /group photo|group selfie|all members|all 7|ot7|full group|members together|group picture/.test(tLow));
-            if(s > -999) collected.push({ s:s, i:r.img || thumbHi2(r.thumb), t:r.thumb || "", k:r.title || "", m:isGroup ? "" : (member || ""), g:isGroup ? 1 : 0 });
-          });
-        };
-        var dedupePics = function(){
-          var seen = {};
-          var tryKeys = function(pic){
-            var keys = imgKeysOf(pic.i, pic.k).concat(imgKeysOf(pic.t, ""));
-            if(keys.some(function(k){ return seen[k]; })) return false;
-            keys.forEach(function(k){ seen[k] = 1; });
-            return true;
-          };
-          // メンバー写真（1人ずつ順番でバランスよく）とグループ写真に分ける
-          var byMember = {};
-          cMembers.forEach(function(mn){ byMember[mn] = []; });
-          var groupPool = [], memberLoose = [];
-          collected.slice().sort(function(a, b){ return b.s - a.s; }).forEach(function(pic){
-            if(pic.s < 0) return;
-            if(pic.g) groupPool.push(pic);
-            else if(pic.m && byMember[pic.m]) byMember[pic.m].push(pic);
-            else memberLoose.push(pic);
-          });
-          var memberPool = [];
-          var ptr = {};
-          cMembers.forEach(function(mn){ ptr[mn] = 0; });
-          var added = true;
-          while(added){
-            added = false;
-            cMembers.forEach(function(mn){
-              if(ptr[mn] < byMember[mn].length){ memberPool.push(byMember[mn][ptr[mn]++]); added = true; }
-            });
-          }
-          memberPool = memberPool.concat(memberLoose);
-          // 配置パターン G,M,M,G,M,G,M（1枚目=グループ全員、ストリップ3枚目=グループ固定）
-          var pics = [], gi = 0, mi = 0;
-          var pattern = soloCandid ? [0] : [1,0,0,1,0,1,0];
-          var nextFrom = function(pool, idxRef){
-            while(idxRef.v < pool.length){
-              var pic = pool[idxRef.v++];
-              if(tryKeys(pic)) return { i:pic.i, t:pic.t, k:pic.k, g:pic.g ? 1 : 0 };
-            }
-            return null;
-          };
-          var gRef = { v:0 }, mRef = { v:0 };
-          while(pics.length < targetPics && (gi < groupPool.length || mi < memberPool.length)){
-            var wantG = pattern[pics.length % pattern.length] === 1;
-            var pic = wantG ? (nextFrom(groupPool, gRef) || nextFrom(memberPool, mRef))
-                            : (nextFrom(memberPool, mRef) || nextFrom(groupPool, gRef));
-            if(!pic) break;
-            pics.push(pic);
-            gi = gRef.v; mi = mRef.v;
-          }
-          // 足りなければ残りで補充して空枠にしない
-          if(pics.length < targetPics){
-            collected.slice().sort(function(a, b){ return b.s - a.s; }).forEach(function(pic){
-              if(pics.length < targetPics && tryKeys(pic)) pics.push({ i:pic.i, t:pic.t, k:pic.k, g:pic.g ? 1 : 0 });
-            });
-          }
-          return pics;
-        };
-        var fetchQuery = function(item){
-          return fetch("/api/imgsearch?kind=candid&q=" + encodeURIComponent(item.q), { headers: { "Accept": "application/json" } })
-            .then(function(res){ return res.ok ? res.json() : null; })
-            .then(function(data){ collectFrom((data && data.results) || [], item.m); })
-            .catch(function(){});
-        };
-        var qi = 0;
-        var nextBatch = function(){
-          if(candidSeq !== window.__candidSeq || photoSeq !== homePhotoSeq) return;
-          var pics = dedupePics();
-          // 枠が埋まる分集まったら即表示し、その写真セットを固定する。以降の検索結果で上書きしない
-          if(!candidApplied && pics.length >= needPics){
-            candidApplied = true;
-            var fixedSet = pics.slice(0, targetPics);
-            // 既に固定済みなら保存済みセットを表示する（表示だけ別セットにしない）
-            applyCandid(saveFixedCandid(main, themeKey, fixedSet).pics);
-            applyVenueOverride(); applyLogOverride(); applyAespaFirstOverride();
-            return;
-          }
-          // セルカ＋マスター両方から選べるよう、メンバー別2周分は最低限検索する
-          var minQueries = soloCandid ? Math.min(queries.length, 8) : Math.min(queries.length, cMembers.length * 2 + 4);
-          if((pics.length >= targetPics && qi >= minQueries) || qi >= queries.length){
-            pics = pics.slice(0, targetPics);
-            if(pics.length && !candidApplied){
-              candidApplied = true;
-              var savedCandid = saveFixedCandid(main, themeKey, pics);
-              savedCandid.pics.forEach(function(pic){ if(pic) preloadImg(pic.i, "low"); });
-              applyCandid(savedCandid.pics);
-            }
-            applyVenueOverride(); applyLogOverride(); applyAespaFirstOverride();
-            return;
-          }
-          var batch = queries.slice(qi, qi + 4);
-          qi += batch.length;
-          Promise.all(batch.map(fetchQuery)).then(nextBatch);
-        };
-        nextBatch();
-      }
     }
   }
   function showHomeTab(tab){
@@ -3928,7 +3152,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     var todayHtml="";
     if(todaySong&&todaySong.title){
       todayHtml="<div class='life-item' style='text-align:center'><div class='life-meta'>✦ 今日の推し曲（曲検索から設定）</div>"
-        +(todaySong.artworkUrl?"<img src='"+esc(todaySong.artworkUrl)+"' style='width:140px;height:140px;border-radius:20px;object-fit:cover;margin-top:8px'>":"")
+        +(deezerCoverPic(todaySong.artworkUrl)?"<img src='"+esc(deezerCoverPic(todaySong.artworkUrl))+"' style='width:140px;height:140px;border-radius:20px;object-fit:cover;object-position:50% 20%;margin-top:8px'>":"")
         +"<div style='font-weight:800;margin-top:8px;font-size:17px'>"+esc(todaySong.title)+"</div>"
         +"<div class='life-meta'>"+esc(todaySong.artist||"")+"</div>"
         +(todaySong.previewUrl?"<audio controls src='"+esc(todaySong.previewUrl)+"' style='width:100%;margin-top:10px'></audio>":"")
@@ -3950,7 +3174,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         if(!rs.length){ $("gachaOut").innerHTML="<div class='music-empty'>曲が見つからなかったよ。もう一回回してみて</div>"; return; }
         var t=rs[0]; lastId=String(t.trackId||"");
         $("gachaOut").innerHTML="<div class='life-item' style='text-align:center'>"
-          +(t.artworkUrl100?"<img src='"+esc(t.artworkUrl100)+"' style='width:160px;height:160px;border-radius:20px;object-fit:cover'>":"")
+          +(deezerCoverPic(t.artworkUrl100)?"<img src='"+esc(deezerCoverPic(t.artworkUrl100))+"' style='width:160px;height:160px;border-radius:20px;object-fit:cover;object-position:50% 20%'>":"")
           +"<div style='font-weight:800;margin-top:10px;font-size:18px'>"+esc(t.trackName)+"</div>"
           +"<div class='life-meta'>"+esc(t.artistName)+(t.albumTitle?" ／ "+esc(t.albumTitle):"")+(t.albumDate?"（"+esc(String(t.albumDate).slice(0,4))+"）":"")+"</div>"
           +(d.total?"<div class='life-meta' style='margin-top:4px'>全"+d.total+"曲"+(d.albums?"（"+d.albums+"アルバム）":"")+"の中から選ばれた1曲 ✦</div>":"")
@@ -5400,7 +4624,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
           var want=song.title.split("(")[0].trim().toLowerCase();
           var best=rs.filter(function(r){ return String(r.trackName||"").trim().toLowerCase()===want; })[0]||rs[0];
           audioEl.src=best.previewUrl;
-          if(best.artworkUrl100&&$("fcArt")) $("fcArt").src=best.artworkUrl100;
+          if(deezerCoverPic(best.artworkUrl100)&&$("fcArt")) $("fcArt").src=deezerCoverPic(best.artworkUrl100);
           playBtn.disabled=false;
         }).catch(function(){});
       function toggle(){
