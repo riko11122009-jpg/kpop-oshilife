@@ -886,6 +886,35 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
 
   /* トレカ図鑑: 画面内に収まる3列グリッド（横はみ出し防止） */
   #lifeScreen,#lifeBody{min-width:0;max-width:100%;overflow-x:clip}
+
+  /* アーカイブ絞り込み・ピン留め／連携／引き継ぎ／空画像 */
+  .arch-tools{margin:14px 0 2px}
+  .arch-cats{display:flex;gap:7px;flex-wrap:wrap}
+  .arch-cat{border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;
+    padding:7px 13px;font-size:12.5px;font-weight:800;cursor:pointer}
+  .arch-cat.on{background:var(--ink);border-color:var(--ink);color:#fff}
+  .arch-pinbar{display:none;gap:7px;flex-wrap:wrap;align-items:center;margin-top:10px}
+  .arch-pinbar.show{display:flex}
+  .arch-pinbar .pin-label{font-size:11px;font-weight:900;color:#db2777;letter-spacing:.06em}
+  .arch-pin{border:1.5px solid #f9a8d4;background:#fdf2f8;color:#9d174d;border-radius:999px;
+    padding:7px 12px;font-size:12.5px;font-weight:800;cursor:pointer}
+  .arch .heart.pinned{background:#ec4899;color:#fff;border-color:#ec4899}
+  .arch.hide-cat{display:none !important}
+  .life-subtabs{display:flex;gap:7px;flex-wrap:wrap;margin:2px 0 14px}
+  .life-subtab{border:1.5px solid var(--line);background:#fff;color:var(--muted);border-radius:999px;
+    padding:8px 13px;font-size:12.5px;font-weight:800;cursor:pointer}
+  .life-subtab.on{background:var(--grad);border-color:transparent;color:#fff}
+  .track-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .track-actions button{border:1.5px solid #f9a8d4;background:#fdf2f8;color:#9d174d;border-radius:999px;
+    padding:6px 10px;font-size:11.5px;font-weight:800;cursor:pointer}
+  .trade-note{background:#fff7ed;border:1px solid #fed7aa;border-radius:16px;padding:12px 14px;
+    font-size:12.5px;line-height:1.8;color:#9a3412;margin:12px 0}
+  .backup-box{margin-top:22px;border-top:1.5px dashed var(--line);padding-top:16px}
+  .backup-box .row{display:flex;gap:8px;flex-wrap:wrap}
+  .backup-box .row .btn{flex:1;min-width:140px;margin-top:10px}
+  img:not([src]),img[src=""]{background:linear-gradient(150deg,#fde7f1,#e0e7ff 60%,#fef9c3)}
+  .arch .ph img:not([src]),.arch .ph img[src=""]{opacity:0}
+  img.img-placeholder{object-fit:cover}
   .goods-grid,.pc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px;
     width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow-x:clip}
   .goods-hit,.pc-hit{min-width:0;max-width:100%;box-sizing:border-box;overflow:hidden}
@@ -1105,6 +1134,17 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
 
     <div class="sheet" id="archSheet">
       <span class="deco" style="left:-4px;top:-24px;font-size:30px;color:#ffe08a;text-shadow:2px 2px 0 #2b2430;transform:rotate(-14deg)">★</span><span class="bubble" style="position:absolute;right:10px;top:-14px;z-index:6;transform:rotate(4deg)">archive ♡</span><div class="sheet-head"><span class="dots">●●</span><span>OSHI ARCHIVE</span><span class="sp"></span><span class="hearts">♡ 💬 🔖</span></div>
+      <div class="arch-tools">
+        <div class="arch-cats" id="archCats" role="tablist" aria-label="アーカイブのカテゴリ">
+          <button type="button" class="arch-cat" data-arch-cat="all">すべて</button>
+          <button type="button" class="arch-cat" data-arch-cat="daily">毎日使う</button>
+          <button type="button" class="arch-cat" data-arch-cat="genba">現場</button>
+          <button type="button" class="arch-cat" data-arch-cat="record">記録</button>
+          <button type="button" class="arch-cat" data-arch-cat="play">遊ぶ</button>
+        </div>
+        <div class="arch-pinbar" id="archPinbar"><span class="pin-label">✦ ピン留め</span></div>
+        <div class="life-meta" style="margin-top:7px">カード右下の♡を押すと、よく使う機能を3つまでピン留めできるよ</div>
+      </div>
       <div class="arch-grid" id="archGrid">
         <button type="button" class="arch wide" data-go="oshi"><span class="ph"><img data-arch-img alt=""><span class="tag">PROFILE</span><span class="heart">♡</span></span><b>推しページ</b><small>人気曲・アルバム・MV・スケジュール</small></button>
         <button type="button" class="arch" data-go="life:compat"><span class="ph"><img data-arch-img alt=""><span class="tag">DIAGNOSIS</span><span class="heart">♡</span></span><b>推し相性診断</b><small>結果はシェアできるよ</small></button>
@@ -1214,6 +1254,16 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     </div>
     <div class="life-grid" id="lifeMenu"></div>
     <div id="lifeBody"></div>
+    <div class="backup-box">
+      <div class="oshi-sec-title">データ引き継ぎ</div>
+      <div class="life-meta">推し登録・コレクション・参戦ログ・家計簿など、この端末に保存したデータをファイルに書き出して、機種変更やブラウザのデータ削除のあとに読み込めるよ。</div>
+      <div class="row">
+        <button type="button" class="btn" id="backupExport">書き出す</button>
+        <button type="button" class="btn btn-sub" id="backupImportBtn">読み込む</button>
+      </div>
+      <input type="file" id="backupFile" accept="application/json,.json" class="hidden">
+      <div class="life-meta" id="backupMsg" style="margin-top:8px"></div>
+    </div>
     <div class="note">投稿は16歳以上のみ。個人情報（連絡先・SNS ID等）の交換は禁止です。連絡はサイト内で完結させてください。</div>
   </section>
 
@@ -3428,6 +3478,18 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       btns.appendChild(introBtn);
       btns.appendChild(sabiBtn);
       meta.appendChild(btns);
+      var acts = document.createElement("div");
+      acts.className = "track-actions";
+      [["＋神パートに追加", function(){ addGodpartFromTrack(track); }],
+       ["＋掛け声を開く", function(){ openChantForTrack(track); }],
+       ["＋今日の推し曲にする", function(){ setTodaySong(track); }]].forEach(function(pair){
+        var ab = document.createElement("button");
+        ab.type = "button";
+        ab.textContent = pair[0];
+        ab.addEventListener("click", pair[1]);
+        acts.appendChild(ab);
+      });
+      meta.appendChild(acts);
       item.appendChild(meta);
       box.appendChild(item);
     });
@@ -3544,6 +3606,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     lifeCur=key;
     Array.prototype.forEach.call(document.querySelectorAll("[data-life]"),function(b){ b.classList.toggle("on",b.getAttribute("data-life")===key); });
     ({compat:lifeCompat,count:lifeCount,trade:lifeTrade,gacha:lifeGacha,checkin:lifeCheckin,cal:lifeCal,goods:lifeGoods,vote:lifeVote,qbox:lifeQbox,korean:lifeKorean,ticket:lifeTicket,comeback:lifeComeback,deadline:lifeDeadline,collection:lifeCollection,log:lifeLog,since:lifeSince,chant:lifeChant,share:lifeShare,letter:lifeLetter,godpart:lifeGodpart,versions:lifeVersions,lore:lifeLore,money:lifeMoney,packing:lifePacking,venue:lifeVenue}[key]||function(){})();
+    renderLifeSubtabs(key);
   }
   function lifeTitle(t,sub){ return "<div class='oshi-sec-title'>"+t+"</div>"+(sub?"<div class='life-meta' style='margin-bottom:10px'>"+sub+"</div>":""); }
 
@@ -3741,6 +3804,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
   // 3. トレカ交換
   function lifeTrade(){
     $("lifeBody").innerHTML=lifeTitle("トレカ交換掲示板","連絡先の交換は禁止。掲示板内の一言だけで完結させてね")
+      +"<div class='trade-note'><b>マッチング成立後の取引について</b><br>この掲示板では譲・求の募集だけができるよ。発送や住所・連絡先のやり取りはサイト内ではできないので、掲示板に住所・電話番号・SNS IDを書かないでね。取引を進める場合は、相手をよく確認して、個人情報を渡す前に慎重に判断してね（未成年の人は保護者に相談してね）。トラブルが起きてもサイト側では対応できないよ。</div>"
       +"<input id='trGroup' type='text' maxlength='30' placeholder='グループ名'>"
       +"<div class='life-row'><input id='trGive' type='text' maxlength='40' placeholder='譲：メンバー名'><input id='trWant' type='text' maxlength='40' placeholder='求：メンバー名'></div>"
       +"<div class='life-row'><input id='trNote' type='text' maxlength='60' placeholder='一言（任意）'></div>"
@@ -3753,7 +3817,18 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
   // 4. 今日の推し曲ガチャ（全アルバム収録曲すべてから）
   function lifeGacha(){
     var cur0=mainOshi();
+    var todaySong=null; try{ todaySong=JSON.parse(storeGet("krt_today_song")||"null"); }catch(e){}
+    var todayHtml="";
+    if(todaySong&&todaySong.title){
+      todayHtml="<div class='life-item' style='text-align:center'><div class='life-meta'>✦ 今日の推し曲（曲検索から設定）</div>"
+        +(todaySong.artworkUrl?"<img src='"+esc(todaySong.artworkUrl)+"' style='width:140px;height:140px;border-radius:20px;object-fit:cover;margin-top:8px'>":"")
+        +"<div style='font-weight:800;margin-top:8px;font-size:17px'>"+esc(todaySong.title)+"</div>"
+        +"<div class='life-meta'>"+esc(todaySong.artist||"")+"</div>"
+        +(todaySong.previewUrl?"<audio controls src='"+esc(todaySong.previewUrl)+"' style='width:100%;margin-top:10px'></audio>":"")
+        +"</div>";
+    }
     $("lifeBody").innerHTML=lifeTitle("今日の推し曲ガチャ",cur0?esc(cur0.name)+"の全曲（全アルバム収録曲）からランダムで出るよ":"登録した推しの全曲から出るよ")
+      +todayHtml
       +"<button type='button' class='btn' id='gachaBtn'>ガチャを回す ✦</button><div id='gachaOut' style='margin-top:14px'></div>";
     var lastId="";
     function spin(){
@@ -5923,6 +5998,260 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       +"<div class='note'>見え方はステージ構成・座席位置で変わるよ。最終確認は公演の公式案内でしてね</div>";
     $("venueQ").addEventListener("input",function(){ storeSet("krt_venue_q",$("venueQ").value.trim()); var pos=$("venueQ").selectionStart; lifeVenue(); var el=$("venueQ"); el.focus(); try{ el.setSelectionRange(pos,pos); }catch(e){} });
   }
+
+  // ===== アーカイブ絞り込み・ピン留め／似た機能タブ／曲検索連携／引き継ぎ／空画像 =====
+  // 固定写真の選択・配置・キャッシュには一切触らない（表示の絞り込みと補助UIのみ）。
+  var ARCH_CATS={
+    "oshi":"daily","life:compat":"play","life:trade":"genba record","life:gacha":"daily play",
+    "life:count":"daily","life:checkin":"genba","life:cal":"daily record","life:goods":"record",
+    "life:vote":"play","life:qbox":"play","life:korean":"genba","life:ticket":"genba record",
+    "life:comeback":"daily","life:deadline":"daily genba","life:collection":"record",
+    "life:log":"record genba","life:since":"record","life:chant":"daily play genba",
+    "life:share":"play","life:letter":"record","life:godpart":"play daily",
+    "life:versions":"play","life:lore":"play","life:money":"record",
+    "life:packing":"genba","life:venue":"genba"
+  };
+  function archPins(){ try{ var a=JSON.parse(storeGet("krt_arch_pins")||"[]"); return Array.isArray(a)?a.slice(0,3):[]; }catch(e){ return []; } }
+  function archLabel(go){
+    var card=document.querySelector('.arch[data-go="'+go+'"]');
+    var b=card?card.querySelector("b"):null;
+    return b?b.textContent:go;
+  }
+  function renderArchTools(){
+    var cat=storeGet("krt_arch_cat")||"all";
+    Array.prototype.forEach.call(document.querySelectorAll("[data-arch-cat]"),function(b){
+      b.classList.toggle("on",b.getAttribute("data-arch-cat")===cat);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("#archGrid .arch"),function(card){
+      var go=card.getAttribute("data-go")||"";
+      var cats=(ARCH_CATS[go]||"").split(" ");
+      card.classList.toggle("hide-cat",cat!=="all"&&cats.indexOf(cat)===-1);
+    });
+    var pins=archPins();
+    Array.prototype.forEach.call(document.querySelectorAll("#archGrid .arch"),function(card){
+      var heart=card.querySelector(".heart");
+      if(heart) heart.classList.toggle("pinned",pins.indexOf(card.getAttribute("data-go"))!==-1);
+    });
+    var bar=$("archPinbar");
+    if(!bar) return;
+    Array.prototype.forEach.call(bar.querySelectorAll(".arch-pin"),function(x){ x.remove(); });
+    bar.classList.toggle("show",pins.length>0);
+    pins.forEach(function(go){
+      var b=document.createElement("button");
+      b.type="button"; b.className="arch-pin"; b.textContent="✦ "+archLabel(go);
+      b.addEventListener("click",function(){
+        if(go==="oshi"){ showHomeTab("oshi"); return; }
+        showHomeTab("life"); openLife(go.slice(5));
+      });
+      bar.appendChild(b);
+    });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("[data-arch-cat]"),function(b){
+    b.addEventListener("click",function(){ storeSet("krt_arch_cat",b.getAttribute("data-arch-cat")); renderArchTools(); });
+  });
+  var archGridEl=$("archGrid");
+  if(archGridEl){
+    archGridEl.addEventListener("click",function(ev){
+      var heart=ev.target&&ev.target.closest?ev.target.closest(".heart"):null;
+      if(!heart) return;
+      var card=heart.closest(".arch");
+      if(!card) return;
+      ev.preventDefault(); ev.stopPropagation();
+      var go=card.getAttribute("data-go");
+      var pins=archPins();
+      var i=pins.indexOf(go);
+      if(i!==-1) pins.splice(i,1);
+      else{
+        if(pins.length>=3){ alert("ピン留めは3つまでだよ。どれかの♡をもう一度押して外してね"); return; }
+        pins.push(go);
+      }
+      storeSet("krt_arch_pins",JSON.stringify(pins));
+      renderArchTools();
+    },true);
+  }
+  renderArchTools();
+
+  // 似た機能の統合タブ（カード自体は残し、画面上部で行き来できるようにする）
+  var LIFE_GROUPS=[
+    ["cal","comeback","deadline"],
+    ["goods","collection","trade"],
+    ["korean","letter"],
+    ["chant","godpart","versions"]
+  ];
+  var LIFE_LABELS={};
+  LIFE_MENU.forEach(function(m){ LIFE_LABELS[m[0]]=m[2]; });
+  function renderLifeSubtabs(key){
+    var group=null;
+    LIFE_GROUPS.forEach(function(g){ if(g.indexOf(key)!==-1) group=g; });
+    if(!group) return;
+    var body=$("lifeBody");
+    if(!body||body.querySelector(".life-subtabs")) return;
+    var bar=document.createElement("div");
+    bar.className="life-subtabs";
+    group.forEach(function(k){
+      var b=document.createElement("button");
+      b.type="button";
+      b.className="life-subtab"+(k===key?" on":"");
+      b.textContent=LIFE_LABELS[k]||k;
+      b.addEventListener("click",function(){ if(k!==lifeCur) openLife(k); });
+      bar.appendChild(b);
+    });
+    body.insertBefore(bar,body.firstChild);
+  }
+
+  // 曲検索モーダルからの連携
+  function godpartKeyForCurrent(){
+    var tk=curThemeKey();
+    var soloG=soloMemberFor(oshiName(),tk);
+    return soloG?("krt_godpart_solo_"+tk+"_"+normArtistName(soloG)):("krt_godpart_"+(tk||oshiName()));
+  }
+  function addGodpartFromTrack(track){
+    var key=godpartKeyForCurrent();
+    var mine=[]; try{ mine=JSON.parse(storeGet(key)||"[]"); }catch(e){}
+    if(!Array.isArray(mine)) mine=[];
+    var exists=mine.some(function(g){ return g&&g.title===track.title; });
+    if(!exists){
+      mine.unshift({title:track.title,time:"0:00",memo:(track.artist?track.artist+" ／ ":"")+"曲検索から追加（時刻は神パート帳で直せるよ）",url:""});
+      if(!storeSet(key,JSON.stringify(mine))){ alert("保存できなかったよ。端末の空き容量を確認してね"); return; }
+    }
+    $("musicModal").classList.add("hidden");
+    showHomeTab("life"); openLife("godpart");
+  }
+  function normSongTitle(x){ return String(x||"").toLowerCase().replace(/[\\s　・:：'’"“”()（）\[\]-]/g,""); }
+  function openChantForTrack(track){
+    var songs=[];
+    try{ songs=builtinChants(); }catch(e){ songs=[]; }
+    var want=normSongTitle(track.title);
+    var idx=-1;
+    songs.forEach(function(sg,i){ if(idx===-1&&normSongTitle(sg.title)===want) idx=i; });
+    if(idx===-1){
+      songs.forEach(function(sg,i){
+        if(idx===-1&&want&&normSongTitle(sg.title).indexOf(want)!==-1) idx=i;
+      });
+    }
+    if(idx===-1){
+      var userSongs=[]; try{ userSongs=JSON.parse(storeGet("krt_chant")||"[]"); }catch(e){}
+      if(!Array.isArray(userSongs)) userSongs=[];
+      userSongs.push({title:track.title,body:"サビ |  |  | （ここに掛け声を書いてね）"});
+      storeSet("krt_chant",JSON.stringify(userSongs));
+      idx=songs.length+userSongs.length-1;
+    }
+    storeSet("krt_chant_cur",String(idx));
+    $("musicModal").classList.add("hidden");
+    showHomeTab("life"); openLife("chant");
+  }
+  function setTodaySong(track){
+    var d=new Date();
+    var ok=storeSet("krt_today_song",JSON.stringify({
+      date:d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(),
+      title:track.title,artist:track.artist,
+      artworkUrl:track.artworkUrl||"",previewUrl:track.previewUrl||""
+    }));
+    if(!ok){ alert("保存できなかったよ。端末の空き容量を確認してね"); return; }
+    $("musicModal").classList.add("hidden");
+    showHomeTab("life"); openLife("gacha");
+  }
+
+  // データ引き継ぎ（書き出し／読み込み）。投稿者トークンは含めない。
+  function backupMsg(t){ var el=$("backupMsg"); if(el) el.textContent=t; }
+  var backupExportBtn=$("backupExport");
+  if(backupExportBtn){
+    backupExportBtn.addEventListener("click",function(){
+      var data={};
+      try{
+        for(var i=0;i<localStorage.length;i++){
+          var k=localStorage.key(i);
+          if(k&&k.indexOf("krt_")===0&&k!=="krt_life_token") data[k]=localStorage.getItem(k);
+        }
+      }catch(e){}
+      var payload={app:"kpop-oshilife",version:1,exportedAt:new Date().toISOString(),data:data};
+      var blob=new Blob([JSON.stringify(payload)],{type:"application/json"});
+      var url=URL.createObjectURL(blob);
+      var a=document.createElement("a");
+      var d=new Date();
+      a.href=url;
+      a.download="kpop-oshilife-backup-"+d.getFullYear()+("0"+(d.getMonth()+1)).slice(-2)+("0"+d.getDate()).slice(-2)+".json";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); },4000);
+      backupMsg("書き出したよ（"+Object.keys(data).length+"件）。ファイルは大事に保管してね✦");
+    });
+  }
+  var backupImportBtn=$("backupImportBtn"), backupFile=$("backupFile");
+  if(backupImportBtn&&backupFile){
+    backupImportBtn.addEventListener("click",function(){ backupFile.click(); });
+    backupFile.addEventListener("change",function(){
+      var f=backupFile.files&&backupFile.files[0];
+      backupFile.value="";
+      if(!f) return;
+      if(f.size>20*1024*1024){ backupMsg("ファイルが大きすぎるよ（20MBまで）"); return; }
+      var reader=new FileReader();
+      reader.onload=function(){
+        var payload=null;
+        try{ payload=JSON.parse(String(reader.result||"")); }catch(e){}
+        if(!payload||payload.app!=="kpop-oshilife"||!payload.data||typeof payload.data!=="object"){
+          backupMsg("このファイルは読み込めなかったよ。書き出したバックアップファイルを選んでね"); return;
+        }
+        var keys=Object.keys(payload.data).filter(function(k){
+          return k.indexOf("krt_")===0&&k!=="krt_life_token"&&typeof payload.data[k]==="string";
+        });
+        if(!keys.length){ backupMsg("読み込めるデータが入っていなかったよ"); return; }
+        if(!confirm("今の端末の推し活データを、バックアップの内容（"+keys.length+"件）で上書きするよ。いい？")) return;
+        var done=0;
+        keys.forEach(function(k){ if(storeSet(k,payload.data[k])) done++; });
+        backupMsg(done+"件読み込んだよ。画面を更新するね✦");
+        setTimeout(function(){ location.reload(); },700);
+      };
+      reader.onerror=function(){ backupMsg("ファイルを読み込めなかったよ"); };
+      reader.readAsText(f);
+    });
+  }
+
+  // 空・壊れた画像のプレースホルダー（固定写真の枠には触らない）
+  var PLACEHOLDER_SRC="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(
+    "<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'>"
+    +"<defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'>"
+    +"<stop offset='0' stop-color='#fde7f1'/><stop offset='.55' stop-color='#e0e7ff'/>"
+    +"<stop offset='1' stop-color='#fef9c3'/></linearGradient></defs>"
+    +"<rect width='400' height='400' fill='url(#g)'/>"
+    +"<text x='200' y='215' font-size='72' text-anchor='middle' fill='#ec4899'>✦</text></svg>");
+  function isFixedPhotoImg(img){
+    return img.hasAttribute("data-arch-img")
+      ||!!img.closest(".member,.photo-strip,.idcard,.collage,.cover-wrap,#oshiSwitch");
+  }
+  function applyPlaceholder(img){
+    if(!img||img.tagName!=="IMG"||isFixedPhotoImg(img)) return;
+    var src=img.getAttribute("src");
+    if(src&&src.indexOf("data:image/svg")!==0&&img.complete&&img.naturalWidth>0) return;
+    if(src===PLACEHOLDER_SRC) return;
+    img.classList.add("img-placeholder");
+    img.src=PLACEHOLDER_SRC;
+  }
+  function scanPlaceholders(root){
+    Array.prototype.forEach.call((root||document).querySelectorAll("img"),function(img){
+      var src=img.getAttribute("src");
+      if(!src) applyPlaceholder(img);
+    });
+  }
+  document.addEventListener("error",function(ev){
+    if(ev.target&&ev.target.tagName==="IMG") applyPlaceholder(ev.target);
+  },true);
+  if(window.MutationObserver){
+    new MutationObserver(function(muts){
+      muts.forEach(function(m){
+        if(m.type==="attributes"&&m.target.tagName==="IMG"){
+          if(!m.target.getAttribute("src")) applyPlaceholder(m.target);
+        }else if(m.addedNodes){
+          Array.prototype.forEach.call(m.addedNodes,function(n){
+            if(n.nodeType!==1) return;
+            if(n.tagName==="IMG"&&!n.getAttribute("src")) applyPlaceholder(n);
+            else if(n.querySelectorAll) scanPlaceholders(n);
+          });
+        }
+      });
+    }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["src"]});
+  }
+  scanPlaceholders(document);
+
 
   saveOshi();
   preloadOshiPhotos();
