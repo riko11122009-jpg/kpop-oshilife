@@ -285,12 +285,12 @@ const server = http.createServer(async (req, res) => {
     const q = (url.searchParams.get("q") || "").trim().slice(0, 60);
     if (!q || containsPersonalInfo(q)) { json({ results: [] }); return; }
     const kindParam = url.searchParams.get("kind");
-    // profile=メンバー一覧のソロ宣材 / candid=セルカ・マスター等の非宣材 / member=旧互換(candid扱い)
-    const kind = kindParam === "profile" ? "profile" : (kindParam === "candid" || kindParam === "member") ? "candid" : "goods";
+    // profile=メンバー一覧のソロ宣材 / candid=セルカ・マスター等の非宣材 / photocard=トレカ図鑑（販売画面除外） / member=旧互換(candid扱い)
+    const kind = kindParam === "profile" ? "profile" : (kindParam === "candid" || kindParam === "member") ? "candid" : kindParam === "photocard" ? "photocard" : "goods";
     const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "?").split(",")[0];
     // メンバー写真は1画面で人数分（最大13）引くので緩めに
     if (!boardRate("img:" + ip, 90)) { json({ results: [], error: "rate" }, 429); return; }
-    const cacheKey = "v3:" + kind + ":" + q.toLowerCase();
+    const cacheKey = "v4:" + kind + ":" + q.toLowerCase();
     const cached = imgSearchCache.get(cacheKey);
     if (cached && Date.now() - cached.at < 10 * 60 * 1000) { json({ results: cached.results }); return; }
     const shopDomains = ["mercari.com","rakuten.co.jp","amazon.co.jp","amazon.com","weverseshop.io","weverse.io","universal-music.co.jp","tower.jp","hmv.co.jp","qoo10.jp","fril.jp","shopping.yahoo.co.jp","store.line.me","linefriends","bts-official.jp","smglobalshop.com","ygselect.com","jyp.shop","kpopmart","ktown4u.com","yes24.com","aladin.co.kr","suruga-ya.jp","animate-onlineshop.jp","amiami.jp","ebay.com","buyee.jp"];
@@ -321,6 +321,11 @@ const server = http.createServer(async (req, res) => {
       if (containsPersonalInfo(title)) return;
       // 空港ファッション・報道系は完全除外（グッズ検索以外）
       if (kind !== "goods" && /airport|incheon|gimpo|departure|arrival|street[ -]?style|fashion[ -]?week|press[ -]?conference|red[ -]?carpet|空港/i.test(title + " " + link)) return;
+      // トレカ図鑑: ショッピング画面（販売サイトの商品画像・出品写真）は完全除外
+      if (kind === "photocard") {
+        const all = (title + " " + link + " " + thumb + " " + (img || "")).toLowerCase();
+        if (/mercari|mercdn|rakuten|r\.r10s\.jp|amazon|media-amazon|ebay|ebayimg|qoo10|fril\.jp|shopping\.yahoo|auctions\.c\.yimg|auctions\.yahoo|suruga-ya|buyee|weverseshop|ktown4u|kpopmart|yes24|aladin|tower\.jp|hmv\.co|animate|amiami|メルカリ|ラクマ|楽天|ヤフオク|出品|即購入|送料|円\b|¥|\$\d/.test(all)) return;
+      }
       const keys = [...imgKeys(thumb, title), ...imgKeys(img, "")];
       if (keys.some((k) => seen.has(k))) return;
       keys.forEach((k) => seen.add(k));
@@ -347,52 +352,87 @@ const server = http.createServer(async (req, res) => {
         } catch {}
       }
     };
-    // 1) Bing（本番Render IPでは空返しになることがあるため複数UA/エンドポイント）
-    for (const [u, ua] of [
-      ["https://www.bing.com/images/async?q=" + encodeURIComponent(q) + "&first=1&count=50&mmasync=1", UA_DESK],
-      ["https://www.bing.com/images/search?q=" + encodeURIComponent(q) + "&form=HDRSC2&first=1&count=50", UA_DESK],
-      ["https://www.bing.com/images/search?q=" + encodeURIComponent(q) + "&form=HDRSC2&first=1&count=50", UA_MOB],
-    ]) {
-      if (results.length >= 20) break;
-      try { parseBing(await fetchText(u, ua)); } catch {}
-    }
-    // 2) Yahoo! JAPAN 画像検索（mspサムネイル）
-    if (results.length < 20) {
+    const fetchBing = async (query) => {
+      for (const [u, ua] of [
+        ["https://www.bing.com/images/async?q=" + encodeURIComponent(query) + "&first=1&count=50&mmasync=1", UA_DESK],
+        ["https://www.bing.com/images/search?q=" + encodeURIComponent(query) + "&form=HDRSC2&first=1&count=50", UA_DESK],
+        ["https://www.bing.com/images/search?q=" + encodeURIComponent(query) + "&form=HDRSC2&first=1&count=50", UA_MOB],
+      ]) {
+        if (results.length >= 24) break;
+        try { parseBing(await fetchText(u, ua)); } catch {}
+      }
+    };
+    const fetchYahoo = async (query) => {
       try {
-        const htmlText = await fetchText("https://search.yahoo.co.jp/image/search?p=" + encodeURIComponent(q), UA_MOB);
-        // 構造化データから原寸URL+寸法を取る（mspサムネイルは225pxでぼやける）
-        const re = /"thumbnail":\{"url":"([^"]+)","height":\d+,"width":\d+[^}]*\},"original":\{"url":"([^"]+)","height":(\d+),"width":(\d+)/g;
-        let m, n = 0;
-        while ((m = re.exec(htmlText)) && n < 40) {
-          const thumb = m[1].replace(/\\u0026/g, "&");
-          const orig = m[2].replace(/\\u0026/g, "&");
-          if (thumb.includes("/crawler") || orig.includes("errorImage")) continue;
-          add(q + " photo " + (n + 1), "https://search.yahoo.co.jp/image/search?p=" + encodeURIComponent(q), thumb, orig, Number(m[4]), Number(m[3])); n++;
+        const htmlText = await fetchText("https://search.yahoo.co.jp/image/search?p=" + encodeURIComponent(query), UA_MOB);
+        // __NEXT_DATA__ の algos から本当のタイトル・リンク元・原寸URLを取る
+        const nd = htmlText.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
+        let n = 0;
+        if (nd) {
+          try {
+            const data = JSON.parse(nd[1]);
+            const algos = (((data.props || {}).initialProps || {}).pageProps || {}).algos || [];
+            for (const a of algos.slice(0, 40)) {
+              const thumb = (a.thumbnail && a.thumbnail.url) || a.imageSrc || "";
+              const orig = (a.original && a.original.url) || thumb;
+              if (!thumb || thumb.includes("/crawler") || orig.includes("errorImage")) continue;
+              add(a.title || (query + " photo " + (n + 1)), a.refererUrl || ("https://search.yahoo.co.jp/image/search?p=" + encodeURIComponent(query)), thumb, orig, (a.original && a.original.width) || 0, (a.original && a.original.height) || 0);
+              n++;
+            }
+          } catch {}
+        }
+        if (!n) {
+          const re = /"thumbnail":\{"url":"([^"]+)","height":\d+,"width":\d+[^}]*\},"original":\{"url":"([^"]+)","height":(\d+),"width":(\d+)/g;
+          let m;
+          while ((m = re.exec(htmlText)) && n < 40) {
+            const thumb = m[1].replace(/\\u0026/g, "&");
+            const orig = m[2].replace(/\\u0026/g, "&");
+            if (thumb.includes("/crawler") || orig.includes("errorImage")) continue;
+            add(query + " photo " + (n + 1), "https://search.yahoo.co.jp/image/search?p=" + encodeURIComponent(query), thumb, orig, Number(m[4]), Number(m[3])); n++;
+          }
         }
         if (!n) {
           const re2 = /https:\/\/msp\.c\.yimg\.jp\/images\/v2\/[^"'\s<>]+/g;
+          let m;
           while ((m = re2.exec(htmlText)) && n < 40) {
             const u = m[0].replace(/&amp;/g, "&");
             if (u.includes("/crawler") || u.includes("errorImage")) continue;
-            add(q + " photo " + (n + 1), "https://search.yahoo.co.jp/image/search?p=" + encodeURIComponent(q), u, u); n++;
+            add(query + " photo " + (n + 1), "https://search.yahoo.co.jp/image/search?p=" + encodeURIComponent(query), u, u); n++;
           }
         }
       } catch {}
-    }
-    // 3) DuckDuckGo i.js
-    if (results.length < 20) {
+    };
+    const fetchDDG = async (query) => {
       try {
-        const page = await fetchText("https://duckduckgo.com/?q=" + encodeURIComponent(q) + "&iax=images&ia=images", UA_DESK);
+        const page = await fetchText("https://duckduckgo.com/?q=" + encodeURIComponent(query) + "&iax=images&ia=images", UA_DESK);
         const vm = page.match(/vqd=([\d-]+)/);
         if (vm) {
-          const txt = await fetchText("https://duckduckgo.com/i.js?l=us-en&o=json&q=" + encodeURIComponent(q) + "&vqd=" + vm[1] + "&f=,,,&p=1", UA_DESK, "https://duckduckgo.com/");
+          const txt = await fetchText("https://duckduckgo.com/i.js?l=us-en&o=json&q=" + encodeURIComponent(query) + "&vqd=" + vm[1] + "&f=,,,&p=1", UA_DESK, "https://duckduckgo.com/");
           const data = JSON.parse(txt);
           for (const r of (data.results || []).slice(0, 30)) add(r.title, r.url, r.thumbnail, r.image);
         }
       } catch {}
+    };
+    if (kind === "photocard") {
+      // メンバー名だけでも当たるよう日本語ニックネーム→グループ+英名に寄せる
+      const ALIAS = { "グク": "BTS JUNGKOOK", "ジョングク": "BTS JUNGKOOK", "テテ": "BTS V", "ジミン": "BTS JIMIN", "ナムさん": "BTS RM", "ナム": "BTS RM", "ジン": "BTS JIN", "ユンギ": "BTS SUGA", "ホビ": "BTS J-HOPE", "カリナ": "aespa KARINA", "ジゼル": "aespa GISELLE", "ウィンター": "aespa WINTER", "ニンニン": "aespa NINGNING", "ウォニョン": "IVE WONYOUNG", "ユジン": "IVE YUJIN", "ジェニ": "BLACKPINK JENNIE", "ジス": "BLACKPINK JISOO", "ロゼ": "BLACKPINK ROSE", "リサ": "BLACKPINK LISA", "サナ": "TWICE SANA", "モモ": "TWICE MOMO", "ミナ": "TWICE MINA", "ホシ": "SEVENTEEN HOSHI", "ヒョンジン": "Stray Kids Hyunjin", "ピリ": "Stray Kids Felix" };
+      let base = q.replace(/photocard|photo card|トレカ|一覧|template|公式|グッズ/gi, " ").replace(/\s+/g, " ").trim() || q;
+      if (ALIAS[base]) base = ALIAS[base];
+      else for (const k of Object.keys(ALIAS)) { if (base === k || base.endsWith(" " + k)) { base = ALIAS[k]; break; } }
+      const queries = [base + " photocard template", base + " photocard", base + " トレカ 一覧", base + " pc template wishlist"];
+      for (const query of queries) {
+        if (results.length >= 28) break;
+        await fetchYahoo(query);
+        if (results.length < 20) await fetchBing(query);
+        if (results.length < 12) await fetchDDG(query);
+      }
+    } else {
+      await fetchBing(q);
+      if (results.length < 20) await fetchYahoo(q);
+      if (results.length < 20) await fetchDDG(q);
     }
     // 4) 最終フォールバック: Deezer公式画像（空枠にしない。タイトルにqを含めクライアント判定を通す）
-    if (results.length < 8) {
+    if (kind !== "photocard" && results.length < 8) {
       try {
         const term = q.replace(/selfie|selca|fansite|stage|concert|pretty|aesthetic|cute|mirror|instagram|weverse|group photo|concept photo|トレカ|グッズ|公式/gi, "").trim() || q;
         const toks = term.split(/\s+/).filter(Boolean);
@@ -445,6 +485,47 @@ const server = http.createServer(async (req, res) => {
         if (/wallpaper|profile|teaser|album|concept photo|photo ?card|trading|slogan|merch|poster|fanart|drawing|edit|news|dispatch|press|street|fashion/.test(t)) s -= 45;
         if (r.shop === 0) s -= 40; s += Math.min(r.w||0,2000)/25; if (r.w && r.w < 600) s -= 80; else if (r.w && r.w < 900) s -= 25; if (r.w >= 1200) s += 30; return s; };
       results.sort((a, b) => faceScore(b) - faceScore(a));
+    } else if (kind === "photocard") {
+      const SERIES = [
+        [/season'?s greetings|シーグリ/i, "シーグリ"], [/winter package|ウィンターパッケージ/i, "Winter Package"],
+        [/summer package|サマーパッケージ/i, "Summer Package"], [/memories/i, "Memories"], [/muster/i, "MUSTER"],
+        [/festa/i, "FESTA"], [/deco ?kit/i, "DECO KIT"], [/dicon/i, "Dicon"], [/photo-?folio|フォトフォリオ/i, "Photo-Folio"],
+        [/dvd|blu-?ray/i, "DVD/Blu-ray"], [/lucky ?draw|ラキドロ/i, "ラキドロ"], [/weverse/i, "Weverse特典"],
+        [/fan ?meeting|ペンミ/i, "ペンミ"], [/world ?tour|ツアー|concert|ライブ/i, "ツアー/ライブ"],
+        [/golden/i, "GOLDEN"], [/proof/i, "Proof"], [/map of the soul|mots|persona/i, "Map of the Soul"],
+        [/love yourself|ly[: ]|answer|tear|her/i, "Love Yourself"], [/wings/i, "WINGS"],
+        [/you never walk alone|ynwa/i, "You Never Walk Alone"], [/dark ?& ?wild/i, "Dark & Wild"],
+        [/skool luv affair|sla/i, "Skool Luv Affair"], [/2 cool 4 skool/i, "2 COOL 4 SKOOL"],
+        [/o!rul8/i, "O!RUL8,2?"], [/butter/i, "Butter"], [/permission to dance|ptd/i, "Permission to Dance"],
+        [/dynamite/i, "Dynamite"], [/yet to come/i, "Yet To Come"], [/take two/i, "Take Two"],
+        [/arirang/i, "ARIRANG"], [/\bbe\b/i, "BE"], [/the most beautiful moment|花様年華|hyyh/i, "花様年華"],
+        [/young forever/i, "Young Forever"], [/face yourself/i, "FACE YOURSELF"], [/lights|boy with luv/i, "Lights/Boy With Luv"],
+        [/army ?bomb|アミボム/i, "アミボム"], [/exhibition|展示/i, "展示会"], [/popup|pop-?up|ポップアップ/i, "POP-UP"],
+        [/fc|ファンクラブ|membership/i, "FC"], [/japan|日本|japanese/i, "日本盤/日本公演"], [/korea|韓国/i, "韓国盤"],
+        [/サイン会|fansign|fan ?sign/i, "サイン会"], [/ヨントン|video ?call/i, "ヨントン"],
+        [/特典|benefit|pob|pre-?order/i, "特典"], [/album|アルバム/i, "アルバム"]
+      ];
+      const seriesOf = (r) => {
+        const t = r.title || "";
+        const quoted = t.match(/[『「]([^』」]{2,30})[』」]/);
+        const hits = [];
+        for (const [re, label] of SERIES) if (re.test(t) && !hits.includes(label)) hits.push(label);
+        const year = t.match(/20(1[3-9]|2[0-9])/);
+        let series = hits.slice(0, 2).join(" / ");
+        if (quoted && !series.includes(quoted[1])) series = series ? quoted[1] + " / " + series : quoted[1];
+        if (year && !series.includes(year[0])) series = series ? series + " " + year[0] : year[0] + "年";
+        return series || "トレカ";
+      };
+      const pcScore = (r) => { const t = r.title.toLowerCase(); let s = 0;
+        if (/template|wishlist|一覧|collection|checklist/.test(t)) s += 40;
+        if (/photocard|photo card|トレカ|\bpc\b/.test(t)) s += 35;
+        if (/pinterest|x\.com|twitter|tiktok|reddit|instagram/.test(r.host)) s += 12;
+        if (/selfie|selca|wallpaper|fanart|drawing|poster|album cover|concept photo|teaser/.test(t)) s -= 35;
+        if (r.shop === 0) s -= 100;
+        s += Math.min(r.w || 0, 1600) / 40; if (r.w && r.w < 300) s -= 30;
+        return s; };
+      results.forEach((r) => { r.series = seriesOf(r); });
+      results.sort((a, b) => pcScore(b) - pcScore(a));
     } else { results.sort((a, b) => a.shop - b.shop); }
     // 画質厳選: 幅が判明していて600px未満の小画像は、候補が足りる限り除外
     let pool = results;
@@ -454,7 +535,7 @@ const server = http.createServer(async (req, res) => {
       const hi2 = pool.filter((r) => !r.w || r.w >= 900);
       if (hi2.length >= 20) pool = hi2;
     }
-    const out = pool.slice(0, 40).map(({ title, link, thumb, img, host, w, h }) => ({ title, link, thumb, img, host, w, h }));
+    const out = pool.slice(0, 40).map(({ title, link, thumb, img, host, w, h, series }) => ({ title, link, thumb, img, host, w, h, series: series || "" }));
     if (out.length) imgSearchCache.set(cacheKey, { at: Date.now(), results: out });
     if (imgSearchCache.size > 200) imgSearchCache.delete(imgSearchCache.keys().next().value);
     json({ results: out });

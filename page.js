@@ -892,6 +892,13 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
   .goods-hit small{display:block;font-size:9.5px;color:var(--muted);margin-top:3px;word-break:break-all}
   .goods-hit .add{display:block;text-align:center;font-size:11px;font-weight:800;color:#db2777;margin-top:6px}
   .goods-thumb{width:56px;height:56px;object-fit:cover;border-radius:12px;flex:none;background:#f3e8ff}
+  .pc-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:10px}
+  .pc-hit{background:#fff;border:1px solid var(--line);border-radius:16px;padding:6px;text-align:left}
+  .pc-hit img{width:100%;aspect-ratio:55/85;object-fit:cover;object-position:center 20%;border-radius:12px;display:block;background:#f3e8ff}
+  .pc-series{display:inline-block;background:linear-gradient(90deg,var(--t-accent,#ec4899),var(--t-accent2,#a855f7));color:#fff;border-radius:999px;padding:2px 8px;font-size:10px;font-weight:900;margin-top:6px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pc-hit b{display:block;font-size:10px;line-height:1.4;margin-top:4px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .pc-btns{display:flex;gap:4px;margin-top:6px}
+  .pc-btns button{flex:1;border:none;border-radius:999px;padding:5px 0;font-size:10.5px;font-weight:900;color:#fff;cursor:pointer}
 
 
   /* ===== 新機能（カムバ/締切/所持/参戦/推し歴/掛け声/シェア/下書き） ===== */
@@ -2541,19 +2548,78 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     Array.prototype.forEach.call(document.querySelectorAll("[data-caldel]"),function(b){ b.addEventListener("click",function(){ mine.splice(+b.getAttribute("data-caldel"),1); storeSet("krt_cal",JSON.stringify(mine)); lifeCal(); }); });
   }
 
+
+  var PC_ALIAS={"グク":"BTS JUNGKOOK","ジョングク":"BTS JUNGKOOK","テテ":"BTS V","ジミン":"BTS JIMIN","ナムさん":"BTS RM","ナム":"BTS RM","ジン":"BTS JIN","ユンギ":"BTS SUGA","ホビ":"BTS J-HOPE","カリナ":"aespa KARINA","ジゼル":"aespa GISELLE","ウィンター":"aespa WINTER","ニンニン":"aespa NINGNING","ウォニョン":"IVE WONYOUNG","ジェニ":"BLACKPINK JENNIE","ジス":"BLACKPINK JISOO","ロゼ":"BLACKPINK ROSE","リサ":"BLACKPINK LISA","サナ":"TWICE SANA","モモ":"TWICE MOMO","ミナ":"TWICE MINA","ホシ":"SEVENTEEN HOSHI","ヒョンジン":"Stray Kids Hyunjin","ピリ":"Stray Kids Felix"};
+  function pcQueryOf(raw){
+    var q=String(raw||"").trim();
+    if(PC_ALIAS[q]) return PC_ALIAS[q];
+    var m=selectedOshi();
+    if(m){ var tk=themeKeyOf(m); var mem=(tk&&MEMBERS[tk])||[];
+      for(var i=0;i<mem.length;i++){ if(q.toUpperCase()===mem[i].toUpperCase()) return (GROUP_SEARCH[tk]||m.name)+" "+mem[i]; } }
+    return q;
+  }
+  function pcSearchHTML(prefix,defQ){
+    var m=selectedOshi(); var tk=m?themeKeyOf(m):""; var mem=(tk&&MEMBERS[tk])||[];
+    var chips=mem.length?"<div class='fx-chips'>"+mem.map(function(n){
+      return "<button type='button' class='fx-chip' data-pc-member='"+esc(n)+"' data-pc-prefix='"+prefix+"'>"+esc(n)+"</button>";
+    }).join("")+"</div>":"";
+    return "<div class='oshi-sec-title'>トレカ図鑑 ✦</div>"
+      +"<div class='life-meta'>メンバー名で調べると、その人のトレカ一覧が写真で出るよ。シリーズ名つき。タップで所持・求め・譲りに追加</div>"
+      +chips
+      +"<div class='life-row'><input id='"+prefix+"Query' type='text' maxlength='60' placeholder='例：グク / JUNGKOOK / KARINA' value='"+esc(defQ)+"'></div>"
+      +"<button type='button' class='btn' id='"+prefix+"Search'>トレカ図鑑で探す</button>"
+      +"<div id='"+prefix+"Results'></div>";
+  }
+  function bindPcSearch(prefix,items,save,rerender){
+    function run(){
+      var raw=$(prefix+"Query").value.trim(); if(!raw) return;
+      var q=pcQueryOf(raw);
+      var box=$(prefix+"Results"); box.innerHTML="<div class='music-empty'>トレカ探してるよ…</div>";
+      fetch("/api/imgsearch?kind=photocard&q="+encodeURIComponent(q),{headers:{"Accept":"application/json"}})
+        .then(function(r){ return r.ok?r.json():null; })
+        .then(function(data){
+          var rs=(data&&data.results)||[];
+          if(!rs.length){ box.innerHTML="<div class='music-empty'>見つからなかった。メンバー名を変えてみてね</div>"; return; }
+          box.innerHTML="<div class='pc-grid'></div><div class='life-meta' style='margin-top:8px'>シリーズ名はタイトルから自動判定。写真はファンの一覧・テンプレート画像だよ</div>";
+          var grid=box.querySelector(".pc-grid");
+          rs.forEach(function(r){
+            var card=document.createElement("div"); card.className="pc-hit";
+            var im=document.createElement("img"); im.src=r.img||r.thumb; im.alt=""; im.loading="lazy";
+            im.onerror=function(){ if(im.src!==r.thumb) im.src=r.thumb; };
+            var ser=document.createElement("span"); ser.className="pc-series"; ser.textContent=r.series||"トレカ";
+            var b=document.createElement("b"); b.textContent=r.title;
+            var btns=document.createElement("div"); btns.className="pc-btns";
+            [["have","所持","#22c55e"],["want","求め","#ec4899"],["give","譲り","#3b82f6"]].forEach(function(st){
+              var btn=document.createElement("button"); btn.type="button"; btn.textContent=st[1]; btn.style.background=st[2];
+              btn.addEventListener("click",function(){
+                items.push({name:q+" トレカ（"+(r.series||"シリーズ不明")+"）",series:r.series||"",image:r.img||r.thumb,url:r.link,status:st[0],done:st[0]==="have"});
+                save(); rerender();
+              });
+              btns.appendChild(btn);
+            });
+            card.appendChild(im); card.appendChild(ser); card.appendChild(b); card.appendChild(btns);
+            grid.appendChild(card);
+          });
+        }).catch(function(){ box.innerHTML="<div class='music-empty'>検索できなかった。もう一回試してね</div>"; });
+    }
+    $(prefix+"Search").addEventListener("click",run);
+    $(prefix+"Query").addEventListener("keydown",function(e){ if(e.key==="Enter") run(); });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-pc-member][data-pc-prefix='"+prefix+"']"),function(c){
+      c.addEventListener("click",function(){ $(prefix+"Query").value=c.getAttribute("data-pc-member"); run(); });
+    });
+  }
+
   // 7. 欲しいものリスト
   function lifeGoods(){
     var items=[]; try{ items=JSON.parse(storeGet("krt_goods")||"[]"); }catch(e){}
     var main = selectedOshi();
-    var defQ = main ? (main.name + " トレカ 公式") : "";
-    $("lifeBody").innerHTML=lifeTitle("グッズ欲しいものリスト","画像検索してタップで追加。この端末に保存されます")
-      +"<div class='life-row'><input id='goodsQuery' type='text' maxlength='60' placeholder='例：推し名 トレカ 公式' value='"+esc(defQ)+"'></div>"
-      +"<button type='button' class='btn' id='goodsSearch'>画像で探す</button>"
-      +"<div id='goodsResults'></div>"
+    var defQ = main ? main.name : "";
+    $("lifeBody").innerHTML=lifeTitle("グッズ欲しいものリスト","トレカ図鑑からタップで追加。この端末に保存されます")
+      +pcSearchHTML("goods",defQ)
       +"<div class='oshi-sec-title' style='margin-top:18px'>欲しいもの</div>"
       +(items.length ? items.map(function(g,i){
           var img = g.image ? "<img class='goods-thumb' src='"+esc(g.image)+"' alt=''>" : "";
-          var link = g.url ? " <a href='"+esc(g.url)+"' target='_blank' rel='noopener' style='font-size:11px;font-weight:800'>販売ページ ↗</a>" : "";
+          var link = g.url ? " <a href='"+esc(g.url)+"' target='_blank' rel='noopener' style='font-size:11px;font-weight:800'>元画像 ↗</a>" : "";
           return "<div class='life-item' style='display:flex;gap:10px;align-items:center'>"+img
             +"<label style='margin:0;display:flex;gap:8px;align-items:center;font-size:13px;color:var(--ink);flex:1;min-width:0'>"
             +"<input type='checkbox' data-gdone='"+i+"' "+(g.done?"checked":"")+" style='width:18px;height:18px;accent-color:#ec4899;flex:none'>"
@@ -2566,36 +2632,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     $("goodsAdd").addEventListener("click",function(){ if(!$("goodsName").value.trim())return; items.push({name:$("goodsName").value.trim(),done:false}); save(); lifeGoods(); });
     Array.prototype.forEach.call(document.querySelectorAll("[data-gdone]"),function(c){ c.addEventListener("change",function(){ items[+c.getAttribute("data-gdone")].done=c.checked; save(); lifeGoods(); }); });
     Array.prototype.forEach.call(document.querySelectorAll("[data-gdel]"),function(b){ b.addEventListener("click",function(){ items.splice(+b.getAttribute("data-gdel"),1); save(); lifeGoods(); }); });
-    function searchGoods(){
-      var q = $("goodsQuery").value.trim(); if(!q) return;
-      var box = $("goodsResults");
-      box.innerHTML = "<div class='music-empty'>探してるよ…</div>";
-      fetch("/api/imgsearch?q=" + encodeURIComponent(q), { headers: { "Accept": "application/json" } })
-        .then(function(res){ return res.ok ? res.json() : null; })
-        .then(function(data){
-          var results = (data && data.results) || [];
-          if(!results.length){ box.innerHTML = "<div class='music-empty'>見つからなかった。言葉を変えてみてね</div>"; return; }
-          box.innerHTML = "<div class='goods-grid'></div><div class='life-meta' style='margin-top:8px'>タップで欲しいものに追加。画像は検索サムネイル、リンク先で確認してね</div>";
-          var grid = box.querySelector(".goods-grid");
-          results.forEach(function(r){
-            var btn = document.createElement("button");
-            btn.type = "button"; btn.className = "goods-hit";
-            var im = document.createElement("img"); im.src = r.thumb; im.alt = ""; im.loading = "lazy";
-            var b = document.createElement("b"); b.textContent = r.title;
-            var sm = document.createElement("small"); sm.textContent = r.host || "";
-            var add = document.createElement("span"); add.className = "add"; add.textContent = "＋ 欲しいものに追加";
-            btn.appendChild(im); btn.appendChild(b); btn.appendChild(sm); btn.appendChild(add);
-            btn.addEventListener("click", function(){
-              items.push({ name: r.title, image: r.thumb, url: r.link, done: false });
-              save(); lifeGoods();
-              window.scrollTo(0, document.body.scrollHeight);
-            });
-            grid.appendChild(btn);
-          });
-        }).catch(function(){ box.innerHTML = "<div class='music-empty'>検索できなかった。もう一回試してね</div>"; });
-    }
-    $("goodsSearch").addEventListener("click", searchGoods);
-    $("goodsQuery").addEventListener("keydown", function(e){ if(e.key === "Enter") searchGoods(); });
+    bindPcSearch("goods",items,save,lifeGoods);
   }
 
   // 8. 投票ランキング
@@ -2796,13 +2833,12 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
           var g=x.g,cur=states.filter(function(s){ return s[0]===st(g); })[0];
           return "<div class='life-item' style='display:flex;gap:10px;align-items:center'>"
             +(g.image?"<img class='goods-thumb' src='"+esc(g.image)+"' alt=''>":"")
-            +"<span style='flex:1;min-width:0;font-size:13px'>"+esc(g.name)+(g.url?" <a href='"+esc(g.url)+"' target='_blank' rel='noopener' style='font-size:11px;font-weight:800'>販売ページ ↗</a>":"")+"</span>"
+            +"<span style='flex:1;min-width:0;font-size:13px'>"+esc(g.name)+(g.series?" <span class='fx-tag'>"+esc(g.series)+"</span>":"")+(g.url?" <a href='"+esc(g.url)+"' target='_blank' rel='noopener' style='font-size:11px;font-weight:800'>元画像 ↗</a>":"")+"</span>"
             +"<button type='button' class='fx-status' data-colst='"+x.i+"' style='background:"+cur[2]+"'>"+cur[1]+"</button>"
             +"<button type='button' class='life-del' data-coldel='"+x.i+"'>削除</button></div>";
         }).join(""):"<div class='music-empty'>ここはまだ空っぽ。下で画像検索して追加してね</div>")
-      +"<div class='fx-form'><div class='life-row'><input id='colQuery' type='text' maxlength='60' value='"+esc(oshiName()+" トレカ 公式")+"'></div>"
-      +"<button type='button' class='btn' id='colSearch'>画像で探して追加</button><div id='colResults'></div>"
-      +"<div class='life-row'><input id='colName' type='text' maxlength='60' placeholder='手入力でも追加できるよ'></div>"
+      +pcSearchHTML("col",oshiName())
+      +"<div class='fx-form'><div class='life-row'><input id='colName' type='text' maxlength='60' placeholder='手入力でも追加できるよ'></div>"
       +"<button type='button' class='btn btn-sub' id='colAdd'>手入力で追加</button></div>";
     function save(){ saveJSON("krt_goods",items); }
     Array.prototype.forEach.call(document.querySelectorAll("[data-colfilter]"),function(b){ b.addEventListener("click",function(){ storeSet("krt_col_filter",b.getAttribute("data-colfilter")); lifeCollection(); }); });
@@ -2814,27 +2850,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     }); });
     Array.prototype.forEach.call(document.querySelectorAll("[data-coldel]"),function(b){ b.addEventListener("click",function(){ items.splice(+b.getAttribute("data-coldel"),1); save(); lifeCollection(); }); });
     $("colAdd").addEventListener("click",function(){ if(!$("colName").value.trim())return; items.push({name:$("colName").value.trim(),status:"want",done:false}); save(); lifeCollection(); });
-    $("colSearch").addEventListener("click",function(){
-      var q=$("colQuery").value.trim(); if(!q) return;
-      var box=$("colResults"); box.innerHTML="<div class='music-empty'>探してるよ…</div>";
-      fetch("/api/imgsearch?q="+encodeURIComponent(q),{headers:{"Accept":"application/json"}})
-        .then(function(r){ return r.ok?r.json():null; })
-        .then(function(data){
-          var rs=(data&&data.results)||[];
-          if(!rs.length){ box.innerHTML="<div class='music-empty'>見つからなかった。言葉を変えてみてね</div>"; return; }
-          box.innerHTML="<div class='goods-grid'></div>";
-          var grid=box.querySelector(".goods-grid");
-          rs.forEach(function(r){
-            var btn=document.createElement("button"); btn.type="button"; btn.className="goods-hit";
-            var im=document.createElement("img"); im.src=r.thumb; im.alt=""; im.loading="lazy";
-            var b=document.createElement("b"); b.textContent=r.title;
-            var add=document.createElement("span"); add.className="add"; add.textContent="＋ 求めに追加";
-            btn.appendChild(im); btn.appendChild(b); btn.appendChild(add);
-            btn.addEventListener("click",function(){ items.push({name:r.title,image:r.thumb,url:r.link,status:"want",done:false}); save(); lifeCollection(); });
-            grid.appendChild(btn);
-          });
-        }).catch(function(){ box.innerHTML="<div class='music-empty'>検索できなかった。もう一回試してね</div>"; });
-    });
+    bindPcSearch("col",items,save,lifeCollection);
   }
 
   // 15. 現場参戦ログ
@@ -2894,9 +2910,52 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     });
   }
 
+
+  // 公式掛け声（応援法）内蔵データ：メンバーコール順中心。歌詞全文は載せず掛け声パートのみ。
+  // 曲ごとに異なるため、確実なものだけ収録。不明な曲は載せない。
+  var CHANTS={
+    bts:{call:"김남준! 김석진! 민윤기! 정호석! 박지민! 김태형! 전정국! BTS!",kana:"キムナムジュン！キムソクジン！ミンユンギ！チョンホソク！パクジミン！キムテヒョン！チョンジョングク！BTS！",
+      songs:[["DNA","イントロで名前コール |  | 本名を年齢順に | 김남준! 김석진! 민윤기! 정호석! 박지민! 김태형! 전정국! BTS!"],
+             ["Body to Body","開始10秒ごろ名前コール |  | 公式応援法で指定 | 김남준! 김석진! 민윤기! 정호석! 박지민! 김태형! 전정국! BTS!"]]},
+    aespa:{call:"카리나! 지젤! 윈터! 닝닝! 에스파!",kana:"カリナ！ジゼル！ウィンター！ニンニン！エスパ！",
+      songs:[["Black Mamba / Spicy","イントロ・間奏で活動名コール |  | 年齢順 | 카리나! 지젤! 윈터! 닝닝! 에스파!"]]},
+    seventeen:{call:"최승철! 윤정한! 홍지수! 문준휘! 권순영! 전원우! 이지훈! 서명호! 김민규! 이석민! 부승관! 최한솔! 이찬! 세븐틴!",kana:"チェスンチョル！ユンジョンハン！ホンジス！ムンジュンフィ！クォンスニョン！チョンウォヌ！イジフン！ソミョンホ！キムミンギュ！イソクミン！ブスングァン！チェハンソル！イチャン！セブンティーン！",
+      songs:[["Left & Right","サビの左右パートに合わせて | チャ／ウ | 左／右 | 좌! 우!"],
+             ["HIT","終盤に名前コール→逆順コール |  | 年齢順のあと逆順 | 최승철! 윤정한! … 이찬! → 이찬! … 최승철!"]]},
+    blackpink:{call:"김지수! 김제니! 박채영! 라리사! 블랙핑크!",kana:"キムジス！キムジェニ！パクチェヨン！ラリサ！ブラックピンク！",songs:[]},
+    twice:{call:"임나연! 유정연! 모모! 사나! 박지효! 미나! 김다현! 손채영! 쯔위! 트와이스!",kana:"イムナヨン！ユジョンヨン！モモ！サナ！パクジヒョ！ミナ！キムダヒョン！ソンチェヨン！ツウィ！トゥワイス！",
+      songs:[["FANCY / Feel Special","頭文字の略称コール | ナ・ジョン・モ！サ・ジ・ミ！ダ・チェ・ツ！ | 3人ずつ区切る | 나! 정! 모! 사! 지! 미! 다! 채! 쯔!"],
+             ["CHEER UP","サナのパートに合わせて | シャイシャイシャイ | 決めフレーズ | shy shy shy!"]]},
+    straykids:{call:"방찬! 이민호! 서창빈! 황현진! 한지성! 이용복! 김승민! 양정인! 스트레이키즈!",kana:"バンチャン！イミンホ！ソチャンビン！ファンヒョンジン！ハンジソン！イヨンボク！キムスンミン！ヤンジョンイン！ストレイキッズ！",songs:[]},
+    ive:{call:"안유진! 가을! 나오이 레이! 장원영! 김지원! 이현서! 아이브!",kana:"アンユジン！ガウル！ナオイレイ！チャンウォニョン！キムジウォン！イヒョンソ！アイブ！",songs:[]},
+    enhypen:{call:"양정원! 이희승! 박종성! 심재윤! 박성훈! 김선우! 니키! 엔하이픈!",kana:"ヤンジョンウォン！イヒスン！パクジョンソン！シムジェユン！パクソンフン！キムソヌ！ニキ！エンハイプン！",songs:[]},
+    txt:{call:"최수빈! 최연준! 최범규! 강태현! 휴닝카이! 투모로우바이투게더!",kana:"チェスビン！チェヨンジュン！チェボムギュ！カンテヒョン！ヒュニンカイ！トゥモローバイトゥゲザー！",songs:[]},
+    newjeans:{call:"김민지! 하니! 다니엘! 강해린! 이혜인! 뉴진스!",kana:"キムミンジ！ハニ！ダニエル！カンヘリン！イヘイン！ニュージーンズ！",songs:[]},
+    lesserafim:{call:"사쿠라! 김채원! 허윤진! 카즈하! 홍은채! 르세라핌!",kana:"サクラ！キムチェウォン！ホユンジン！カズハ！ホンウンチェ！ルセラフィム！",songs:[]},
+    illit:{call:"윤아! 민주! 모카! 원희! 이로하! 아일릿!",kana:"ユナ！ミンジュ！モカ！ウォンヒ！イロハ！アイリット！",
+      songs:[["Tick-Tack","イントロで1人ずつ名前コール | ユナ→ミンジュ→モカ→ウォンヒ→イロハ→ILLIT | 公式応援方法 | 윤아! 민주! 모카! 원희! 이로하! ILLIT!"]]},
+    riize:{call:"쇼타로! 송은석! 정성찬! 박원빈! 이소희! 이찬영! 라이즈!",kana:"ショウタロウ！ソンウンソク！チョンソンチャン！パクウォンビン！イソヒ！イチャニョン！ライズ！",songs:[]},
+    redvelvet:{call:"배주현! 강슬기! 손승완! 박수영! 김예림! 레드벨벳!",kana:"ペジュヒョン！カンスルギ！ソンスンワン！パクスヨン！キムイェリム！レッドベルベット！",songs:[]},
+    itzy:{call:"황예지! 최지수! 신류진! 이채령! 신유나! 있지!",kana:"ファンイェジ！チェジス！シンリュジン！イチェリョン！シンユナ！イッチ！",songs:[]},
+    gidle:{call:"조미연! 민니! 전소연! 송우기! 예슈화! 아이들!",kana:"チョミヨン！ミンニ！チョンソヨン！ソンウギ！イェシュファ！アイドゥル！",songs:[]},
+    zerobaseone:{call:"성한빈! 김지웅! 장하오! 석매튜! 김태래! 리키! 김규빈! 박건욱! 한유진! 제로베이스원!",kana:"ソンハンビン！キムジウン！チャンハオ！ソクメテュ！キムテレ！リッキー！キムギュビン！パクゴヌク！ハンユジン！ゼロベースワン！",songs:[]},
+    ateez:{call:"김홍중! 박성화! 정윤호! 강여상! 최산! 송민기! 정우영! 최종호! 에이티즈!",kana:"キムホンジュン！パクソンファ！チョンユンホ！カンヨサン！チェサン！ソンミンギ！チョンウヨン！チェジョンホ！エイティーズ！",songs:[]},
+    nct:{call:"문태일! 서영호! 이태용! 유타! 김동영! 정재현! 김정우! 마크! 이해찬! 엔시티일이칠!",kana:"ムンテイル！ソヨンホ！イテヨン！ユウタ！キムドンヨン！チョンジェヒョン！キムジョンウ！マーク！イヘチャン！エヌシティイリチル！",songs:[]},
+    exo:{call:"김민석! 김준면! 장이씽! 변백현! 김종대! 박찬열! 도경수! 김종인! 오세훈! 엑소!",kana:"キムミンソク！キムジュンミョン！チャンイシン！ビョンベッキョン！キムジョンデ！パクチャニョル！トギョンス！キムジョンイン！オセフン！エクソ！",songs:[]}
+  };
+  function builtinChants(){
+    var m=selectedOshi(); if(!m) return [];
+    var tk=themeKeyOf(m); var c=tk&&CHANTS[tk]; if(!c) return [];
+    var list=[{title:"メンバーコール",builtin:true,body:"メンバー名コール（年齢順） | "+c.kana+" | イントロ・間奏などで叫ぶ基本コール | "+c.call}];
+    (c.songs||[]).forEach(function(s){ list.push({title:s[0],builtin:true,body:s[1]}); });
+    return list;
+  }
+
   // 17. 掛け声・歌詞練習ビュー
   function lifeChant(){
-    var songs=loadJSON("krt_chant",[]);
+    var userSongs=loadJSON("krt_chant",[]);
+    var songs=builtinChants().concat(userSongs);
+    var builtinCount=songs.length-userSongs.length;
     var cur=+storeGet("krt_chant_cur")||0;
     if(cur>=songs.length) cur=0;
     var song=songs[cur];
@@ -2911,7 +2970,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
             +(p[2]?"<div class='jp'>"+esc(p[2])+"</div>":"")
             +(p[3]?"<div class='call'>✦ "+esc(p[3])+"</div>":"")+"</div>";
         }).join("")+"</div>"
-        +"<button type='button' class='btn btn-sub' id='chantDel'>この曲を削除</button>"
+        +(song.builtin?"<div class='note'>✦ 公式掛け声（内蔵）</div>":"<button type='button' class='btn btn-sub' id='chantDel'>この曲を削除</button>")
         :"<div class='music-empty'>練習したい曲を追加してね</div>")
       +"<div class='fx-form'><input id='chantTitle' type='text' maxlength='60' placeholder='曲名'>"
       +"<textarea class='fx-ta' id='chantBody' style='min-height:150px' placeholder='歌詞 | カナルビ | 日本語訳 | 掛け声（1行ずつ）'></textarea>"
@@ -2920,11 +2979,11 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     var bigBtn=$("chantBig");
     if(bigBtn) bigBtn.addEventListener("click",function(){ storeSet("krt_chant_big",big?"0":"1"); lifeChant(); });
     var delBtn=$("chantDel");
-    if(delBtn) delBtn.addEventListener("click",function(){ songs.splice(cur,1); saveJSON("krt_chant",songs); storeSet("krt_chant_cur","0"); lifeChant(); });
+    if(delBtn) delBtn.addEventListener("click",function(){ userSongs.splice(cur-builtinCount,1); saveJSON("krt_chant",userSongs); storeSet("krt_chant_cur","0"); lifeChant(); });
     $("chantAdd").addEventListener("click",function(){
       if(!$("chantTitle").value.trim()||!$("chantBody").value.trim()){ alert("曲名と歌詞を入れてね"); return; }
-      songs.push({title:$("chantTitle").value.trim(),body:$("chantBody").value});
-      saveJSON("krt_chant",songs); storeSet("krt_chant_cur",String(songs.length-1)); lifeChant();
+      userSongs.push({title:$("chantTitle").value.trim(),body:$("chantBody").value});
+      saveJSON("krt_chant",userSongs); storeSet("krt_chant_cur",String(builtinCount+userSongs.length-1)); lifeChant();
     });
   }
 
