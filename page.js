@@ -3802,6 +3802,115 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     }
   };
 
+
+  // BTS公式応援法（Weverse）全ポイント：青=shout / 赤=sing。繰り返しも省略せず出現順に生成。
+  (function(){
+    var NAME="김남준! 김석진! 민윤기! 정호석! 박지민! 김태형! 전정국! BTS!";
+    var NAMEK="キムナムジュン！キムソクジン！ミンユンギ！チョンホソク！パクジミン！キムテヒョン！チョンジョングク！BTS！";
+    function C(sec,trig,type,call,kana,jp){return [sec,"全員",trig,"",type,call,kana,jp||""];}
+    function rep(arr,n,fn){for(var i=0;i<n;i++)fn(i);}
+    var D={};
+    // ON
+    (function(){var a=[C(10,"イントロ 00:10〜","shout",NAME,NAMEK,"公式指定の開始秒")];
+      function pre(sec){rep(a,3,function(i){a.push(C(sec+i*7,"Hey na na na","sing","Hey na na na!","ヘイ ナナナ！","プレコーラスを一緒に歌う"));});}
+      function cho(sec,n){for(var i=0;i<n;i++){a.push(C(sec+i*6,"live / bleed with ya・bring the pain","shout","Eh-oh!","エーオー！","サビの叫び"));a.push(C(sec+2+i*6,"bring the pain oh yeah","sing","bring the pain oh yeah!","ブリング ザ ペイン オー イェー！","赤：一緒に歌う"));}}
+      pre(82);cho(104,3);
+      a.push(C(126,"breathe","shout","Uh-huh!","アハー！","合いの手"));a.push(C(132,"빛","shout","Uh-huh!","アハー！","合いの手"));a.push(C(138,"scream","shout","scream!","スクリーム！","エコーを叫ぶ"));
+      rep(a,3,function(i){a.push(C(152+i*4,"Win no matter what","sing","Win no matter what!","ウィン ノー マター ワット！","一緒に歌う"));});
+      rep(a,3,function(i){a.push(C(166+i*4,"I don't give a uhh","sing","I don't give a uhh!","アイ ドント ギヴ ア アー！","一緒に歌う"));});
+      pre(180);cho(202,3);cho(228,6);
+      D["ON"]={dur:"4:06",cards:a};})();
+    // Black Swan
+    (function(){var a=[C(10,"イントロ","shout",NAME,NAMEK,"名前コール")];
+      function hook(sec){["with me now","with me now","tell me now"].forEach(function(t,i){a.push(C(sec+i*7,t,"shout","BTS!","ビーティーエス！","フックのあとに叫ぶ"));});a.push(C(sec+21,"Yeah yeah yeah yeah","sing","Yeah yeah yeah yeah!","イェーイェーイェーイェー！","一緒に歌う"));}
+      function cho(sec){a.push(C(sec,"bump bump bump","sing","bump bump bump!","バンプ バンプ バンプ！","心臓の音を一緒に"));a.push(C(sec+6,"jump jump jump","sing","jump jump jump!","ジャンプ ジャンプ ジャンプ！","一緒に歌う"));
+        rep(a,3,function(i){a.push(C(sec+14+i*8,"yeah yeah yeah","sing","yeah yeah yeah!","イェーイェーイェー！","赤：一緒に歌う"));});
+        a.push(C(sec+38,"Killin' me now","sing","Killin' me now! Killin' me now! Do you hear me yeah!","キリング ミー ナウ！ドゥー ユー ヒア ミー イェー！","一緒に歌う"));
+        a.push(C(sec+46,"nah nah nah","sing","nah nah nah!","ナーナーナー！","一緒に歌う"));a.push(C(sec+52,"nah nah","sing","nah nah!","ナーナー！","一緒に歌う"));
+        a.push(C(sec+58,"Film it now","sing","Film it now! Film it now! Do you hear me yeah!","フィルム イット ナウ！ドゥー ユー ヒア ミー イェー！","一緒に歌う"));}
+      hook(14);cho(62);hook(104);cho(154);hook(196);
+      a.push(C(222,"アウトロ","shout",NAME,NAMEK,"最後にもう一度名前コール"));
+      D["Black Swan"]={dur:"3:18",cards:a};})();
+    // Dynamite (公式: BTS! と赤の合唱のみ。非公式の合いの手は入れない)
+    (function(){var a=[];
+      function cho(sec){a.push(C(sec,"stars tonight","shout","BTS!","ビーティーエス！","青：大きく叫ぶ"));a.push(C(sec+7,"night alight","shout","BTS!","ビーティーエス！","青：大きく叫ぶ"));a.push(C(sec+21,"light it up like dynamite","sing","light it up like dynamite, woah!","ライト イット アップ ライク ダイナマイト ウォー！","赤：一緒に歌う"));}
+      cho(4);a.push(C(46,"I'm ready","shout","Whoo-hoo!","ウーフー！","合いの手"));cho(62);
+      a.push(C(96,"I'm ready","shout","Whoo-hoo!","ウーフー！","合いの手"));cho(112);
+      rep(a,2,function(i){a.push(C(140+i*7,"Dynnnnnanana","sing","Dynnnnnanana, life is dynamite!","ダイナナナ ライフ イズ ダイナマイト！","ポストコーラスを一緒に"));});
+      rep(a,6,function(i){a.push(C(156+i*4,"Dynnnnnanana eh","sing","Dynnnnnanana eh!","ダイナナナ エー！","ブリッジを一緒に"));if(i===2||i===5)a.push(C(158+i*4,"Light it up like dynamite","sing","Light it up like dynamite!","ライト イット アップ ライク ダイナマイト！","一緒に歌う"));});
+      cho(182);cho(196);
+      rep(a,2,function(i){a.push(C(224+i*7,"Dynnnnnanana","sing","Dynnnnnanana, life is dynamite!","ダイナナナ ライフ イズ ダイナマイト！","アウトロを一緒に"));});
+      D["Dynamite"]={dur:"3:19",cards:a};})();
+    // Life Goes On
+    (function(){var a=[C(0,"イントロ","shout",NAME,NAMEK,"名前コール")];
+      function cho(sec){a.push(C(sec,"Yeah life goes on","sing","Yeah life goes on!","イェー ライフ ゴーズ オン！","赤：一緒に歌う"));a.push(C(sec+14,"Yeah life goes on","sing","Yeah life goes on! Like this again!","イェー ライフ ゴーズ オン！ライク ディス アゲイン！","一緒に歌う"));}
+      cho(72);a.push(C(104,"변했대","sing","Um Um Um Um!","ウムウムウムウム！","ハミングを一緒に"));a.push(C(116,"이어보자고","sing","Ooh Ooh Ooh Ooh!","ウーウーウーウー！","ハミングを一緒に"));cho(150);
+      rep(a,4,function(i){a.push(C(186+i*5,"I remember","sing","I remember!","アイ リメンバー！","アウトロを一緒に"));});
+      D["Life Goes On"]={dur:"3:27",cards:a};})();
+    // Butter
+    (function(){var a=[C(14,"heart like that","shout","BTS!","ビーティーエス！","青：叫ぶ")];
+      function cho(sec){a.push(C(sec,"Side step right left to my beat","shout","BTS! BTS!","ビーティーエス！ビーティーエス！","heartbeatの位置で叫ぶ"));a.push(C(sec+14,"Get it, let it roll","sing","Get it, let it roll!","ゲット イット レット イット ロール！","一緒に歌う"));}
+      cho(42);cho(84);
+      var names=["김남준","김석진","민윤기","정호석","박지민","김태형","전정국"],kana=["キムナムジュン","キムソクジン","ミンユンギ","チョンホソク","パクジミン","キムテヒョン","チョンジョングク"];
+      names.forEach(function(n,i){a.push(C(104+i*3,"名前リレー","shout","BTS! "+n+"!","ビーティーエス！"+kana[i]+"！","BTSと名前を交互に"));if(i===3)a.push(C(116,"Get it, let it roll","sing","Get it, let it roll!","ゲット イット レット イット ロール！","一緒に歌う"));});
+      a.push(C(126,"名前リレー最後","shout","BTS! let it roll!","ビーティーエス！レット イット ロール！","締め"));a.push(C(140,"when we say so","shout","BTS!","ビーティーエス！","一拍置いて叫ぶ"));a.push(C(143,"Let's go","sing","Let's go!","レッツ ゴー！","一緒に"));
+      cho(146);
+      [["butter","バター"],["stunner","スタナー"],["summer","サマー"],["bummer","バマー"],["yeah","イェー"],["yeah","イェー"]].forEach(function(x,i){a.push(C(168+i*3,"Smooth like / Cool shade / Hot like / Ain't no / rock / bounce","sing",x[0]+"!","("+x[1]+"！)","括弧の合いの手を一緒に"));});
+      a.push(C(186,"Hotter?","sing","Sweeter!","スウィーター！","答える"));a.push(C(188,"Cooler?","sing","Butter!","バター！","答える"));a.push(C(190,"Butter!","shout","BTS!","ビーティーエス！","青：叫ぶ"));a.push(C(192,"Get it, let it roll","sing","Get it, let it roll!","ゲット イット レット イット ロール！","最後に一緒に"));
+      D["Butter"]={dur:"2:44",cards:a};})();
+    // Permission to Dance
+    (function(){var a=[];
+      [["전정국","チョンジョングク",16],["김남준","キムナムジュン",28],["박지민","パクジミン",40]].forEach(function(x){a.push(C(x[2],"歌詞の切れ目","shout",x[0]+"!",""+x[1]+"！","メンバー名を叫ぶ"));});
+      function cho(sec,member,mk,last){a.push(C(sec,"how we move","shout","BTS!","ビーティーエス！","青：叫ぶ"));a.push(C(sec+12,"dancing fools","shout",member+"!",""+mk+"！","メンバー名を叫ぶ"));a.push(C(sec+24,"walk the walk","shout",last,"","青：叫ぶ"));a.push(C(sec+28,"permission to dance","sing","'Cause we don't need permission to dance!","コーズ ウィ ドント ニード パーミッション トゥ ダンス！","赤：一緒に歌う"));}
+      cho(58,"김태형","キムテヒョン","BTS! BTS!");
+      a.push(C(92,"how to break","shout","정호석!","チョンホソク！","メンバー名を叫ぶ"));a.push(C(104,"on lock yeah","shout","민윤기!","ミンユンギ！","メンバー名を叫ぶ"));
+      cho(122,"김석진","キムソクジン","BTS! ARMY와!");
+      rep(a,6,function(i){a.push(C(152+i*4,"Da na na na na na na","sing","Da na na na na na na!","ダナナナナナナ！","アミボムを左右に振って一緒に歌う"));if(i===2)a.push(C(164,"permission to dance","sing","No, we don't need permission to dance!","ノー ウィ ドント ニード パーミッション トゥ ダンス！","一緒に歌う"));});
+      a.push(C(180,"say it one more time","shout","하나! 둘! 셋!","ハナ！トゥル！セッ！","カウントを叫ぶ"));
+      a.push(C(184,"I wanna dance（拍手）","clap","（拍子に合わせて拍手しながら一緒に歌う）","パクス","公式指示：拍手＋合唱"));
+      a.push(C(208,"walk the walk","shout","ARMY와 영원히!","アーミーワ ヨンウォニ！","ARMYと永遠に"));
+      D["Permission to Dance"]={dur:"3:07",cards:a};})();
+    // Yet To Come
+    (function(){var a=[];
+      a.push(C(44,"best moment is yet to come","shout","김남준! 김석진! 민윤기! 정호석!","キムナムジュン！キムソクジン！ミンユンギ！チョンホソク！","名前コール前半"));
+      a.push(C(52,"Moment is yet to come","shout","박지민! 김태형! 전정국! BTS!","パクジミン！キムテヒョン！チョンジョングク！BTS！","名前コール後半"));
+      function cho(sec){[["당신은 꿈꾸는가, 그 길의 끝은 무엇일까","タンシヌン クムクヌンガ ク ギレ クッスン ムオシルッカ"],["모두가 숨죽인 밤, 우린 발을 멈추지 않아","モドゥガ スムジュギン バム ウリン バルル モムチュジ アナ"],["We gonna touch the sky, 'fore the day we die","ウィ ゴナ タッチ ザ スカイ フォー ザ デイ ウィ ダイ"],["자 이제 시작이야, the best yet to come","チャ イジェ シジャギヤ ザ ベスト イェット トゥ カム"]].forEach(function(x,i){a.push(C(sec+i*8,"Yet to come / Moment is yet to come","sing",x[0]+"!",""+x[1]+"！","赤：括弧内を歌うように"));});}
+      cho(66);
+      rep(a,3,function(i){a.push(C(126+i*6,"We ain't about it","sing","We ain't about it!","ウィ エイント アバウト イット！","一緒に歌う"));});
+      a.push(C(144,"goin' forward","sing","We so about it!","ウィ ソー アバウト イット！","一緒に歌う"));
+      cho(162);
+      a.push(C(198,"アウトロ","clap","（👏表示に合わせて拍手）","パクス","公式指示：拍子に合わせて拍手"));
+      D["Yet To Come"]={dur:"3:13",cards:a};})();
+    // For Youth
+    (function(){var a=[C(16,"16秒から〜","shout",NAME,NAMEK,"公式指定の開始秒")];
+      function cho(sec){a.push(C(sec,"If I never met you","shout","B! T! S!","ビー！ティー！エス！","青：叫ぶ"));a.push(C(sec+10,"Every time I miss you","shout","B! T! S!","ビー！ティー！エス！","青：叫ぶ"));a.push(C(sec+16,"그 말","sing","It's so true!","イッツ ソー トゥルー！","赤：一緒に歌う"));}
+      cho(28);a.push(C(86,"바랬던 밤","shout","wake up!","ウェイク アップ！","合いの手"));cho(104);
+      a.push(C(124,"하나 둘 셋","sing","하나 둘 셋!","ハナ トゥル セッ！","一緒に数える"));cho(178);
+      a.push(C(198,"rest of my life","shout","（함성）","歓声","公式指示：歓声を上げる"));
+      D["For Youth"]={dur:"4:47",cards:a};})();
+    // Take Two
+    (function(){var a=[C(17,"〜17秒から","shout","사! 랑! 한! 다! B! T! S!","サ！ラン！ハン！ダ！ビー！ティー！エス！","愛してるBTS")];
+      function cho(sec){a.push(C(sec,"Yeah we never felt so young","sing","Yeah we never felt so young!","イェー ウィ ネバー フェルト ソー ヤング！","赤：一緒に歌う"));a.push(C(sec+16,"Yeah we never felt so right","sing","Yeah we never felt so right!","イェー ウィ ネバー フェルト ソー ライト！","一緒に歌う"));a.push(C(sec+28,"Oh we young forever","sing","Oh we young forever!","オー ウィ ヤング フォーエバー！","一緒に歌う"));}
+      cho(62);cho(122);cho(182);
+      rep(a,4,function(i){a.push(C(206+i*8,"young / hand / tonight / forever","shout","BTS! BTS!","ビーティーエス！ビーティーエス！","青：叫ぶ"));});
+      a.push(C(240,"Never felt so young","shout","김남준! 김석진! 민윤기! 정호석!","キムナムジュン！キムソクジン！ミンユンギ！チョンホソク！","名前コール前半"));
+      a.push(C(246,"Yeah","shout","박지민! 김태형! 전정국! BTS!","パクジミン！キムテヒョン！チョンジョングク！BTS！","名前コール後半"));
+      a.push(C(252,"Never felt so young","shout",NAME,NAMEK,"名前コールもう一度"));
+      D["Take Two"]={dur:"4:38",cards:a};})();
+    // Body to Body (ARIRANG)
+    (function(){var a=[C(10,"From 10 seconds","shout",NAME,NAMEK,"公式指定の開始秒")];
+      a.push(C(34,"let the building","shout","Hey!","ヘイ！","青：叫ぶ"));
+      function post(sec,n){for(var i=0;i<n;i++)a.push(C(sec+i*5,"Somebody like you","sing","Somebody like you!","サムバディ ライク ユー！","赤：エコーを一緒に歌う"));}
+      post(72,3);post(132,6);
+      a.push(C(166,"Arirang","sing","아리랑（Arirangを一緒に歌う）","アリラン","アミボムを左右に振って合唱"));
+      a.push(C(178,"stadium to jump","shout","BTS!","ビーティーエス！","青：叫ぶ"));a.push(C(184,"all the fun","shout","BTS!","ビーティーエス！","青：叫ぶ"));
+      a.push(C(192,"アウトロ","shout","（歓声）","歓声","アミボムを振って大きく歓声"));
+      D["Body to Body"]={dur:"3:10",cards:a};})();
+    CHANT_CARDS.bts=Object.assign({},CHANT_CARDS.bts,D);
+    // 曲チップに無い公式曲を追加（詳細カードと対応させる）
+    if(CHANTS.bts){Object.keys(D).forEach(function(t){if(!CHANTS.bts.songs.some(function(s){return s[0]===t;}))CHANTS.bts.songs.push([t,"公式応援法カード |  | 青は叫ぶ・赤は一緒に歌う | "+t]);});}
+  })();
+
   var fcTimer=null, fcSeq=0;
   function fcTime(sec){ sec=Math.max(0,Math.floor(sec||0)); var m=Math.floor(sec/60),s=sec%60; return m+":"+(s<10?"0":"")+s; }
   function fcCardsFor(song,tk){
