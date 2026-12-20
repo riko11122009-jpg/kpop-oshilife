@@ -1694,6 +1694,17 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     prioritizeImg(el);
     try { el.referrerPolicy = "no-referrer"; } catch(e){}
     el.onerror = function(){
+      // サイズ違いURL（736x等）だけ読めない場合は同じ写真の原寸で出し直す
+      // （写真そのものは変えないので固定維持のまま「？」エラーを直す）
+      var orig = hiRes(u);
+      if(orig && disp !== orig && el.getAttribute("src") === disp){
+        el.onerror = function(){
+          if(isBtsFrozenPhoto(el, u)) return;
+          if(el.getAttribute("src") === orig){ markBadPhoto(u); releasePhoto(el); el.removeAttribute("src"); }
+        };
+        el.src = orig;
+        return;
+      }
       if(isBtsFrozenPhoto(el, u)) return; // BTS固定は失敗でも外さない・変えない
       if(el.getAttribute("src") === disp){ markBadPhoto(u); releasePhoto(el); el.removeAttribute("src"); }
     };
@@ -2893,12 +2904,30 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         photoKeys(u).forEach(function(k){ btsVoteBanned[k] = 1; });
       });
     }
+    // BTS韓国語フレーズ枠は固定写真が読めず「？」エラーになっていたため、
+    // 旧固定（candid該当位置/枠別）は使わず厳格判定で選び直し、専用キーに
+    // 固定する。他の枠の固定・位置は一切変えない。
+    var btsKoreanIdx = 1 + stripImgs.length + 10;
+    var btsKorean = themeKey === "bts" && !soloMember && btsKoreanIdx < slots.length;
+    var btsKoreanFixed = btsKorean ? readFixedPhotos(["krt_photo_fixed_korean_bts_v1"]) : [];
+    var btsKoreanOldUrls = [];
+    var btsKoreanBanned = {};
+    if(btsKorean && !btsKoreanFixed.length){
+      [candidAt(btsKoreanIdx), readFixedPhotos([slotFixedKey(btsKoreanIdx)])[0] || ""].forEach(function(u){
+        if(u && btsKoreanOldUrls.indexOf(u) === -1) btsKoreanOldUrls.push(u);
+      });
+      btsKoreanOldUrls.forEach(function(u){
+        photoKeys(u).forEach(function(k){ btsKoreanBanned[k] = 1; });
+      });
+    }
     var slotDropped = slots.map(function(){ return false; });
     slots.forEach(function(slot, idx){
       var perSlot = readFixedPhotos([slotFixedKey(idx)])[0] || "";
       // 「固定」と言った時の並び（first固定・candid固定）を最優先する。
       // 枠別固定は後から作られた補助なので、元の固定が無い枠だけに使う。
-      var choices = (btsVote && idx === btsVoteIdx)
+      var choices = (btsKorean && idx === btsKoreanIdx)
+        ? [btsKoreanFixed[0] || ""]
+        : (btsVote && idx === btsVoteIdx)
         ? [btsVoteFixed[0] || ""]
         : (btsLog && idx === btsLogIdx)
         ? [btsLogFixed[0] || ""]
@@ -2955,6 +2984,18 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       }
     }
 
+    if(btsKorean && slots[btsKoreanIdx].el){
+      slots[btsKoreanIdx].el.__btsLogStrict = true;
+      slots[btsKoreanIdx].el.__bannedPhotoUrls = btsKoreanOldUrls.slice();
+      slots[btsKoreanIdx].el.__rescueQuery = BTS_LOG_QUERIES[0];
+      if(!btsKoreanFixed.length){
+        slots[btsKoreanIdx].el.__photoCacheKey = "krt_photo_fixed_korean_bts_v1";
+        slots[btsKoreanIdx].el.__photoCachePreserve = false;
+        slots[btsKoreanIdx].el.__photoCacheOverwrite = true;
+        if(btsKoreanOldUrls.length) slotDropped[btsKoreanIdx] = true;
+      }
+    }
+
     // メンバー固定（重複・禁止写真は使わず再検索へ）
     var memberFixedRaw = members.map(function(mname){
       // ダヒョン/ナヨンはユーザーが送ってくれた写真に置き換える（他メンバーは固定維持）
@@ -2998,7 +3039,8 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       if(firstFixed.length) forceSlot(0, firstFixed[0]);
     }
     if(themeKey === "bts" && !soloMember){
-      [["krt_photo_fixed_vote_bts_v1", 1 + stripImgs.length + 8],
+      [["krt_photo_fixed_korean_bts_v1", 1 + stripImgs.length + 10],
+       ["krt_photo_fixed_vote_bts_v1", 1 + stripImgs.length + 8],
        ["krt_photo_fixed_log_bts_v3", 1 + stripImgs.length + 15],
        ["krt_photo_fixed_venue_bts", 1 + stripImgs.length + 25]].forEach(function(pair){
         var f = readFixedPhotos([pair[0]]);
@@ -3296,6 +3338,10 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
           if(loadedUrl[bVoteIdx] && !readFixedPhotos(["krt_photo_fixed_vote_bts_v1"]).length){
             try { storeSet("krt_photo_fixed_vote_bts_v1", JSON.stringify([loadedUrl[bVoteIdx]])); } catch(e){}
           }
+          var bKoreanIdx = 1 + stripImgs.length + 10;
+          if(loadedUrl[bKoreanIdx] && !readFixedPhotos(["krt_photo_fixed_korean_bts_v1"]).length){
+            try { storeSet("krt_photo_fixed_korean_bts_v1", JSON.stringify([loadedUrl[bKoreanIdx]])); } catch(e){}
+          }
           if(loadedUrl[bVenueIdx] && !btsVenueHadFixed
             && !readFixedPhotos(["krt_photo_fixed_venue_bts"]).length){
             try { storeSet("krt_photo_fixed_venue_bts", JSON.stringify([loadedUrl[bVenueIdx]])); } catch(e){}
@@ -3369,6 +3415,9 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         if(btsVote && i === btsVoteIdx && url && !btsVoteFixed.length){
           try { storeSet("krt_photo_fixed_vote_bts_v1", JSON.stringify([url])); } catch(e){}
         }
+        if(btsKorean && i === btsKoreanIdx && url && !btsKoreanFixed.length){
+          try { storeSet("krt_photo_fixed_korean_bts_v1", JSON.stringify([url])); } catch(e){}
+        }
         // 元の固定が無い枠だけ枠別に固定する（元の固定を補助キーで上書きしない）
         if(!candidAt(i) && !(i === 0 && firstFixedEarly.length)
           && !readFixedPhotos([slotFixedKey(i)]).length){
@@ -3399,6 +3448,9 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
           }
           if(btsVote && i === btsVoteIdx && url && !btsVoteFixed.length){
             try { storeSet("krt_photo_fixed_vote_bts_v1", JSON.stringify([url])); } catch(e){}
+          }
+          if(btsKorean && i === btsKoreanIdx && url && !btsKoreanFixed.length){
+            try { storeSet("krt_photo_fixed_korean_bts_v1", JSON.stringify([url])); } catch(e){}
           }
           trySave();
         });
@@ -3503,6 +3555,8 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       btsLogFixed, "krt_photo_fixed_log_bts_v3");
     if(btsVote) runBtsStrictSlot(btsVoteIdx, btsVoteOldUrls, btsVoteBanned,
       btsVoteFixed, "krt_photo_fixed_vote_bts_v1");
+    if(btsKorean) runBtsStrictSlot(btsKoreanIdx, btsKoreanOldUrls, btsKoreanBanned,
+      btsKoreanFixed, "krt_photo_fixed_korean_bts_v1");
     var missingIdx = function(){
       return slots.map(function(slot, i){ return assigned[i] ? -1 : i; })
         .filter(function(i){ return i >= 0; });
@@ -3550,6 +3604,7 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         if(idx === 0 && twiceFirst) return; // 最初の1枚は専用の厳格検索だけ
         if(btsLog && idx === btsLogIdx) return; // 参戦ログは専用の厳格検索だけ
         if(btsVote && idx === btsVoteIdx) return; // 投票ランキングも専用の厳格検索だけ
+        if(btsKorean && idx === btsKoreanIdx) return; // 韓国語フレーズも専用の厳格検索だけ
         var cands = collect(slots[idx], false);
         if(!cands.length) cands = collect(slots[idx], true);
         if(cands.length){
@@ -3637,6 +3692,7 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
           if(idx === 0 && twiceFirst) return; // 最初の1枚は専用の厳格検索だけ
           if(btsLog && idx === btsLogIdx) return; // 参戦ログは専用の厳格検索だけ
         if(btsVote && idx === btsVoteIdx) return; // 投票ランキングも専用の厳格検索だけ
+          if(btsKorean && idx === btsKoreanIdx) return; // 韓国語フレーズも専用の厳格検索だけ
           rescuePhotoImg(slots[idx].el, photoSeq, slots[idx].name, themeKey, [], function(url){
             if(url && !isUsed(url)) mark(url);
             loadedUrl[idx] = url || "";
@@ -3714,6 +3770,7 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         if(tk === "bts"){
           readFixedPhotos([btsArtistPicKey(solo)]).forEach(add);
           if(!solo){
+            readFixedPhotos(["krt_photo_fixed_korean_bts_v1"]).forEach(add);
             readFixedPhotos(["krt_photo_fixed_vote_bts_v1"]).forEach(add);
             readFixedPhotos(["krt_photo_fixed_log_bts_v3"]).forEach(add);
             readFixedPhotos(["krt_photo_fixed_venue_bts"]).forEach(add);
