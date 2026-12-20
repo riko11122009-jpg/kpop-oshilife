@@ -1075,6 +1075,12 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         <button type="button" class="arch" data-go="life:chant"><span class="ph"><img data-arch-img alt=""><span class="tag">CHANT</span><span class="heart">♡</span></span><b>掛け声練習</b><small>歌詞・カナルビ・訳</small></button>
         <button type="button" class="arch" data-go="life:share"><span class="ph"><img data-arch-img alt=""><span class="tag">SHARE</span><span class="heart">♡</span></span><b>シェア画像</b><small>9:16 / 16:9書き出し</small></button>
         <button type="button" class="arch" data-go="life:letter"><span class="ph"><img data-arch-img alt=""><span class="tag">LETTER</span><span class="heart">♡</span></span><b>ファンレター帳</b><small>韓国語フレーズと下書き</small></button>
+        <button type="button" class="arch" data-go="life:godpart"><span class="ph"><img data-arch-img alt=""><span class="tag">GOD PART</span><span class="heart">♡</span></span><b>神パート帳</b><small>代表MVの神パート入り</small></button>
+        <button type="button" class="arch" data-go="life:versions"><span class="ph"><img data-arch-img alt=""><span class="tag">VERSION</span><span class="heart">♡</span></span><b>バージョン比較</b><small>通常・日本語・リミックス</small></button>
+        <button type="button" class="arch" data-go="life:lore"><span class="ph"><img data-arch-img alt=""><span class="tag">LORE</span><span class="heart">♡</span></span><b>世界観マップ</b><small>ストーリー時系列</small></button>
+        <button type="button" class="arch" data-go="life:money"><span class="ph"><img data-arch-img alt=""><span class="tag">MONEY</span><span class="heart">♡</span></span><b>推し活家計簿</b><small>積立メーター付き</small></button>
+        <button type="button" class="arch" data-go="life:packing"><span class="ph"><img data-arch-img alt=""><span class="tag">PACKING</span><span class="heart">♡</span></span><b>持ち物リスト</b><small>会場規模別テンプレ</small></button>
+        <button type="button" class="arch" data-go="life:venue"><span class="ph"><img data-arch-img alt=""><span class="tag">VENUE</span><span class="heart">♡</span></span><b>会場メモ</b><small>見え方・アクセス</small></button>
       </div>
     </div>
     <div class="note" style="margin-top:18px">投稿は16歳以上のみ。個人情報（連絡先・SNS ID等）の交換は禁止です。</div>
@@ -1759,12 +1765,14 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     }
     var tourData = {
       "BTS": [
-        ["2026-12-19・20・22", "シンガポール・ナショナル・スタジアム"],
+        ["2026-12-17・19・20・22", "シンガポール"],
         ["2026-12-26・27・29", "ジャカルタ・ゲロラ・ブン・カルノ主競技場"],
         ["2027-02-12・13", "メルボルン・マーベル・スタジアム"],
         ["2027-02-20・21", "シドニー・アコー・スタジアム"],
         ["2027-03-04・06・07", "香港・カイタック・スタジアム"],
-        ["2027-03-13・14", "ブラカン・フィリピン・スポーツ・スタジアム"]
+        ["2027-03-13・14", "ブラカン・フィリピン・スポーツ・スタジアム"],
+        ["2027-03-27・28", "札幌"],
+        ["2027-04-08・10・11・24・25・27・28", "東京 MUFG"]
       ]
     };
     var dates = tourData[a.name];
@@ -2115,7 +2123,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         "life:count":main.name + "の誕生日まで","life:checkin":main.name + "の現場で会おう",
         "life:cal":main.name + "の記念日と予定","life:goods":main.name + "グッズリスト",
         "life:vote":"今週のお題に投票","life:qbox":"同担に聞いてみよう",
-        "life:korean":"現場・サイン会の一言","life:ticket":main.name + "公演の当選率","life:comeback":main.name + "の予定をJSTで","life:deadline":"入金し忘れ防止","life:collection":main.name + "トレカ所持・求め・譲り","life:log":main.name + "現場の思い出","life:since":main.name + "を好きになって何日","life:chant":main.name + "の掛け声練習","life:share":"SNS用画像を作る","life:letter":"韓国語で気持ちを伝えよう"};
+        "life:korean":"現場・サイン会の一言","life:ticket":main.name + "公演の当選率","life:comeback":main.name + "の予定をJSTで","life:deadline":"入金し忘れ防止","life:collection":main.name + "トレカ所持・求め・譲り","life:log":main.name + "現場の思い出","life:since":main.name + "を好きになって何日","life:chant":main.name + "の掛け声練習","life:share":"SNS用画像を作る","life:letter":"韓国語で気持ちを伝えよう","life:godpart":main.name+"の神パート","life:versions":main.name+"のバージョン違い","life:lore":main.name+"の世界観マップ","life:money":"積立と支出を管理","life:packing":"現場の持ち物チェック","life:venue":"見え方・アクセスメモ"};
       Array.prototype.forEach.call(document.querySelectorAll("#archGrid .arch"), function(card){
         var sm = card.querySelector("small");
         var txt = subs[card.getAttribute("data-go")];
@@ -2624,7 +2632,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
   function boardGet(type){ return fetch("/api/board?type="+type+"&token="+encodeURIComponent(lifeToken())).then(function(r){return r.json();}).catch(function(){return {items:[]};}); }
   function boardPost(type,data){ data.type=type; data.token=lifeToken(); return fetch("/api/board",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)}).then(function(r){return r.json();}); }
   function boardDel(id){ return fetch("/api/board",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({del:id,token:lifeToken()})}).then(function(r){return r.json();}); }
-  var LIFE_MENU=[["compat","✦","推し相性診断"],["count","✦","カウントダウン"],["trade","✦","トレカ交換"],["gacha","♪","今日の推し曲"],["checkin","✦","現場チェックイン"],["cal","✦","推し活カレンダー"],["goods","✦","欲しいもの"],["vote","✦","投票ランキング"],["qbox","✦","匿名質問箱"],["korean","✦","韓国語フレーズ"],["ticket","✦","当落報告"],["comeback","✦","カムバカレンダー"],["deadline","✦","締切リマインダー"],["collection","✦","所持チェック"],["log","✦","参戦ログ"],["since","♡","推し歴・年表"],["chant","♪","掛け声練習"],["share","✦","シェア画像"],["letter","✎","ファンレター帳"]];
+  var LIFE_MENU=[["compat","✦","推し相性診断"],["count","✦","カウントダウン"],["trade","✦","トレカ交換"],["gacha","♪","今日の推し曲"],["checkin","✦","現場チェックイン"],["cal","✦","推し活カレンダー"],["goods","✦","欲しいもの"],["vote","✦","投票ランキング"],["qbox","✦","匿名質問箱"],["korean","✦","韓国語フレーズ"],["ticket","✦","当落報告"],["comeback","✦","カムバカレンダー"],["deadline","✦","締切リマインダー"],["collection","✦","所持チェック"],["log","✦","参戦ログ"],["since","♡","推し歴・年表"],["chant","♪","掛け声練習"],["share","✦","シェア画像"],["letter","✎","ファンレター帳"],["godpart","▶","神パート帳"],["versions","✦","バージョン比較"],["lore","✦","世界観マップ"],["money","✦","推し活家計簿"],["packing","✦","持ち物リスト"],["venue","✦","会場メモ"]];
   var lifeCur="";
   LIFE_MENU.forEach(function(m){
     var b=document.createElement("button"); b.type="button"; b.className="life-btn"; b.setAttribute("data-life",m[0]);
@@ -2635,7 +2643,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
   function openLife(key){
     lifeCur=key;
     Array.prototype.forEach.call(document.querySelectorAll("[data-life]"),function(b){ b.classList.toggle("on",b.getAttribute("data-life")===key); });
-    ({compat:lifeCompat,count:lifeCount,trade:lifeTrade,gacha:lifeGacha,checkin:lifeCheckin,cal:lifeCal,goods:lifeGoods,vote:lifeVote,qbox:lifeQbox,korean:lifeKorean,ticket:lifeTicket,comeback:lifeComeback,deadline:lifeDeadline,collection:lifeCollection,log:lifeLog,since:lifeSince,chant:lifeChant,share:lifeShare,letter:lifeLetter}[key]||function(){})();
+    ({compat:lifeCompat,count:lifeCount,trade:lifeTrade,gacha:lifeGacha,checkin:lifeCheckin,cal:lifeCal,goods:lifeGoods,vote:lifeVote,qbox:lifeQbox,korean:lifeKorean,ticket:lifeTicket,comeback:lifeComeback,deadline:lifeDeadline,collection:lifeCollection,log:lifeLog,since:lifeSince,chant:lifeChant,share:lifeShare,letter:lifeLetter,godpart:lifeGodpart,versions:lifeVersions,lore:lifeLore,money:lifeMoney,packing:lifePacking,venue:lifeVenue}[key]||function(){})();
   }
   function lifeTitle(t,sub){ return "<div class='oshi-sec-title'>"+t+"</div>"+(sub?"<div class='life-meta' style='margin-bottom:10px'>"+sub+"</div>":""); }
 
@@ -3067,17 +3075,63 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
   }
   function leftLabel(n){ if(n==null) return ""; if(n===0) return "今日！"; if(n>0) return "あと"+n+"日"; return (-n)+"日前"; }
 
+
+  // 実データ内蔵（2026-12-20確認分）
+  var BUILTIN_EVENTS=[
+    {group:"bts",title:"BTS シンガポール公演",dt:"2026-12-17",tag:"ライブ",member:""},
+    {group:"bts",title:"BTS シンガポール公演",dt:"2026-12-19",tag:"ライブ",member:""},
+    {group:"bts",title:"BTS シンガポール公演",dt:"2026-12-20",tag:"ライブ",member:""},
+    {group:"bts",title:"BTS シンガポール公演",dt:"2026-12-22",tag:"ライブ",member:""},
+    {group:"bts",title:"BTS ジャカルタ公演",dt:"2026-12-26",tag:"ライブ",member:""},
+    {group:"bts",title:"BTS ジャカルタ公演",dt:"2026-12-27",tag:"ライブ",member:""},
+    {group:"bts",title:"BTS ジャカルタ公演",dt:"2026-12-29",tag:"ライブ",member:""},
+    {group:"bts",title:"BTS CD購入者先行 受付開始",dt:"2027-01-07 13:00",tag:"締切",member:""},
+    {group:"bts",title:"BTS CD購入者先行 受付締切",dt:"2027-01-14 23:59",tag:"締切",member:""},
+    {group:"bts",title:"BTS FC先行 受付開始",dt:"2027-01-27 13:00",tag:"締切",member:""},
+    {group:"bts",title:"BTS FC先行 受付締切",dt:"2027-02-01 23:59",tag:"締切",member:""},
+    {group:"bts",title:"BTS メルボルン公演",dt:"2027-02-12",tag:"ライブ",member:""},
+    {group:"bts",title:"BTS メルボルン公演",dt:"2027-02-13",tag:"ライブ",member:""},
+    {group:"bts",title:"BTS シドニー公演",dt:"2027-02-20",tag:"ライブ",member:""},
+    {group:"bts",title:"BTS シドニー公演",dt:"2027-02-21",tag:"ライブ",member:""},
+    {group:"bts",title:"BTS 香港公演",dt:"2027-03-04",tag:"ライブ",member:""},
+    {group:"bts",title:"BTS 香港公演",dt:"2027-03-06",tag:"ライブ",member:""},
+    {group:"bts",title:"BTS 香港公演",dt:"2027-03-07",tag:"ライブ",member:""},
+    {group:"bts",title:"BTS ブラカン公演",dt:"2027-03-13",tag:"ライブ",member:""},
+    {group:"bts",title:"BTS ブラカン公演",dt:"2027-03-14",tag:"ライブ",member:""},
+    {group:"bts",title:"BTS 札幌公演",dt:"2027-03-27",tag:"ライブ",member:""},
+    {group:"bts",title:"BTS 札幌公演",dt:"2027-03-28",tag:"ライブ",member:""},
+    {group:"bts",title:"BTS 東京 MUFG公演",dt:"2027-04-08",tag:"ライブ",member:""},
+    {group:"bts",title:"BTS 東京 MUFG公演",dt:"2027-04-10",tag:"ライブ",member:""},
+    {group:"bts",title:"BTS 東京 MUFG公演",dt:"2027-04-11",tag:"ライブ",member:""},
+    {group:"bts",title:"BTS 東京 MUFG公演",dt:"2027-04-24",tag:"ライブ",member:""},
+    {group:"bts",title:"BTS 東京 MUFG公演",dt:"2027-04-25",tag:"ライブ",member:""},
+    {group:"bts",title:"BTS 東京 MUFG公演",dt:"2027-04-27",tag:"ライブ",member:""},
+    {group:"bts",title:"BTS 東京 MUFG公演",dt:"2027-04-28",tag:"ライブ",member:""},
+    {group:"itzy",title:"ITZY ALL IN",dt:"2026-12-22",tag:"カムバ",member:""},
+    {group:"zerobaseone",title:"ZEROBASEONE 新アルバム",dt:"2027-01-18",tag:"カムバ",member:""},
+    {group:"aespa",title:"aespa Mステ出演",dt:"2026-12-25",tag:"バラエティ",member:""},
+    {group:"aespa",title:"MBC歌謡大祭典 KARINA MC",dt:"2026-12-31",tag:"バラエティ",member:"KARINA"},
+    {group:"all",title:"GDA（Golden Disc Awards）",dt:"2027-01-09",tag:"音楽",member:""},
+    {group:"all",title:"GDA（Golden Disc Awards）",dt:"2027-01-10",tag:"音楽",member:""}
+  ];
+  var BUILTIN_DEADLINES=[
+    {group:"bts",show:"BTS CD購入者先行",apply:"2027-01-14",note:"受付 2027/1/7 13:00〜1/14 23:59"},
+    {group:"bts",show:"BTS FC先行",apply:"2027-02-01",note:"受付 2027/1/27 13:00〜2/1 23:59"}
+  ];
   // 12. JST自動変換カムバカレンダー＋メンバー/活動フィルター
   function lifeComeback(){
     var events=loadJSON("krt_events",[]);
     var filter=storeGet("krt_ev_filter")||"すべて";
     var tags=["すべて","音楽","バラエティ","グッズ","ライブ","カムバ","締切","誕生日"].concat(memberNames());
     var bdays=oshiBirthdays().map(function(b){ return {title:b[0]+" 誕生日",dt:"",tag:"誕生日",member:"",left:daysUntil(b[1],b[2]),md:b[1]+"/"+b[2]}; });
+    var tkEv=curThemeKey();
+    var builtinEv=BUILTIN_EVENTS.filter(function(e){ return e.group==="all"||e.group===tkEv; })
+      .map(function(e){ return {title:e.title,dt:e.dt,tag:e.tag,member:e.member,left:daysLeft(e.dt),builtin:true}; });
     var list=events.map(function(e,i){ return {title:e.title,dt:e.dt,tag:e.tag,member:e.member,left:daysLeft(e.dt),i:i}; })
-      .concat(bdays)
+      .concat(builtinEv).concat(bdays)
       .filter(function(e){ return filter==="すべて"||e.tag===filter||e.member===filter; })
-      .sort(function(a,b){ return (a.left==null?9999:a.left)-(b.left==null?9999:b.left); });
-    $("lifeBody").innerHTML=lifeTitle(oshiName()+" カムバカレンダー","海外時間の告知を貼ると日本時間（JST）に直して保存するよ")
+      .sort(function(a,b){ var av=a.left==null?9999:(a.left<0?10000-a.left:a.left); var bv=b.left==null?9999:(b.left<0?10000-b.left:b.left); return av-bv; });
+    $("lifeBody").innerHTML=lifeTitle(oshiName()+" カムバカレンダー","確認済みの予定は最初から入れてあるよ（2026-12-20確認）。海外時間の告知を貼るとJSTに直して追加もできるよ")
       +"<div class='fx-chips'>"+tags.map(function(t){ return "<button type='button' class='fx-chip"+(t===filter?" on":"")+"' data-evfilter='"+esc(t)+"'>"+esc(t)+"</button>"; }).join("")+"</div>"
       +(list.length?list.map(function(e){
           return "<div class='life-item'><span class='fx-tag'>"+esc(e.tag||"予定")+"</span>"+(e.member?"<span class='fx-tag'>"+esc(e.member)+"</span>":"")
@@ -3128,7 +3182,15 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
   function lifeDeadline(){
     var items=loadJSON("krt_deadlines",[]);
     var steps=[["apply","申込"],["result","当落発表"],["pay","入金"]];
-    $("lifeBody").innerHTML=lifeTitle("FC・チケッティング締切リマインダー","申込・当落・入金を分けてチェック。入金し忘れ防止！")
+    var tkDl=curThemeKey();
+    var builtinDl=BUILTIN_DEADLINES.filter(function(x){ return x.group===tkDl; });
+    var dlDone=loadJSON("krt_deadline_builtin_done",{});
+    $("lifeBody").innerHTML=lifeTitle("FC・チケッティング締切リマインダー","確認済みの先行受付は最初から入れてあるよ。申込・当落・入金を分けてチェック！")
+      +(builtinDl.length?builtinDl.map(function(it,i){
+          return "<div class='life-item'><span class='fx-tag'>内蔵</span><b>"+esc(it.show)+"</b><span class='fx-left'>締切 "+leftLabel(daysLeft(it.apply))+"</span>"
+            +"<br><span class='life-meta'>"+esc(it.note)+"</span>"
+            +"<label class='fx-check'><input type='checkbox' data-bdl='"+i+"'"+(dlDone[it.show]?" checked":"")+"> 申込した</label></div>";
+        }).join(""):"")
       +(items.length?items.map(function(it,i){
           var next=steps.filter(function(s){ return !it.done[s[0]]&&it[s[0]]; })[0];
           return "<div class='life-item'><b>"+esc(it.show)+"</b>"+(next?"<span class='fx-left'>"+next[1]+" "+leftLabel(daysLeft(it[next[0]]))+"</span>":"<span class='fx-left'>完了 ✦</span>")
@@ -3142,6 +3204,9 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       +"<label class='life-meta'>当落発表日</label><input id='dlResult' type='date'>"
       +"<label class='life-meta'>入金期限</label><input id='dlPay' type='date'>"
       +"<button type='button' class='btn' id='dlAdd'>リマインダーを追加</button></div>";
+    Array.prototype.forEach.call(document.querySelectorAll("[data-bdl]"),function(c){ c.addEventListener("change",function(){
+      var it=builtinDl[+c.getAttribute("data-bdl")]; dlDone[it.show]=c.checked; saveJSON("krt_deadline_builtin_done",dlDone); lifeDeadline();
+    }); });
     $("dlAdd").addEventListener("click",function(){
       if(!$("dlShow").value.trim()){ alert("公演・FC名を入れてね"); return; }
       items.push({show:$("dlShow").value.trim(),apply:$("dlApply").value,result:$("dlResult").value,pay:$("dlPay").value,done:{}});
@@ -3556,6 +3621,242 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       copyText(mode==="polite"?p[1]:p[2],b);
     }); });
     $("letterCopy").addEventListener("click",function(){ copyText($("letterDraft").value,$("letterCopy")); });
+  }
+
+  // ===== 神パート・バージョン・世界観・家計簿・持ち物・会場（事前データ入り） =====
+  function curThemeKey(){ var m=selectedOshi(); return m?themeKeyOf(m):""; }
+  function groupLabel(k){ return GROUP_SEARCH[k]||oshiName(); }
+  var GODPARTS={
+    bts:[["Dynamite",18,"0:18ごろ","MV","ジョングクの歌い出しから一気に明るくなる導入"],["Fake Love",128,"2:08ごろ","ダンス","サビ後半のフォーメーションと表情の切り替え"],["IDOL",152,"2:32ごろ","掛け合い","終盤の掛け合いと全員の熱量が跳ね上がる場面"]],
+    aespa:[["Black Mamba",52,"0:52ごろ","ダンス","サビのヘビを思わせる手の動きが象徴的"],["Next Level",96,"1:36ごろ","転調","曲調が切り替わりKWANGYAへ進む感覚が強い場面"],["Whiplash",74,"1:14ごろ","サビ","反復フレーズと鋭い振り付けが刺さるサビ"]],
+    seventeen:[["손오공 (Super)",58,"0:58ごろ","ダンス","大人数の迫力が最大化するサビの群舞"],["아주 NICE (VERY NICE)",66,"1:06ごろ","サビ","全員で跳ねる多幸感のあるサビ"],["Left & Right",82,"1:22ごろ","掛け合い","左右に揺れる振り付けと掛け声が楽しい場面"]],
+    blackpink:[["뚜두뚜두 (DDU-DU DDU-DU)",62,"1:02ごろ","サビ","手で銃を撃つポーズが決まる代表サビ"],["How You Like That",88,"1:28ごろ","ダンス","サビの力強い振り付けと表情"],["Pink Venom",104,"1:44ごろ","ラップ","中盤のラップパートの存在感"]],
+    twice:[["TT",64,"1:04ごろ","サビ","TTポーズが一目で分かる代表サビ"],["CHEER UP",118,"1:58ごろ","決め台詞","サナの shy shy shy が生まれた場面"],["FANCY",72,"1:12ごろ","サビ","大人っぽさへ切り替わるサビの空気"]],
+    straykids:[["神메뉴 (God's Menu)",56,"0:56ごろ","ダンス","料理を切るような振り付けが印象的なサビ"],["소리꾼 (Thunderous)",70,"1:10ごろ","サビ","韓国的な音と強い群舞が合わさる場面"],["Chk Chk Boom",64,"1:04ごろ","サビ","タイトルフレーズの反復が耳に残るサビ"]],
+    ive:[["LOVE DIVE",58,"0:58ごろ","サビ","鏡をのぞくような振り付けが象徴的なサビ"],["After LIKE",92,"1:32ごろ","ダンスブレイク","終盤へ向けて高揚するダンスパート"],["I AM",76,"1:16ごろ","高音","サビの伸びやかな歌声と自信のある表情"]],
+    enhypen:[["Drunk-Dazed",54,"0:54ごろ","サビ","カーニバルの高揚と酔いが混ざるサビ"],["Bite Me",66,"1:06ごろ","ダンス","ヴァンパイアの世界観が濃く出るサビ"],["FEVER",84,"1:24ごろ","雰囲気","熱っぽく妖しい空気が続くパート"]],
+    txt:[["Sugar Rush Ride",62,"1:02ごろ","サビ","甘さと危うさが同居するサビ"],["0X1=LOVESONG",78,"1:18ごろ","感情","切なさが爆発するサビの歌唱"],["어느 날 머리에서 뿔이 자랐다 (CROWN)",58,"0:58ごろ","ダンス","角を表す振り付けが物語の入口になるサビ"]],
+    newjeans:[["Attention",46,"0:46ごろ","サビ","自然体なのに一瞬で耳に残るサビ"],["Hype Boy",52,"0:52ごろ","ダンス","軽やかなステップが真似しやすいサビ"],["Ditto",70,"1:10ごろ","雰囲気","冬のノスタルジーが濃くなるパート"]],
+    lesserafim:[["ANTIFRAGILE",60,"1:00ごろ","サビ","強さの宣言が振り付けでも伝わるサビ"],["Eve, Psyche & The Bluebeard's wife",82,"1:22ごろ","ダンス","反復フレーズと大胆な振り付け"],["Perfect Night",56,"0:56ごろ","雰囲気","夜のドライブ感が心地よいサビ"]],
+    illit:[["Magnetic",48,"0:48ごろ","サビ","引き寄せられるような手の動きが象徴的"],["Tick-Tack",58,"0:58ごろ","サビ","時計の針のような反復が可愛いサビ"],["Cherish (My Love)",66,"1:06ごろ","サビ","甘い告白の空気が広がるサビ"]],
+    riize:[["Get A Guitar",44,"0:44ごろ","サビ","ギターを弾く振り付けが爽やかなサビ"],["Love 119",72,"1:12ごろ","感情","切ないピアノと歌声が重なる場面"],["Boom Boom Bass",60,"1:00ごろ","ダンス","ベースラインに合わせた力強いサビ"]],
+    redvelvet:[["빨간 맛 (Red Flavor)",58,"0:58ごろ","サビ","夏の果実みたいに弾ける代表サビ"],["Psycho",76,"1:16ごろ","雰囲気","優雅で少し不穏な世界観が深まるサビ"],["Feel My Rhythm",84,"1:24ごろ","高音","クラシックの引用と歌声が重なる場面"]],
+    itzy:[["WANNABE",62,"1:02ごろ","ダンス","肩を動かす振り付けが世界中で真似されたサビ"],["달라달라 (DALLA DALLA)",54,"0:54ごろ","サビ","自信の宣言がまっすぐ届くサビ"],["LOCO",68,"1:08ごろ","サビ","中毒性のある反復フレーズ"]],
+    gidle:[["TOMBOY",72,"1:12ごろ","サビ","ロックな反抗心が爆発するサビ"],["Queencard",58,"0:58ごろ","サビ","自信満々な表情と振り付け"],["Nxde",80,"1:20ごろ","演出","芸術と視線への問いかけが強くなる場面"]],
+    zerobaseone:[["In Bloom",56,"0:56ごろ","サビ","花が開くような爽やかさのサビ"],["CRUSH (가시)",64,"1:04ごろ","ダンス","鋭さが増すサビの群舞"],["Feel the POP",52,"0:52ごろ","サビ","軽快に跳ねるポップなサビ"]],
+    ateez:[["BOUNCY (K-HOT CHILLI PEPPERS)",66,"1:06ごろ","サビ","辛さと勢いが全開になるサビ"],["멋 (The Real)",78,"1:18ごろ","演出","韓国的な要素と遊び心が合わさる場面"],["Guerrilla",70,"1:10ごろ","ダンス","終盤へ向けて熱が上がる群舞"]],
+    nct:[["영웅 (Kick It)",64,"1:04ごろ","ダンス","武術を思わせる振り付けが決まるサビ"],["질주 (2 Baddies)",58,"0:58ごろ","サビ","スピード感のある反復フレーズ"],["Fact Check (불가사의; 不可思議)",66,"1:06ごろ","サビ","自信に満ちたパフォーマンス"]],
+    exo:[["으르렁 (Growl)",60,"1:00ごろ","ダンス","ワンテイク風の移動と群舞が伝説的なサビ"],["Love Shot",72,"1:12ごろ","ダンス","色気のある振り付けが印象的なサビ"],["Call Me Baby",56,"0:56ごろ","サビ","爽やかでキャッチーな代表サビ"]]
+  };
+  function openOfficialMv(group,song,sec,btn){
+    var win=window.open("about:blank","_blank");
+    var q=group+" "+song+" Official MV";
+    function fallback(){ var u="https://www.youtube.com/results?search_query="+encodeURIComponent(q); if(win) win.location.href=u; else window.open(u,"_blank"); }
+    if(btn) btn.textContent="公式MVを探してる…";
+    fetch("/api/ytsearch?sort=relevance&q="+encodeURIComponent(q),{headers:{"Accept":"application/json"}})
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        var rs=(d&&d.results)||[];
+        var hit=rs.filter(function(x){ var t=String(x.title||"").toLowerCase(); return t.indexOf("official mv")!==-1||t.indexOf("official m/v")!==-1||t.indexOf("official music video")!==-1; })[0]||rs[0];
+        if(hit&&hit.id){ var u="https://www.youtube.com/watch?v="+encodeURIComponent(hit.id)+"&t="+sec+"s"; if(win) win.location.href=u; else window.open(u,"_blank"); }
+        else fallback();
+      }).catch(fallback);
+  }
+  function lifeGodpart(){
+    var tk=curThemeKey();
+    var builtin=(tk&&GODPARTS[tk])||[];
+    var key="krt_godpart_"+(tk||oshiName());
+    var mine=loadJSON(key,[]);
+    var tags=["すべて","MV","ダンス","サビ","掛け合い","雰囲気","演出"];
+    var filter=storeGet("krt_god_filter")||"すべて";
+    var shown=builtin.filter(function(g){ return filter==="すべて"||g[3]===filter; });
+    $ ("lifeBody").innerHTML=lifeTitle(oshiName()+" 神パートブックマーク帳","代表MVの神パートを最初から入れてあるよ。時刻は公式MVの目安だよ")
+      +"<div class='fx-chips'>"+tags.map(function(t){ return "<button type='button' class='fx-chip"+(t===filter?" on":"")+"' data-godfilter='"+t+"'>"+t+"</button>"; }).join("")+"</div>"
+      +(shown.length?shown.map(function(g,i){
+          return "<div class='life-item'><span class='fx-tag'>"+esc(g[2])+"</span><span class='fx-tag'>"+esc(g[3])+"</span><b>"+esc(g[0])+"</b><br><span class='life-meta'>"+esc(g[4])+"</span>"
+            +"<br><button type='button' class='chip' data-godmv='"+i+"' style='margin-top:8px'>公式MVのこの場面へ ▶</button> "
+            +"<button type='button' class='chip' data-godcopy='"+i+"' style='margin-top:8px'>布教文をコピー</button></div>";
+        }).join(""):"<div class='music-empty'>この推しの内蔵神パートはまだないよ。下から自分のブックマークを追加してね</div>")
+      +(mine.length?"<div class='oshi-sec-title'>わたしのブックマーク</div>"+mine.map(function(g,i){
+          return "<div class='life-item'><span class='fx-tag'>"+esc(g.time)+"</span><b>"+esc(g.title)+"</b><br><span class='life-meta'>"+esc(g.memo)+"</span>"
+            +(g.url?"<br><a href='"+esc(g.url)+"' target='_blank' rel='noopener' style='font-size:12px;font-weight:800'>リンクを開く ↗</a>":"")
+            +" <button type='button' class='life-del' data-goddel='"+i+"'>削除</button></div>";
+        }).join(""):"")
+      +"<div class='oshi-sec-title'>自分の神パートも追加</div>"
+      +"<div class='fx-form'><input id='godTitle' type='text' maxlength='60' placeholder='曲名・動画名'>"
+      +"<div class='fx-row'><input id='godTime' type='text' maxlength='10' placeholder='時刻 例 2:14'><input id='godMemo' type='text' maxlength='80' placeholder='一言メモ'></div>"
+      +"<input id='godUrl' type='url' maxlength='300' placeholder='URL（任意）'>"
+      +"<button type='button' class='btn btn-sub' id='godAdd'>ブックマークを追加</button></div>";
+    Array.prototype.forEach.call(document.querySelectorAll("[data-godfilter]"),function(b){ b.addEventListener("click",function(){ storeSet("krt_god_filter",b.getAttribute("data-godfilter")); lifeGodpart(); }); });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-godmv]"),function(b){ b.addEventListener("click",function(){ var g=shown[+b.getAttribute("data-godmv")]; openOfficialMv(groupLabel(tk),g[0],g[1],b); }); });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-godcopy]"),function(b){ b.addEventListener("click",function(){ var g=shown[+b.getAttribute("data-godcopy")]; copyText(oshiName()+"「"+g[0]+"」の"+g[2]+"、"+g[4]+"。ここ見てほしい ✦",b); }); });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-goddel]"),function(b){ b.addEventListener("click",function(){ mine.splice(+b.getAttribute("data-goddel"),1); saveJSON(key,mine); lifeGodpart(); }); });
+    $("godAdd").addEventListener("click",function(){
+      if(!$("godTitle").value.trim()){ alert("曲名・動画名を入れてね"); return; }
+      mine.unshift({title:$("godTitle").value.trim(),time:$("godTime").value.trim()||"0:00",memo:$("godMemo").value.trim(),url:$("godUrl").value.trim()});
+      saveJSON(key,mine); lifeGodpart();
+    });
+  }
+  var VERSIONS={
+    bts:[["Dynamite",[["通常版","英語歌詞のオリジナル"],["Instrumental","歌なし。掛け声練習や歌ってみたの伴奏確認に"],["EDM Remix / Holiday Remix","編曲違い。尺と雰囲気が変わる公式リミックス"]]],["Butter",[["通常版","英語歌詞のオリジナル"],["Instrumental","歌なし版"],["Hotter / Sweeter / Cooler Remix","編曲違いの公式リミックス3種"]]]],
+    aespa:[["Next Level",[["通常版","韓国語オリジナル"],["Instrumental","歌なし版が配信される場合あり。配信サービスで確認"]]],["Black Mamba",[["通常版","デビュー曲オリジナル"],["Instrumental","歌なし版。ダンス練習向け"]]]],
+    seventeen:[["Left & Right",[["韓国語版","オリジナル"],["日本語版","日本語歌詞版。掛け声の左右は共通で楽しめる"]]],["아주 NICE (VERY NICE)",[["通常版","オリジナル"],["ライブ音源","公演盤では掛け声と熱量が加わる"]]]],
+    blackpink:[["How You Like That",[["韓国語版","オリジナル"],["日本語版","日本語歌詞版"]]],["뚜두뚜두 (DDU-DU DDU-DU)",[["韓国語版","オリジナル"],["日本語版","日本語歌詞版"]]]],
+    twice:[["TT",[["韓国語版","オリジナル"],["Japanese Ver.","日本語歌詞版"]]],["Feel Special",[["韓国語版","オリジナル"],["Japanese Ver.","日本語歌詞版"]]]],
+    straykids:[["神메뉴 (God's Menu)",[["韓国語版","オリジナル"],["Japanese Ver.","日本語歌詞版"]]],["소리꾼 (Thunderous)",[["韓国語版","オリジナル"],["Japanese Ver.","日本語歌詞版"]]]],
+    ive:[["ELEVEN",[["韓国語版","オリジナル"],["Japanese Ver.","日本語歌詞版"]]],["LOVE DIVE",[["韓国語版","オリジナル"],["Japanese Ver.","日本語歌詞版"]]]],
+    enhypen:[["Given-Taken",[["韓国語版","オリジナル"],["Japanese Ver.","日本語歌詞版"]]],["Drunk-Dazed",[["韓国語版","オリジナル"],["Japanese Ver.","日本語歌詞版"]]]],
+    txt:[["0X1=LOVESONG",[["韓国語版","オリジナル"],["Japanese Ver. feat. 幾田りら","日本語版は幾田りら参加で歌唱パートが変わる"]]],["Sugar Rush Ride",[["韓国語版","オリジナル"],["Japanese Ver.","日本語歌詞版"]]]],
+    newjeans:[["Ditto",[["通常版","オリジナル"],["250 Remix","編曲違いのリミックス版"]]],["Attention",[["通常版","オリジナル"],["Instrumental","歌なし版が配信される場合あり"]]]],
+    lesserafim:[["FEARLESS",[["韓国語版","オリジナル"],["Japanese Ver.","日本語歌詞版"]]],["ANTIFRAGILE",[["韓国語版","オリジナル"],["Japanese Ver.","日本語歌詞版"]]]],
+    illit:[["Magnetic",[["韓国語版","オリジナル"],["Japanese Ver.","日本語歌詞版"]]],["Cherish (My Love)",[["韓国語版","オリジナル"],["Japanese Ver.","日本語歌詞版"]]]],
+    riize:[["Get A Guitar",[["韓国語版","オリジナル"],["Japanese Ver.","日本語歌詞版"]]],["Love 119",[["韓国語版","オリジナル"],["Japanese Ver.","日本語歌詞版"]]]],
+    redvelvet:[["빨간 맛 (Red Flavor)",[["通常版","オリジナル"],["ライブ音源","公演盤では掛け声が加わる"]]],["Psycho",[["通常版","オリジナル"],["Instrumental","歌なし版が配信される場合あり"]]]],
+    itzy:[["WANNABE",[["韓国語版","オリジナル"],["Japanese Ver.","日本語歌詞版"]]],["LOCO",[["韓国語版","オリジナル"],["Japanese Ver.","日本語歌詞版"]]]],
+    gidle:[["TOMBOY",[["韓国語版","オリジナル"],["Explicit / Clean表記","配信サービスで表記が分かれる場合があるため再生前に確認"]]],["Queencard",[["通常版","オリジナル"],["Instrumental","歌なし版が配信される場合あり"]]]],
+    zerobaseone:[["In Bloom",[["韓国語版","オリジナル"],["Japanese Ver.","日本語歌詞版"]]],["Feel the POP",[["通常版","オリジナル"],["Sped Up / Slowed Down","速度違い版が配信される場合あり"]]]],
+    ateez:[["BOUNCY (K-HOT CHILLI PEPPERS)",[["通常版","オリジナル"],["ライブ音源","公演盤では掛け声とアレンジが加わる"]]],["멋 (The Real)",[["通常版","オリジナル"],["흥 : 興 Ver.","編曲違いとして知られるバージョン"]]]],
+    nct:[["영웅 (Kick It)",[["通常版","NCT 127オリジナル"],["ライブ音源","公演盤では掛け声が加わる"]]],["질주 (2 Baddies)",[["通常版","オリジナル"],["Instrumental","歌なし版が配信される場合あり"]]]],
+    exo:[["으르렁 (Growl)",[["韓国語版","オリジナル"],["中国語版","中国語歌詞版も発表されている"]]],["Love Shot",[["韓国語版","オリジナル"],["中国語版","中国語歌詞版"]]]]
+  };
+  function lifeVersions(){
+    var tk=curThemeKey();
+    var rows=(tk&&VERSIONS[tk])||[];
+    $ ("lifeBody").innerHTML=lifeTitle(oshiName()+" バージョン違い比較表","通常版・日本語版・リミックス・Instrumentalの違いを最初から入れてあるよ")
+      +(rows.length?rows.map(function(r){
+          return "<div class='life-item'><b>"+esc(r[0])+"</b>"+r[1].map(function(v){
+            return "<div style='display:flex;gap:8px;margin-top:8px'><span class='fx-tag' style='flex:none'>"+esc(v[0])+"</span><span class='life-meta'>"+esc(v[1])+"</span></div>";
+          }).join("")+"</div>";
+        }).join(""):"<div class='music-empty'>この推しの内蔵比較表はまだないよ</div>")
+      +"<div class='note'>配信サービスによって収録・表記が違うことがあるよ。聴く前に曲名の後ろの表記を確認してね</div>";
+  }
+  var LORE={
+    bts:{title:"花様年華からLOVE YOURSELFへ",intro:"青春の痛みと友情を描く物語が、自己愛のテーマへつながっていく。公式映像と短編で追う年表だよ",items:[["2015","I NEED U / Run","花様年華の中心。7人の青春と危うさが描かれる"],["2016","Epilogue: Young Forever","青春の終わりと、それでも進む気持ち"],["2016","WINGS Short Film","各メンバーに焦点を当てた短編で物語が広がる"],["2017","LOVE YOURSELF Highlight Reel","新しい出会いと自己愛の物語へ接続"],["2018","Euphoria / Fake Love","幸福の記憶と、偽りの愛への気づき"],["2019","MAP OF THE SOUL: Persona","自分の中のペルソナと向き合う段階へ"]]},
+    aespa:{title:"KWANGYAとæ-aespa",intro:"現実世界と仮想世界KWANGYA、もう一人の自分æ-aespa、助け手Naevisをめぐる物語だよ",items:[["2020","Black Mamba","SYNKが妨害され、æ-aespaとの接続が揺らぐ"],["2021","Next Level","KWANGYAへ向かい、Black Mambaの手がかりを追う"],["2021","Savage","æ-aespaと力を合わせる段階へ"],["2022","Girls","Black Mambaとの対決が大きく進む"],["2023","MY World / Drama","現実世界での活動と新しい敵の気配"],["2024","Armageddon / Whiplash","多元的な世界観と強い自我の表現へ"]]},
+    seventeen:{title:"青春とチームの物語",intro:"13人が自分たちで作る音楽と、青春から大人への成長が軸だよ",items:[["2015","아낀다 (Adore U)","爽やかなデビューと自己制作の始まり"],["2017","울고 싶지 않아","青春の切なさが濃くなる転機"],["2020","Left & Right","前向きに進むエネルギーの象徴"],["2022","HOT / _WORLD","太陽のような熱量と新しい世界"],["2023","손오공 (Super)","チームの結束を神話的に描く"],["2024","MAESTRO","指揮者のように自分たちの音楽を率いる姿"]]},
+    blackpink:{title:"強さと華やかさの物語",intro:"自信、恋、別れを経て、自分たちの領域を広げていく流れだよ",items:[["2016","붐바야 / 휘파람","鮮烈なデビュー"],["2018","뚜두뚜두","世界的な代表曲へ"],["2020","How You Like That / THE ALBUM","逆境からの反撃と本格アルバム"],["2022","Pink Venom / BORN PINK","毒と華やかさを併せ持つ姿"],["2025","뛰어 (JUMP)","再び集まって跳ねるエネルギー"]]},
+    twice:{title:"恋と自信の成長物語",intro:"ときめきから、自分を大切にする自信へ広がっていくよ",items:[["2015","Like OOH-AHH","元気なデビュー"],["2016","CHEER UP / TT","国民的ヒットで存在感が爆発"],["2019","FANCY / Feel Special","大人っぽさと互いを支える物語"],["2020","I CAN'T STOP ME","止められない感情をレトロに描く"],["2023","SET ME FREE","自由と自信の宣言"]]},
+    straykids:{title:"迷路から自分の道へ",intro:"不安や迷いを自分たちの言葉で突破していく物語だよ",items:[["2018","District 9","既存の枠を出る宣言"],["2019","미로 (MIROH)","迷路の中でも進む姿"],["2020","神메뉴","自分たちの音楽を料理に例えた転機"],["2021","소리꾼","韓国的な音で世界へ叫ぶ"],["2023","특 (S-Class)","特別な存在としての自信"]]},
+    ive:{title:"自己愛と自信の物語",intro:"自分を愛し、堂々と立つ姿が一貫したテーマだよ",items:[["2021","ELEVEN","神秘的で自信のあるデビュー"],["2022","LOVE DIVE","自分への愛に飛び込む"],["2022","After LIKE","好きのその先を描く"],["2023","I AM","自分の人生を生きる宣言"],["2024","해야 (HEYA)","太陽を呼ぶような強さ"]]},
+    enhypen:{title:"DARK MOONとヴァンパイア",intro:"人間とヴァンパイアの境界、渇望と絆を描く物語だよ",items:[["2020","Given-Taken","選ばれることへの問いから始まる"],["2021","Drunk-Dazed","カーニバルの陶酔と混乱"],["2021","FEVER / Tamed-Dashed","熱と渇望、夏の疾走"],["2023","Bite Me","ヴァンパイアの本能が濃く出る"],["2023","Sweet Venom / Orange Blood","甘い毒と温かい絆"],["2024","ROMANCE: UNTOLD","ロマンスの物語が本格化"]]},
+    txt:{title:"魔法の島と成長の痛み",intro:"角が生えた少年、魔法の島、友情と現実の痛みがつながる物語だよ",items:[["2019","어느 날 머리에서 뿔이 자랐다 (CROWN)","角という違いを受け入れる始まり"],["2019","9와 4분의 3 승강장 / Run Away","魔法の島への逃避と友情"],["2020","Blue Hour","夕暮れの境界で揺れる気持ち"],["2021","0X1=LOVESONG","愛と絶望が混ざる転機"],["2023","Sugar Rush Ride","甘い誘惑と危うさ"],["2024","Deja Vu","約束と再会の物語"]]},
+    newjeans:{title:"日常のときめき",intro:"大きな設定より、日常の空気と青春の瞬間を切り取る世界だよ",items:[["2022","Attention / Hype Boy","自然体なデビュー"],["2023","Ditto / OMG","冬の記憶と不思議な距離感"],["2023","Super Shy / ETA","夏の軽やかさ"],["2024","Bubble Gum / How Sweet","爽やかさと自信の広がり"]]},
+    lesserafim:{title:"恐れず進む物語",intro:"傷や批判を恐れず、強くなっていく姿が軸だよ",items:[["2022","FEARLESS","恐れないデビュー"],["2022","ANTIFRAGILE","試練で強くなる宣言"],["2023","UNFORGIVEN","許されなくても進む姿"],["2024","EASY / CRAZY","余裕と大胆さの表現"],["2025","HOT","燃えるような情熱"]]},
+    illit:{title:"夢と現実のあいだ",intro:"夢みたいに可愛くて、少し不思議な少女たちの世界だよ",items:[["2024","Magnetic","引き寄せられる恋の始まり"],["2024","Lucky Girl Syndrome","幸運を信じる明るさ"],["2024","Cherish (My Love)","大切にしたい気持ち"],["2024","Tick-Tack","時間とときめきの反復"],["2025","빌려온 고양이 (Do the Dance)","借りてきた猫のような変身とダンス"]]},
+    riize:{title:"成長して登っていく物語",intro:"夢に向かって一緒に成長し、登っていく姿がテーマだよ",items:[["2023","Get A Guitar","爽やかな始まり"],["2024","Love 119","切ない初恋"],["2024","Impossible","限界への挑戦"],["2024","Boom Boom Bass","音楽への情熱"],["2025","Fly Up","さらに高く飛ぶ姿"]]},
+    redvelvet:{title:"RedとVelvetの二面性",intro:"明るく弾けるRedと、優雅で大人なVelvetを行き来する世界だよ",items:[["2014","행복 (Happiness)","カラフルなデビュー"],["2015","Dumb Dumb / Ice Cream Cake","Redの弾ける魅力"],["2017","빨간 맛 / 피카부","夏の爽快さと不穏な可愛さ"],["2019","Psycho","Velvetの優雅さが極まる"],["2023","Chill Kill","冬の物語と緊張感"]]},
+    itzy:{title:"ありのままの自信",intro:"他人と違っても自分らしく、という宣言が一貫しているよ",items:[["2019","달라달라","違うからこそ私、というデビュー"],["2020","WANNABE","自分らしくいたい宣言"],["2021","마.피.아. In the morning","大胆な自信"],["2022","SNEAKERS","自分の道を走る姿"],["2024","UNTOUCHABLE","揺るがない強さ"]]},
+    gidle:{title:"自分で作る強い女性像",intro:"ソヨンを中心に、女性の強さと自由を描き続ける物語だよ",items:[["2018","LATATA","鮮烈なデビュー"],["2020","LION / Oh My God","王者の気迫と内面の葛藤"],["2022","TOMBOY / Nxde","型にはまらない女性像"],["2023","Queencard","自信満々な自己肯定"],["2024","Super Lady / Klaxon","強い女性像と夏の疾走"]]},
+    zerobaseone:{title:"花が咲く青春",intro:"出会いから開花、そして輝きへ進む青春の物語だよ",items:[["2023","In Bloom","花が開くデビュー"],["2023","CRUSH (가시)","棘のような鋭さ"],["2024","Feel the POP","軽快なポップの輝き"],["2024","GOOD SO BAD","甘くて危うい魅力"],["2025","BLUE","青い青春の色"]]},
+    ateez:{title:"海賊と次元の物語",intro:"宝物を探す海賊、もう一つの次元、革命の物語がつながるよ",items:[["2018","해적왕 (Pirate King)","海賊としての出発"],["2019","WONDERLAND","冒険の高揚"],["2020","INCEPTION / Answer","夢と答えを探す旅"],["2022","Guerrilla","抑圧への反抗"],["2023","BOUNCY","勢いと遊び心の爆発"]]},
+    nct:{title:"無限拡張と夢",intro:"メンバーとユニットが広がり続ける、無限の可能性の世界だよ",items:[["2016","일곱 번째 감각 (The 7th Sense)","夢の中へ入る始まり"],["2018","Boss / Black on Black","大人数の迫力"],["2020","영웅 (Kick It)","NCT 127の代表的な強さ"],["2021","Sticker","中毒性のある実験"],["2023","Fact Check","自信と余裕の表現"]]},
+    exo:{title:"超能力とX-EXO",intro:"12の超能力を持つメンバーと、もう一人の自分X-EXOの物語だよ",items:[["2012","MAMA","超能力の世界観でデビュー"],["2013","으르렁 (Growl)","狼の群れのような群舞"],["2015","Call Me Baby","爽やかな代表曲"],["2018","Tempo / Love Shot","大人の色気と完成度"],["2019","Obsession","X-EXOとの対決"]]}
+  };
+  function lifeLore(){
+    var tk=curThemeKey();
+    var lore=tk&&LORE[tk];
+    $ ("lifeBody").innerHTML=lifeTitle(oshiName()+" 世界観・ストーリー時系列マップ",lore?lore.title:"")
+      +(lore?"<div class='life-item'><b>"+esc(lore.title)+"</b><br><span class='life-meta'>"+esc(lore.intro)+"</span></div>"
+        +"<div class='fx-tl'>"+lore.items.map(function(it){
+          return "<div class='life-item'><span class='fx-tag'>"+esc(it[0])+"</span><b>"+esc(it[1])+"</b><br><span class='life-meta'>"+esc(it[2])+"</span></div>";
+        }).join("")+"</div>"
+        +"<div class='note'>公式映像・アルバムの流れをもとにした入門マップだよ。細かい考察は人によって違うから、公式の短編やMVも一緒に見てね</div>"
+        :"<div class='music-empty'>この推しの世界観マップはまだないよ</div>");
+  }
+  var MONEY_CATS=["チケット","FC・会員","アルバム・CD","トレカ・グッズ","遠征・交通","ホテル","現場ごはん","その他"];
+  function yen(n){ return "¥"+Number(n||0).toLocaleString("ja-JP"); }
+  function lifeMoney(){
+    var data=loadJSON("krt_money",{goal:50000,saved:0,blur:false,items:[]});
+    if(!data.items) data.items=[];
+    var total=data.items.reduce(function(s,x){ return s+(+x.amount||0); },0);
+    var pct=data.goal?Math.min(100,Math.round((+data.saved||0)/data.goal*100)):0;
+    function amt(n){ return data.blur?"¥●●●●":yen(n); }
+    var byCat=MONEY_CATS.map(function(c){ return [c,data.items.filter(function(x){ return x.cat===c; }).reduce(function(s,x){ return s+(+x.amount||0); },0)]; });
+    var maxCat=Math.max.apply(null,byCat.map(function(x){ return x[1]; }).concat([1]));
+    $ ("lifeBody").innerHTML=lifeTitle("推し活家計簿・積立メーター","カテゴリと目標バーは最初から入れてあるよ。金額はぼかせるよ")
+      +"<div class='life-item'><b>積立メーター</b><span class='fx-left'>"+pct+"%</span>"
+      +"<div class='life-bar' style='margin:10px 0'><i style='width:"+pct+"%'></i></div>"
+      +"<span class='life-meta'>積立 "+amt(data.saved)+" ／ 目標 "+amt(data.goal)+"</span>"
+      +"<div class='fx-row' style='margin-top:10px'><input id='moneyGoal' type='number' inputmode='numeric' value='"+(+data.goal||0)+"' placeholder='目標金額'><input id='moneySaved' type='number' inputmode='numeric' value='"+(+data.saved||0)+"' placeholder='積立済み'></div>"
+      +"<button type='button' class='btn btn-sub' id='moneySaveGoal'>目標を保存</button> "
+      +"<button type='button' class='chip' id='moneyBlur'>金額を"+(data.blur?"表示する":"ぼかす")+"</button></div>"
+      +"<div class='life-item'><b>使った合計 "+amt(total)+"</b>"
+      +byCat.map(function(c){ return "<div style='margin-top:8px'><span class='fx-tag'>"+c[0]+"</span><span class='life-meta'>"+amt(c[1])+"</span><div class='life-bar'><i style='width:"+Math.round(c[1]/maxCat*100)+"%'></i></div></div>"; }).join("")+"</div>"
+      +(data.items.length?data.items.map(function(x,i){ return "<div class='life-item'><span class='fx-tag'>"+esc(x.cat)+"</span><b>"+esc(x.title)+"</b><span class='fx-left'>"+amt(x.amount)+"</span><br><span class='life-meta'>"+esc(x.date||"")+"</span> <button type='button' class='life-del' data-moneydel='"+i+"'>削除</button></div>"; }).join(""):"<div class='music-empty'>まだ記録がないよ。下のテンプレから金額だけ入れて追加してね</div>")
+      +"<div class='oshi-sec-title'>テンプレから追加</div>"
+      +"<div class='fx-chips'>"+[["FC年会費","FC・会員"],["チケット代","チケット"],["アルバム","アルバム・CD"],["トレカ","トレカ・グッズ"],["遠征の交通費","遠征・交通"],["ホテル","ホテル"]].map(function(t,i){ return "<button type='button' class='fx-chip' data-moneytpl='"+i+"'>"+t[0]+"</button>"; }).join("")+"</div>"
+      +"<div class='fx-form'><input id='moneyTitle' type='text' maxlength='60' placeholder='内容（例：FC年会費）'>"
+      +"<div class='fx-row'><select class='fx-sel' id='moneyCat'>"+MONEY_CATS.map(function(c){ return "<option>"+c+"</option>"; }).join("")+"</select>"
+      +"<input id='moneyAmount' type='number' inputmode='numeric' placeholder='金額'></div>"
+      +"<input id='moneyDate' type='date'>"
+      +"<button type='button' class='btn' id='moneyAdd'>家計簿に追加</button></div>";
+    function save(){ saveJSON("krt_money",data); }
+    $("moneySaveGoal").addEventListener("click",function(){ data.goal=+$("moneyGoal").value||0; data.saved=+$("moneySaved").value||0; save(); lifeMoney(); });
+    $("moneyBlur").addEventListener("click",function(){ data.blur=!data.blur; save(); lifeMoney(); });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-moneydel]"),function(b){ b.addEventListener("click",function(){ data.items.splice(+b.getAttribute("data-moneydel"),1); save(); lifeMoney(); }); });
+    var tpls=[["FC年会費","FC・会員"],["チケット代","チケット"],["アルバム","アルバム・CD"],["トレカ","トレカ・グッズ"],["遠征の交通費","遠征・交通"],["ホテル","ホテル"]];
+    Array.prototype.forEach.call(document.querySelectorAll("[data-moneytpl]"),function(b){ b.addEventListener("click",function(){ var t=tpls[+b.getAttribute("data-moneytpl")]; $("moneyTitle").value=t[0]; $("moneyCat").value=t[1]; $("moneyAmount").focus(); }); });
+    $("moneyAdd").addEventListener("click",function(){
+      if(!$("moneyTitle").value.trim()||!$("moneyAmount").value){ alert("内容と金額を入れてね"); return; }
+      data.items.unshift({title:$("moneyTitle").value.trim(),cat:$("moneyCat").value,amount:+$("moneyAmount").value||0,date:$("moneyDate").value});
+      save(); lifeMoney();
+    });
+  }
+  var PACK_TEMPLATES={
+    dome:{label:"ドーム",items:["チケット（電子チケットの画面・充電）","身分証","ペンライト","ペンライト用電池・モバイルバッテリー","双眼鏡","うちわ・ボード（規定サイズ確認）","トレカ・ぬいぐるみ","現金・交通系IC","飲み物・のど飴","薄手の上着（空調対策）","ゴミ袋・ウェットティッシュ","帰りの交通手段の確認"]},
+    arena:{label:"アリーナ",items:["チケット（電子チケットの画面・充電）","身分証","ペンライト","予備電池・モバイルバッテリー","双眼鏡","うちわ・ボード（規定サイズ確認）","トレカ・ぬいぐるみ","現金・交通系IC","飲み物","歩きやすい靴","ウェットティッシュ"]},
+    hall:{label:"ホール・ライブハウス",items:["チケット・身分証","ペンライト","モバイルバッテリー","小さめバッグ（ロッカー確認）","現金・交通系IC","飲み物","歩きやすい靴","耳栓（音が大きい場合）"]},
+    festival:{label:"野外・フェス",items:["チケット・身分証","日焼け止め・帽子","雨具（ポンチョ）","飲み物・塩分タブレット","モバイルバッテリー","タオル","歩きやすい靴・替え靴下","現金・交通系IC","虫よけ","ゴミ袋"]},
+    expedition:{label:"遠征（宿泊あり）",items:["チケット・身分証","新幹線・飛行機の予約確認","ホテル予約確認","ペンライト・予備電池","双眼鏡","うちわ・トレカ・ぬいぐるみ","充電器・モバイルバッテリー","着替え・パジャマ","スキンケア・メイク道具","常備薬","現金・交通系IC","帰りのお土産用エコバッグ"]}
+  };
+  function lifePacking(){
+    var cur=storeGet("krt_pack_cur")||"dome";
+    var tpl=PACK_TEMPLATES[cur]||PACK_TEMPLATES.dome;
+    var state=loadJSON("krt_pack_state",{});
+    var custom=loadJSON("krt_pack_custom",[]);
+    var all=tpl.items.concat(custom);
+    var done=all.filter(function(x){ return state[cur+":"+x]; }).length;
+    var pct=all.length?Math.round(done/all.length*100):0;
+    $ ("lifeBody").innerHTML=lifeTitle("現場持ち物・遠征チェックリスト","会場規模別のテンプレを最初から入れてあるよ")
+      +"<div class='fx-chips'>"+Object.keys(PACK_TEMPLATES).map(function(k){ return "<button type='button' class='fx-chip"+(k===cur?" on":"")+"' data-pack='"+k+"'>"+PACK_TEMPLATES[k].label+"</button>"; }).join("")+"</div>"
+      +"<div class='life-item'><b>準備 "+done+" / "+all.length+"</b><span class='fx-left'>"+pct+"%</span><div class='life-bar' style='margin-top:10px'><i style='width:"+pct+"%'></i></div></div>"
+      +all.map(function(x,i){ return "<div class='life-item'><label class='fx-check'><input type='checkbox' data-packcheck='"+i+"'"+(state[cur+":"+x]?" checked":"")+"> "+esc(x)+"</label></div>"; }).join("")
+      +"<div class='fx-form'><input id='packAddText' type='text' maxlength='60' placeholder='自分の持ち物を追加'>"
+      +"<button type='button' class='btn btn-sub' id='packAdd'>追加</button> "
+      +"<button type='button' class='btn btn-sub' id='packReset'>チェックをリセット</button></div>";
+    Array.prototype.forEach.call(document.querySelectorAll("[data-pack]"),function(b){ b.addEventListener("click",function(){ storeSet("krt_pack_cur",b.getAttribute("data-pack")); lifePacking(); }); });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-packcheck]"),function(c){ c.addEventListener("change",function(){ state[cur+":"+all[+c.getAttribute("data-packcheck")]]=c.checked; saveJSON("krt_pack_state",state); lifePacking(); }); });
+    $("packAdd").addEventListener("click",function(){ if(!$("packAddText").value.trim())return; custom.push($("packAddText").value.trim()); saveJSON("krt_pack_custom",custom); lifePacking(); });
+    $("packReset").addEventListener("click",function(){ all.forEach(function(x){ delete state[cur+":"+x]; }); saveJSON("krt_pack_state",state); lifePacking(); });
+  }
+  var VENUES=[
+    ["東京ドーム","ドーム","水道橋駅・後楽園駅・春日駅から徒歩圏","約5.5万人規模。スタンド上段は双眼鏡があると表情まで見やすい。退場時は水道橋駅が混むので、後楽園・春日方面へ分散すると動きやすい"],
+    ["京セラドーム大阪","ドーム","ドーム前駅・ドーム前千代崎駅すぐ","約5.5万人規模。アリーナ後方・スタンド上段は双眼鏡推奨。終演後は大正駅方面も含めて分散を"],
+    ["バンテリンドーム ナゴヤ","ドーム","ナゴヤドーム前矢田駅すぐ","約5万人規模。駅から近いが終演後は改札が混雑。時間に余裕を持って"],
+    ["みずほPayPayドーム福岡","ドーム","唐人町駅から徒歩約15分","約5万人規模。駅まで歩くので歩きやすい靴で。バスは混雑しやすい"],
+    ["大和ハウス プレミストドーム（札幌ドーム）","ドーム","福住駅から徒歩約10分","約5万人規模。冬は雪と寒さ対策必須。福住駅は終演後かなり混む"],
+    ["ベルーナドーム","ドーム","西武球場前駅すぐ","約3万人規模。半屋外で夏は暑く冬は寒い。気温対策が最重要"],
+    ["さいたまスーパーアリーナ","アリーナ","さいたま新都心駅すぐ","最大約3.7万人規模。スタジアムモードは広いので双眼鏡推奨。駅直結でアクセスは楽"],
+    ["横浜アリーナ","アリーナ","新横浜駅から徒歩約5分","約1.7万人規模。センター・アリーナ・スタンドで見え方が変わる。新幹線利用にも便利"],
+    ["Kアリーナ横浜","アリーナ","横浜駅・新高島駅から徒歩圏","約2万人規模。音響に定評あり。上層レベルは傾斜があるので双眼鏡があると安心"],
+    ["有明アリーナ","アリーナ","新豊洲駅・有明駅・有明テニスの森駅から徒歩圏","約1.5万人規模。駅から少し歩くので時間に余裕を。周辺は風が強い日も"],
+    ["ぴあアリーナMM","アリーナ","みなとみらい駅・桜木町駅から徒歩圏","約1.2万人規模。見やすさに定評あり。横浜観光と合わせやすい"],
+    ["大阪城ホール","アリーナ","大阪城公園駅・森ノ宮駅・京橋駅から徒歩圏","約1.6万人規模。スタンドでも比較的見やすい。公園内を歩くので歩きやすい靴で"],
+    ["幕張メッセ","展示場・アリーナ","海浜幕張駅から徒歩約5分","平らなフロア形式が多い。後方は見えにくい場合があるので、厚底や双眼鏡の検討を。規定は公演ごとに確認"],
+    ["Aichi Sky Expo","展示場","中部国際空港駅すぐ","平らなフロア形式。空港直結で遠征は楽だが、後方は双眼鏡推奨"],
+    ["マリンメッセ福岡","アリーナ","呉服町駅・中洲川端駅から徒歩圏、バスも利用可","約1.5万人規模。博多駅からはバスや徒歩移動の計画を"],
+    ["ワールド記念ホール","アリーナ","市民広場駅すぐ","約8千人規模。比較的コンパクトで見やすい。ポートライナーは終演後混雑"]
+  ];
+  function lifeVenue(){
+    var q=storeGet("krt_venue_q")||"";
+    var rows=VENUES.filter(function(v){ return !q||v.join(" ").indexOf(q)!==-1; });
+    $ ("lifeBody").innerHTML=lifeTitle("会場ごとの見え方・アクセスメモ","主要ドーム・アリーナの実用メモを最初から入れてあるよ")
+      +"<div class='fx-form'><input id='venueQ' type='text' maxlength='40' placeholder='会場名で検索（例：東京ドーム）' value='"+esc(q)+"'></div>"
+      +(rows.length?rows.map(function(v){
+          return "<div class='life-item'><span class='fx-tag'>"+esc(v[1])+"</span><b>"+esc(v[0])+"</b><br><span class='life-meta'>アクセス："+esc(v[2])+"</span><br>"+esc(v[3])+"</div>";
+        }).join(""):"<div class='music-empty'>見つからなかったよ。会場名を短くして検索してね</div>")
+      +"<div class='note'>見え方はステージ構成・座席位置で変わるよ。最終確認は公演の公式案内でしてね</div>";
+    $("venueQ").addEventListener("input",function(){ storeSet("krt_venue_q",$("venueQ").value.trim()); var pos=$("venueQ").selectionStart; lifeVenue(); var el=$("venueQ"); el.focus(); try{ el.setSelectionRange(pos,pos); }catch(e){} });
   }
 
   saveOshi();
