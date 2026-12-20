@@ -284,7 +284,9 @@ const server = http.createServer(async (req, res) => {
     // トレカ/グッズ画像検索（サムネイル+販売/公式ページへのリンク）
     const q = (url.searchParams.get("q") || "").trim().slice(0, 60);
     if (!q || containsPersonalInfo(q)) { json({ results: [] }); return; }
-    const kind = url.searchParams.get("kind") === "member" ? "member" : "goods";
+    const kindParam = url.searchParams.get("kind");
+    // profile=メンバー一覧のソロ宣材 / candid=セルカ・マスター等の非宣材 / member=旧互換(candid扱い)
+    const kind = kindParam === "profile" ? "profile" : (kindParam === "candid" || kindParam === "member") ? "candid" : "goods";
     const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "?").split(",")[0];
     // メンバー写真は1画面で人数分（最大13）引くので緩めに
     if (!boardRate("img:" + ip, 90)) { json({ results: [], error: "rate" }, 429); return; }
@@ -318,14 +320,28 @@ const server = http.createServer(async (req, res) => {
           results.push({ title, link, thumb, img: /^https:\/\//.test(img) ? img : thumb, host, shop });
         } catch {}
       }
-      if (kind === "member") {
-        // 本人のセルカ/マスター写真風を優先。宣材・壁紙・グッズ系は下げる
+      if (kind === "profile") {
+        // メンバー一覧用: ソロ宣材風（コンセプト/ティーザー/プロフィール/公式）を優先。
+        // セルカ・マスター・壁紙・グッズ系は下げる
+        const profileScore = (r) => {
+          const t = r.title.toLowerCase();
+          let s = 0;
+          if (/concept|teaser|profile|official|photoshoot|photo ?shoot|pictorial|season'?s greetings|photo-?folio/.test(t)) s += 30;
+          if (/dbkpop|kprofiles|kpopping|pinterest/.test(r.host)) s += 10;
+          if (/selfie|selca|셀카|fansite|fancam|instagram|mirror|airport|concert|fanart|drawing/.test(t)) s -= 30;
+          if (/wallpaper|photo ?card|trading|slogan|merch|poster|album cover/.test(t)) s -= 25;
+          if (r.shop === 0) s -= 40;
+          return s;
+        };
+        results.sort((a, b) => profileScore(b) - profileScore(a));
+      } else if (kind === "candid") {
+        // 本人のセルカ/マスター/現場写真風を優先。宣材・壁紙・グッズ系は下げる
         const faceScore = (r) => {
           const t = r.title.toLowerCase();
           let s = 0;
-          if (/selfie|selca|셀카|fansite|fancam|instagram|insta|twitter|mirror/.test(t)) s += 30;
+          if (/selfie|selca|셀카|fansite|fancam|instagram|insta|twitter|mirror|airport|concert|weverse|behind|daily|update/.test(t)) s += 30;
           if (/pinterest|koreaboo|allkpop|soompi|idntimes|dbkpop/.test(r.host)) s += 10;
-          if (/wallpaper|profile|teaser|album shoot|concept photo|photo ?card|trading|slogan|merch|poster/.test(t)) s -= 25;
+          if (/wallpaper|profile|teaser|album|concept photo|photo ?card|trading|slogan|merch|poster|fanart|drawing|edit/.test(t)) s -= 25;
           if (r.shop === 0) s -= 40;
           return s;
         };
