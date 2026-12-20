@@ -234,7 +234,7 @@ const server = http.createServer(async (req, res) => {
         if (artistId && canonicalGroup(artist) !== groupKey) score -= 1000000;
         const lt = title.toLowerCase(), la = artist.toLowerCase();
         for (const t of tokens) { if (la === t) score += 50; else if (la.includes(t)) score += 20; if (lt === t) score += 40; else if (lt.includes(t)) score += 15; }
-        return { key, score, item: { trackName: title, artistName: artist, previewUrl: r.preview, artworkUrl100: (r.album && (r.album.cover_medium || r.album.cover)) || "" } };
+        return { key, score, item: { trackName: title, artistName: artist, previewUrl: r.preview, artworkUrl100: (r.album && (r.album.cover_xl || r.album.cover_big || r.album.cover_medium || r.album.cover)) || "" } };
       }).sort((a, b) => b.score - a.score);
       const results = [];
       for (const e of scored) { if (seen.has(e.key)) continue; seen.add(e.key); results.push(e.item); if (results.length >= 30) break; }
@@ -253,10 +253,10 @@ const server = http.createServer(async (req, res) => {
         const memberTerm = memberMap[q] || memberMap[q.replace(/[\s　]/g, "")];
         const term = memberTerm || (known ? ({ bts: "BTS", txt: "TOMORROW X TOGETHER", gidle: "(G)I-DLE", andteam: "&TEAM", zerobaseone: "ZEROBASEONE", boynextdoor: "BOYNEXTDOOR", babymonster: "BABYMONSTER", lesserafim: "LE SSERAFIM", straykids: "Stray Kids", superjunior: "SUPER JUNIOR", redvelvet: "Red Velvet", newjeans: "NewJeans", blackpink: "BLACKPINK", kissoflife: "KISS OF LIFE" }[groupKey] || groupKey.toUpperCase()) : q);
         const knownArtists = {
-          "aespa": { id: 113547672, name: "aespa", picture: "https://cdn-images.dzcdn.net/images/artist/c963d7469a999feb764ad6f16c31dd74/250x250-000000-80-0-0.jpg" },
-          "bts": { id: 6982223, name: "BTS", picture: "https://cdn-images.dzcdn.net/images/artist/b5c64fa8216ca158e52b4d88bd9388ff/250x250-000000-80-0-0.jpg" },
-          "seventeen": { id: 240582, name: "SEVENTEEN", picture: "https://cdn-images.dzcdn.net/images/artist/f24702900c1454ea23c573a3eed5b149/250x250-000000-80-0-0.jpg" },
-          "jungkook": { id: 9172904, name: "Jungkook", picture: "https://cdn-images.dzcdn.net/images/artist/7e8a65d06b7c0293ff33f44e34a8b7e6/250x250-000000-80-0-0.jpg" }
+          "aespa": { id: 113547672, name: "aespa", picture: "https://cdn-images.dzcdn.net/images/artist/c963d7469a999feb764ad6f16c31dd74/1000x1000-000000-80-0-0.jpg" },
+          "bts": { id: 6982223, name: "BTS", picture: "https://cdn-images.dzcdn.net/images/artist/b5c64fa8216ca158e52b4d88bd9388ff/1000x1000-000000-80-0-0.jpg" },
+          "seventeen": { id: 240582, name: "SEVENTEEN", picture: "https://cdn-images.dzcdn.net/images/artist/f24702900c1454ea23c573a3eed5b149/1000x1000-000000-80-0-0.jpg" },
+          "jungkook": { id: 9172904, name: "Jungkook", picture: "https://cdn-images.dzcdn.net/images/artist/7e8a65d06b7c0293ff33f44e34a8b7e6/1000x1000-000000-80-0-0.jpg" }
         };
         const knownHit = knownArtists[term.toLowerCase()];
         if (knownHit) { json({ results: [knownHit] }); return; }
@@ -264,7 +264,7 @@ const server = http.createServer(async (req, res) => {
         if (!res.ok) res = await dzFetch("https://api.deezer.com/search/artist?q=" + encodeURIComponent(term) + "&limit=10");
         if (!res.ok) { json({ results: [] }, 502); return; }
         const data = await res.json();
-        json({ results: (data.data || []).map((a) => ({ id: a.id, name: a.name || "", picture: a.picture_medium || "" })) });
+        json({ results: (data.data || []).map((a) => ({ id: a.id, name: a.name || "", picture: a.picture_xl || a.picture_big || a.picture_medium || "" })) });
         return;
       }
       const id = url.searchParams.get("id") || "";
@@ -273,8 +273,8 @@ const server = http.createServer(async (req, res) => {
       const alb = albRes.ok ? await albRes.json() : { data: [] };
       const top = topRes.ok ? await topRes.json() : { data: [] };
       const seen = new Set(); const albums = [];
-      for (const a of (alb.data || [])) { const key = String(a.title || "").toLowerCase(); if (seen.has(key)) continue; seen.add(key); albums.push({ id: a.id, title: a.title || "", date: a.release_date || "", cover: a.cover_medium || "" }); if (albums.length >= 18) break; }
-      json({ albums, tracks: (top.data || []).filter((r) => r.preview).map((r) => ({ trackName: r.title || "", artistName: (r.artist && r.artist.name) || "", previewUrl: r.preview, artworkUrl100: (r.album && r.album.cover_medium) || "" })) });
+      for (const a of (alb.data || [])) { const key = String(a.title || "").toLowerCase(); if (seen.has(key)) continue; seen.add(key); albums.push({ id: a.id, title: a.title || "", date: a.release_date || "", cover: a.cover_xl || a.cover_big || a.cover_medium || "" }); if (albums.length >= 18) break; }
+      json({ albums, tracks: (top.data || []).filter((r) => r.preview).map((r) => ({ trackName: r.title || "", artistName: (r.artist && r.artist.name) || "", previewUrl: r.preview, artworkUrl100: (r.album && (r.album.cover_xl || r.album.cover_big || r.album.cover_medium)) || "" })) });
     } catch { json({ results: [], albums: [], tracks: [] }, 502); }
     return;
   }
