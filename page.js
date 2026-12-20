@@ -910,6 +910,21 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     .pc-btns button{font-size:10px;padding:6px 0}
   }
 
+  /* 自分のトレカ登録（撮影/写真選択） */
+  .mypc-form{display:grid;gap:8px;margin-top:10px;min-width:0;max-width:100%}
+  .mypc-filebtns{display:flex;gap:8px;min-width:0}
+  .mypc-filebtn{flex:1 1 0;min-width:0;margin:0;text-align:center;background:#fff;border:1.5px dashed var(--t-accent-soft,#f9a8d4);
+    color:var(--t-accent,#db2777);border-radius:999px;padding:13px 4px;font-size:13.5px;font-weight:900;cursor:pointer;letter-spacing:0}
+  .mypc-filebtn:active{transform:scale(.985)}
+  .mypc-preview{display:none;width:132px;max-width:60%;aspect-ratio:55/85;object-fit:cover;object-position:50% 15%;
+    border-radius:12px;margin:2px auto;box-shadow:0 10px 24px rgba(60,30,90,.22);transform:rotate(-2deg);background:#faf5ff}
+  .mypc-preview.on{display:block}
+  .mypc-status{display:flex;gap:6px;margin:2px 0}
+  .mypc-status .fx-chip{flex:1 1 0;min-width:0;text-align:center;transform:none}
+  .mypc-del{width:100%;border:none;background:#fdf2f8;color:#db2777;border-radius:999px;padding:6px 0;
+    font-size:10.5px;font-weight:900;cursor:pointer;margin-top:6px}
+  .mypc-state{display:block;text-align:center;font-size:10.5px;font-weight:900;margin-top:6px}
+
 
   /* ===== 新機能（カムバ/締切/所持/参戦/推し歴/掛け声/シェア/下書き） ===== */
   .intro-grid{grid-template-columns:1fr}
@@ -1171,7 +1186,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
 (function(){
   "use strict";
   function storeGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
-  function storeSet(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
+  function storeSet(k,v){ try { localStorage.setItem(k,v); return true; } catch(e){ return false; } }
   var audio = new Audio();
   audio.preload = "none";
   var playingKey = "";
@@ -2711,6 +2726,123 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     });
   }
 
+  // 自分のトレカ登録（撮影/写真選択→縮小してlocalStorage保存）
+  function pcUploadHTML(prefix,items){
+    var mine=items.map(function(g,i){ return {g:g,i:i}; }).filter(function(x){ return x.g.mine; });
+    var states={have:["所持","#22c55e"],want:["求め","#ec4899"],give:["譲り","#3b82f6"]};
+    function st(g){ return states[g.status]?g.status:(g.done?"have":"want"); }
+    return "<div class='oshi-sec-title' style='margin-top:18px'>自分のトレカを登録 ✦</div>"
+      +"<div class='life-meta'>自分のトレカを撮るか、写真を選んで登録できるよ。写真は縮小してこの端末だけに保存されます</div>"
+      +"<div class='mypc-form'>"
+      +"<img class='mypc-preview' id='"+prefix+"MyPreview' alt=''>"
+      +"<div class='mypc-filebtns'>"
+      +"<label class='mypc-filebtn' for='"+prefix+"MyCamera'>カメラで撮る</label>"
+      +"<label class='mypc-filebtn' for='"+prefix+"MyPhoto'>写真を選ぶ</label>"
+      +"</div>"
+      +"<input type='file' id='"+prefix+"MyCamera' accept='image/*' capture='environment' hidden>"
+      +"<input type='file' id='"+prefix+"MyPhoto' accept='image/*' multiple hidden>"
+      +"<div class='life-meta' id='"+prefix+"MyNote' style='text-align:center'></div>"
+      +"<input id='"+prefix+"MyName' type='text' maxlength='60' placeholder='名前（例：グク）'>"
+      +"<input id='"+prefix+"MySeries' type='text' maxlength='40' placeholder='シリーズ（例：GOLDEN / シーグリ2026）'>"
+      +"<div class='mypc-status' id='"+prefix+"MyStatus'>"
+      +[["have","所持"],["want","求め"],["give","譲り"]].map(function(x){
+          return "<button type='button' class='fx-chip"+(x[0]==="have"?" on":"")+"' data-mypc-status='"+x[0]+"'>"+x[1]+"</button>";
+        }).join("")
+      +"</div>"
+      +"<button type='button' class='btn' id='"+prefix+"MyAdd' disabled>このトレカを登録する</button>"
+      +"</div>"
+      +(mine.length
+        ? "<div class='oshi-sec-title' style='margin-top:18px'>マイ図鑑 ✦</div><div class='pc-grid'>"
+          +mine.map(function(x){
+              var g=x.g,cur=states[st(g)];
+              return "<div class='pc-hit'>"
+                +(g.image?"<img src='"+esc(g.image)+"' alt=''>":"")
+                +(g.series?"<span class='pc-series'>"+esc(g.series)+"</span>":"")
+                +"<b>"+esc(g.name)+"</b>"
+                +"<span class='mypc-state' style='color:"+cur[1]+"'>"+cur[0]+"</span>"
+                +"<button type='button' class='mypc-del' data-mypc-del='"+x.i+"'>削除</button></div>";
+            }).join("")
+          +"</div>"
+        : "");
+  }
+  function shrinkPhoto(file){
+    return new Promise(function(resolve,reject){
+      function draw(src,w,h){
+        var max=640,scale=Math.min(1,max/Math.max(w,h));
+        var cw=Math.max(1,Math.round(w*scale)),ch=Math.max(1,Math.round(h*scale));
+        var quality=0.82,data="";
+        for(var t=0;t<4;t++){
+          var cv=document.createElement("canvas"); cv.width=cw; cv.height=ch;
+          cv.getContext("2d").drawImage(src,0,0,cw,ch);
+          data=cv.toDataURL("image/jpeg",quality);
+          if(data.length<=260000) break;
+          quality-=0.14; cw=Math.round(cw*0.8); ch=Math.round(ch*0.8);
+        }
+        resolve(data);
+      }
+      if(window.createImageBitmap){
+        createImageBitmap(file,{imageOrientation:"from-image"}).then(function(bmp){
+          draw(bmp,bmp.width,bmp.height); if(bmp.close) bmp.close();
+        }).catch(function(){ viaImg(); });
+      } else viaImg();
+      function viaImg(){
+        var url=URL.createObjectURL(file),im=new Image();
+        im.onload=function(){ draw(im,im.naturalWidth,im.naturalHeight); URL.revokeObjectURL(url); };
+        im.onerror=function(){ URL.revokeObjectURL(url); reject(new Error("load")); };
+        im.src=url;
+      }
+    });
+  }
+  function bindPcUpload(prefix,items,save,rerender){
+    var pending=[],status="have";
+    var addBtn=$(prefix+"MyAdd"),note=$(prefix+"MyNote"),preview=$(prefix+"MyPreview");
+    Array.prototype.forEach.call(document.querySelectorAll("#"+prefix+"MyStatus [data-mypc-status]"),function(b){
+      b.addEventListener("click",function(){
+        status=b.getAttribute("data-mypc-status");
+        Array.prototype.forEach.call(document.querySelectorAll("#"+prefix+"MyStatus [data-mypc-status]"),function(x){
+          x.classList.toggle("on",x===b);
+        });
+      });
+    });
+    function onFiles(input){
+      var files=Array.prototype.slice.call(input.files||[]).filter(function(f){ return f.type.indexOf("image/")===0; });
+      input.value="";
+      if(!files.length) return;
+      note.textContent="写真を読み込んでるよ…"; addBtn.disabled=true;
+      Promise.all(files.map(shrinkPhoto)).then(function(datas){
+        pending=datas;
+        preview.src=datas[0]; preview.classList.add("on");
+        note.textContent=datas.length>1?datas.length+"枚選んだよ。まとめて登録できるよ":"この写真で登録するよ";
+        addBtn.disabled=false;
+      }).catch(function(){
+        pending=[]; note.textContent="写真を読み込めなかったよ。別の写真で試してね";
+      });
+    }
+    $(prefix+"MyCamera").addEventListener("change",function(){ onFiles(this); });
+    $(prefix+"MyPhoto").addEventListener("change",function(){ onFiles(this); });
+    addBtn.addEventListener("click",function(){
+      if(!pending.length) return;
+      var name=$(prefix+"MyName").value.trim()||(oshiName()+" トレカ");
+      var series=$(prefix+"MySeries").value.trim();
+      var before=items.length;
+      pending.forEach(function(data,i){
+        items.push({name:pending.length>1?name+" "+(i+1):name,series:series,image:data,
+          status:status,done:status==="have",mine:true,createdAt:Date.now()});
+      });
+      if(save()===false){
+        items.length=before;
+        alert("保存できる容量がいっぱいみたい。マイ図鑑の古いトレカを削除してから、もう一回登録してね");
+        return;
+      }
+      rerender();
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-mypc-del]"),function(b){
+      b.addEventListener("click",function(){
+        items.splice(+b.getAttribute("data-mypc-del"),1); save(); rerender();
+      });
+    });
+  }
+
   // 7. 欲しいものリスト
   function lifeGoods(){
     var items=[]; try{ items=JSON.parse(storeGet("krt_goods")||"[]"); }catch(e){}
@@ -2718,6 +2850,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     var defQ = main ? main.name : "";
     $("lifeBody").innerHTML=lifeTitle("グッズ欲しいものリスト","トレカ図鑑からタップで追加。この端末に保存されます")
       +pcSearchHTML("goods",defQ)
+      +pcUploadHTML("goods",items)
       +"<div class='oshi-sec-title' style='margin-top:18px'>欲しいもの</div>"
       +(items.length ? items.map(function(g,i){
           var img = g.image ? "<img class='goods-thumb' src='"+esc(g.image)+"' alt=''>" : "";
@@ -2730,11 +2863,12 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         }).join("") : "<div class='music-empty'>まだないよ。上の検索から追加してね</div>")
       +"<div class='life-row'><input id='goodsName' type='text' maxlength='60' placeholder='手入力でも追加できるよ'></div>"
       +"<button type='button' class='btn btn-sub' id='goodsAdd'>手入力で追加</button>";
-    function save(){ storeSet("krt_goods",JSON.stringify(items)); }
+    function save(){ return storeSet("krt_goods",JSON.stringify(items)); }
     $("goodsAdd").addEventListener("click",function(){ if(!$("goodsName").value.trim())return; items.push({name:$("goodsName").value.trim(),done:false}); save(); lifeGoods(); });
     Array.prototype.forEach.call(document.querySelectorAll("[data-gdone]"),function(c){ c.addEventListener("change",function(){ items[+c.getAttribute("data-gdone")].done=c.checked; save(); lifeGoods(); }); });
     Array.prototype.forEach.call(document.querySelectorAll("[data-gdel]"),function(b){ b.addEventListener("click",function(){ items.splice(+b.getAttribute("data-gdel"),1); save(); lifeGoods(); }); });
     bindPcSearch("goods",items,save,lifeGoods);
+    bindPcUpload("goods",items,save,lifeGoods);
   }
 
   // 8. 投票ランキング
@@ -2812,7 +2946,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
 
   // ===== 新機能共通 =====
   function loadJSON(k,def){ try{ var v=JSON.parse(storeGet(k)||"null"); return v==null?def:v; }catch(e){ return def; } }
-  function saveJSON(k,v){ storeSet(k,JSON.stringify(v)); }
+  function saveJSON(k,v){ return storeSet(k,JSON.stringify(v)); }
   function oshiName(){ var m=selectedOshi(); return m?m.name:"推し"; }
   function memberNames(){ var m=selectedOshi(); if(!m) return []; var tk=themeKeyOf(m); return (tk&&MEMBERS[tk])||[]; }
   function themeKeyOf(m){ try{ return themeFor(m.name); }catch(e){ return ""; } }
@@ -2940,9 +3074,10 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
             +"<button type='button' class='life-del' data-coldel='"+x.i+"'>削除</button></div>";
         }).join(""):"<div class='music-empty'>ここはまだ空っぽ。下で画像検索して追加してね</div>")
       +pcSearchHTML("col",oshiName())
+      +pcUploadHTML("col",items)
       +"<div class='fx-form'><div class='life-row'><input id='colName' type='text' maxlength='60' placeholder='手入力でも追加できるよ'></div>"
       +"<button type='button' class='btn btn-sub' id='colAdd'>手入力で追加</button></div>";
-    function save(){ saveJSON("krt_goods",items); }
+    function save(){ return saveJSON("krt_goods",items); }
     Array.prototype.forEach.call(document.querySelectorAll("[data-colfilter]"),function(b){ b.addEventListener("click",function(){ storeSet("krt_col_filter",b.getAttribute("data-colfilter")); lifeCollection(); }); });
     Array.prototype.forEach.call(document.querySelectorAll("[data-colst]"),function(b){ b.addEventListener("click",function(){
       var g=items[+b.getAttribute("data-colst")];
@@ -2953,6 +3088,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     Array.prototype.forEach.call(document.querySelectorAll("[data-coldel]"),function(b){ b.addEventListener("click",function(){ items.splice(+b.getAttribute("data-coldel"),1); save(); lifeCollection(); }); });
     $("colAdd").addEventListener("click",function(){ if(!$("colName").value.trim())return; items.push({name:$("colName").value.trim(),status:"want",done:false}); save(); lifeCollection(); });
     bindPcSearch("col",items,save,lifeCollection);
+    bindPcUpload("col",items,save,lifeCollection);
   }
 
   // 15. 現場参戦ログ
