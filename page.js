@@ -936,6 +936,16 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
   textarea.fx-ta{width:100%;box-sizing:border-box;border:1.5px solid #f3e8ff;border-radius:14px;padding:11px;font:inherit;font-size:13px;min-height:88px;background:#fff}
   select.fx-sel{border:1.5px solid #f3e8ff;border-radius:12px;padding:10px;font:inherit;font-size:13px;background:#fff;width:100%}
   #shareCanvas{width:100%;border-radius:18px;border:4px solid #fff;box-shadow:0 14px 30px rgba(0,0,0,.18);transform:rotate(-1deg)}
+
+  /* 顔見切れ防止（メンバー紹介の公式写真は現状維持・対象外）:
+     顔が上寄りの写真でも頭が切れないよう表示位置を上寄せにし、
+     縦長すぎる枠を少し緩めて顔が枠内に収まる比率にする */
+  .avatar,.arch .ph img,.photo-strip img,.idcard img,.oshi-hero img,.oshi-sw img{object-position:50% 12% !important}
+  .collage .big-photo img{object-position:50% 16% !important;max-height:340px !important;background:linear-gradient(160deg,#fde7f1,#e8e4f5)}
+  .cover-img{background-position:50% 18% !important}
+  .photo-strip img{height:168px !important;background:linear-gradient(160deg,#fde7f1,#e8e4f5)}
+  .arch-grid{grid-auto-rows:128px !important}
+  .arch .ph img{background:linear-gradient(160deg,#fde7f1,#e8e4f5)}
 </style>
 </head>
 <body>
@@ -1993,8 +2003,22 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     var archImgs = document.querySelectorAll("[data-arch-img]");
     var stripImgs = document.querySelectorAll("[data-strip-img]");
     var placeholder = main ? hiRes(main.picture) : "";
-    Array.prototype.forEach.call(archImgs, function(el){ if(placeholder) el.src = placeholder; else el.removeAttribute("src"); });
-    Array.prototype.forEach.call(stripImgs, function(el){ if(placeholder) el.src = placeholder; else el.removeAttribute("src"); });
+    // 顔収まり優先: 枠と写真の比率が大きく違うときは contain で全体を見せ、
+    // 近いときは cover で顔のある上側を残す（メンバー紹介写真には適用しない）
+    var fitFace = function(el){
+      if(!el.naturalWidth || !el.naturalHeight || !el.clientWidth || !el.clientHeight) return;
+      var ir = el.naturalWidth / el.naturalHeight;
+      var sr = el.clientWidth / el.clientHeight;
+      if(ir > sr * 1.4 || ir < sr * 0.5){
+        el.style.objectFit = "contain";
+        el.style.objectPosition = "50% 50%";
+      } else {
+        el.style.objectFit = "cover";
+        el.style.objectPosition = el.id === "collageImg" ? "50% 16%" : "50% 12%";
+      }
+    };
+    Array.prototype.forEach.call(archImgs, function(el){ el.onload = function(){ fitFace(el); }; if(placeholder) el.src = placeholder; else el.removeAttribute("src"); });
+    Array.prototype.forEach.call(stripImgs, function(el){ el.onload = function(){ fitFace(el); }; if(placeholder) el.src = placeholder; else el.removeAttribute("src"); });
     if(main){
       var candidSeq = (window.__candidSeq = (window.__candidSeq || 0) + 1);
       var normKey = function(x){ return String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, ""); };
@@ -2018,15 +2042,20 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
           keys.forEach(function(k){ if(window.__imgUsed) window.__imgUsed[k] = 1; });
           fresh.push(pic);
         });
-        // 配置順: コラージュ=メンバー、ストリップ1・2枚目=メンバー、3枚目=グループ固定。
-        // 以降は程よく混合（全体でグループ約4割・メンバー約6割）
+        // 配置順: 1枚目（コラージュ大写真）=グループ全員写真、ストリップ1・2枚目=メンバー、
+        // ストリップ3枚目=グループ固定。以降は程よく混合（全体でグループ約4割・メンバー約6割）
         var gQueue = fresh.filter(function(pic){ return pic.g; });
         var mQueue = fresh.filter(function(pic){ return !pic.g; });
         var queue = [];
-        var pattern = [0,0,0,1,0,1,1];
+        var pattern = [1,0,0,1,0,1,0];
         while(gQueue.length || mQueue.length){
           var wantG = pattern[queue.length % pattern.length] === 1;
           if(wantG && gQueue.length) queue.push(gQueue.shift());
+          else if(wantG && queue.length === 0){
+            // 1枚目はグループ写真が無ければメンバー写真で埋めず、
+            // アーティスト写真（グループ）のプレースホルダーのままにする
+            queue.push(null);
+          }
           else if(!wantG && mQueue.length) queue.push(mQueue.shift());
           else if(gQueue.length) queue.push(gQueue.shift());
           else queue.push(mQueue.shift());
@@ -2034,7 +2063,12 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         var setEl = function(el){
           if(!el) return;
           var pic = queue.shift();
-          if(!pic){ sparePics = queue; return; }
+          if(!pic){
+            // 1枚目などグループ写真が無い枠はプレースホルダー（アーティスト写真）のまま
+            if(placeholder && el.src !== placeholder){ el.onload = function(){ fitFace(el); }; el.src = placeholder; }
+            sparePics = queue; return;
+          }
+          el.onload = function(){ fitFace(el); };
           var triedThumb = false;
           el.onerror = function(){
             if(pic.t && !triedThumb && el.src !== thumbHi2(pic.t)){
@@ -2063,7 +2097,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
           pre.src = coverPic.i;
         }
       };
-      var candidCacheKey = (themeKey === "bts" ? "krt_candid10_btsreselect_" : "krt_candid9_") + (themeKey || normKey(main.name));
+      var candidCacheKey = "krt_candid11_groupfirst_" + (themeKey || normKey(main.name));
       var cachedCandid = null;
       try { cachedCandid = JSON.parse(storeGet(candidCacheKey) || "null"); } catch(e){}
       var candidFresh = false;
@@ -2098,7 +2132,14 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
           if(memberHits === 1) score += 30;
           else if(memberHits === 2) score += 10;
           else if(memberHits >= 3) score += 15;
-          if(/group photo|group selfie|all members|ot7|full group|group/.test(title)) score += 15;
+          if(/group photo|group selfie|all members|ot7|full group|members together/.test(title)) score += 40;
+          else if(/group/.test(title)) score += 15;
+          // グループ全員写真は枠に収まりやすい正方形〜縦寄りを優先、横長すぎるものは下げる
+          if((memberHits >= 3 || /group photo|group selfie|all members|ot7|full group/.test(title)) && r.w && r.h){
+            var gr = r.w / r.h;
+            if(gr >= 0.65 && gr <= 1.45) score += 28;
+            else if(gr > 1.9) score -= 30;
+          }
           if(/selfie|selca|mirror/.test(title)) score += 35;
           if(/fansite|fancam|stage|concert|music bank|inkigayo|showcase/.test(title)) score += 30;
           if(/pretty|aesthetic|cute|beautiful|visual|icon|pfp/.test(title)) score += 20;
@@ -2123,11 +2164,11 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         var queries = [];
         var isBts = themeKey === "bts";
         var groupQueries = isBts
-          ? [cGroup + " 2025 group selfie pretty close up", cGroup + " 2026 group photo aesthetic portrait",
+          ? [cGroup + " all 7 members group photo selfie", cGroup + " 2025 group selfie pretty close up", cGroup + " 2026 group photo aesthetic portrait",
              cGroup + " 2024 all members selfie smile", cGroup + " 2025 pretty selfie close up", cGroup + " 2025 fansite stage close up",
              cGroup + " 2024 aesthetic selfie portrait", cGroup + " 2025 concert pretty close up", cGroup + " 2026 instagram selfie",
              cGroup + " 2025 weverse selfie", cGroup + " group mirror selfie close up"]
-          : [cGroup + " group selfie pretty", cGroup + " group photo aesthetic",
+          : [cGroup + " all members group photo selfie", cGroup + " group selfie pretty", cGroup + " group photo aesthetic",
              cGroup + " all members selfie", cGroup + " pretty selfie", cGroup + " fansite stage",
              cGroup + " aesthetic selfie", cGroup + " concert pretty", cGroup + " instagram selfie",
              cGroup + " weverse selfie", cGroup + " group mirror selfie"];
@@ -2145,11 +2186,12 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
             if(!r.img && !r.thumb) return;
             var s = candidScore(r);
             if(member) s += 10;
-            // グループ写真判定: グループ検索由来、またはタイトルに複数メンバー/グループ語
+            // グループ全員写真判定: 検索由来だけでは判定しない（ソロ写真の混入防止）。
+            // タイトルに複数メンバー名、または全員/グループを明示する語があるものだけ
             var tLow = String(r.title || "").toLowerCase();
             var hits = 0;
             cMembers.forEach(function(mn){ if(tLow.indexOf(String(mn).toLowerCase()) !== -1) hits++; });
-            var isGroup = !member || hits >= 3 || /group|all members|ot7|full group/.test(tLow);
+            var isGroup = hits >= 3 || /group photo|group selfie|all members|all 7|ot7|full group|members together|group picture/.test(tLow);
             if(s > -999) collected.push({ s:s, i:r.img || thumbHi2(r.thumb), t:r.thumb || "", k:r.title || "", m:isGroup ? "" : (member || ""), g:isGroup ? 1 : 0 });
           });
         };
@@ -2182,9 +2224,9 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
             });
           }
           memberPool = memberPool.concat(memberLoose);
-          // 配置パターン M,M,M,G,M,G,G（ストリップ3枚目=グループ固定）
+          // 配置パターン G,M,M,G,M,G,M（1枚目=グループ全員、ストリップ3枚目=グループ固定）
           var pics = [], gi = 0, mi = 0;
-          var pattern = [0,0,0,1,0,1,1];
+          var pattern = [1,0,0,1,0,1,0];
           var nextFrom = function(pool, idxRef){
             while(idxRef.v < pool.length){
               var pic = pool[idxRef.v++];
