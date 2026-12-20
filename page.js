@@ -415,6 +415,107 @@ a{color:#ec4899}
   body[data-theme="blackpink"] .avatar,body[data-theme="straykids"] .avatar{border-radius:22px}
   body[data-theme="blackpink"] .collage .big-photo img,body[data-theme="straykids"] .collage .big-photo img{border-radius:14px}
 
+
+  /* ===== 型破り再構成: テーマごとに構造そのものを変える ===== */
+  .wrap{display:flex;flex-direction:column}
+  .wrap>.topbar{order:1}.wrap>.gradbar{order:2}.wrap>.cover{order:3}
+  .wrap>.poster-title{order:4}.wrap>.poster-sub{order:5}.wrap>.home-tabs{order:6}
+  .wrap>section{order:7}.wrap>footer{order:8}
+  .oshi-sw.sel img{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--t-accent,#f472b6);transform:scale(1.08)}
+  .oshi-sw.sel{color:var(--t-accent,#db2777);font-weight:900}
+
+  /* ---- BTS: 参考画像コラージュ（ブロブ/切り抜き大写真/about me/丸バッジ） ---- */
+  body[data-theme="bts"] .wrap{padding:0 10px 56px}
+  body[data-theme="bts"] .poster-title{order:2;text-align:left;margin:10px 0 -18px -4px;font-size:clamp(56px,17vw,92px);
+    transform:rotate(-4deg);color:#8b5cf6;-webkit-text-stroke:2.5px #fff;
+    text-shadow:5px 5px 0 #f9a8d4,10px 10px 0 rgba(91,33,182,.35);z-index:10}
+  body[data-theme="bts"] .gradbar{order:3;margin:22px -16px 0;transform:rotate(1.4deg);border-radius:999px 18px 999px 18px}
+  body[data-theme="bts"] .cover{order:4;margin-top:26px;border-radius:52px 30px 58px 34px;transform:rotate(-1deg)}
+  body[data-theme="bts"] .cover-img{height:340px;border-radius:52px 30px 70px 24px;transform:scale(1.05) rotate(.8deg)}
+  body[data-theme="bts"] .avatar{width:148px;height:148px;border-radius:46% 54% 52% 48%/42% 46% 54% 58%;transform:rotate(-6deg);margin-left:-16px}
+  body[data-theme="bts"] .prof-row{margin-top:-84px}
+  body[data-theme="bts"] .prof-name{font-family:Georgia,serif;font-style:italic;font-size:27px;transform:rotate(-2deg);padding:4px 16px}
+  body[data-theme="bts"] .poster-sub{order:5;align-self:flex-end;transform:rotate(2deg);margin-top:14px}
+  body[data-theme="bts"] .home-tabs{transform:rotate(-1deg);border-radius:999px;margin:16px 6px 0}
+  body[data-theme="bts"] .home-tab{border-radius:999px}
+  body[data-theme="bts"] .collage{display:grid;grid-template-columns:1.08fr .92fr;gap:8px;
+    grid-template-areas:"photo about" "photo badges" "members members" "strip strip";margin-top:34px}
+  body[data-theme="bts"] .collage .big-photo{grid-area:photo;width:112%;margin-left:-10%;transform:rotate(-3deg);align-self:start}
+  body[data-theme="bts"] .collage .big-photo img{height:380px;border-radius:48% 52% 55% 45%/36% 40% 60% 64%;border-width:8px}
+  body[data-theme="bts"] .collage .about-card{grid-area:about;width:112%;margin:34px 0 0 -14%;transform:rotate(2.4deg);border-radius:34px 20px 38px 22px;align-self:start}
+  body[data-theme="bts"] .collage .about-card h3{font-size:32px}
+  body[data-theme="bts"] .collage .badges{grid-area:badges;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 0 6px}
+  body[data-theme="bts"] .collage .badge{width:78px;height:78px}
+  body[data-theme="bts"] .collage .badge:nth-child(3){grid-column:span 2;justify-self:center;margin-top:-6px}
+  body[data-theme="bts"] .collage .members{grid-area:members;margin:-8px -4px 0 18px;transform:rotate(1deg);border-radius:36px 22px 40px 24px}
+  body[data-theme="bts"] .member img{width:68px;height:68px}
+  body[data-theme="bts"] .photo-strip{grid-area:strip;grid-template-columns:1.25fr .85fr 1fr;margin-top:22px}
+  body[data-theme="bts"] .photo-strip img{height:190px;border-radius:30px 18px 34px 20px}
+  body[data-theme="bts"] #introSheet{width:104%;margin-left:-3%;transform:rotate(-1.1deg);border-radius:42px 26px 46px 28px}
+  body[data-theme="bts"] #archSheet{width:102%;margin-left:1%;transform:rotate(.8deg);border-radius:28px 44px 30px 48px}
+  body[data-theme="bts"] .arch-grid{grid-template-columns:1fr 1fr;grid-auto-rows:158px;gap:14px}
+  body[data-theme="bts"] .arch.wide{grid-column:span 2}
+  body[data-theme="bts"] .arch .ph{border-radius:30px 18px 34px 20px}
+  body[data-theme="bts"] .sticker{border-radius:999px 14px 999px 14px}
+
+  /* ---- aespa: 斜め/メタリック/グリッド、配置も逆転 ---- */
+  body[data-theme="aespa"] .wrap{padding:0 8px 56px}
+  body[data-theme="aespa"] .gradbar{order:1;margin:0 -14px;transform:skewX(-8deg) rotate(-.6deg);border-radius:0;border:0;
+    background:linear-gradient(100deg,#0f172a,#6366f1 52%,#22d3ee);padding:18px 22px}
+  body[data-theme="aespa"] .gradbar .gb-title{font-family:ui-monospace,Menlo,monospace;letter-spacing:.3em}
+  body[data-theme="aespa"] .topbar{order:2;font-family:ui-monospace,Menlo,monospace}
+  body[data-theme="aespa"] .cover{order:3;margin:8px -14px 0;transform:none;border-radius:0;background:#0b0b1e}
+  body[data-theme="aespa"] .cover:before{display:none}
+  body[data-theme="aespa"] .cover-img{height:390px;border-radius:0;transform:none;clip-path:polygon(0 0,100% 5%,96% 100%,0 94%)}
+  body[data-theme="aespa"] .cover-body{background:#0b0b1e;color:#e0e7ff;padding:0 20px 20px}
+  body[data-theme="aespa"] .avatar{width:118px;height:118px;border-radius:14px;transform:rotate(4deg);border:3px solid #67e8f9;margin-left:0}
+  body[data-theme="aespa"] .prof-name{background:transparent;box-shadow:none;color:#fff;font-family:ui-monospace,Menlo,monospace;
+    text-transform:uppercase;letter-spacing:.14em;font-size:26px;transform:none;padding:0}
+  body[data-theme="aespa"] .prof-sub{color:#a5b4fc;font-family:ui-monospace,Menlo,monospace}
+  body[data-theme="aespa"] .poster-title{order:5;text-align:right;margin:6px -4px 0 0;font-size:clamp(52px,16vw,86px);
+    transform:rotate(2deg);-webkit-text-stroke:2px #67e8f9;color:#e0e7ff;
+    text-shadow:5px 5px 0 #6366f1,10px 10px 0 rgba(6,182,212,.55);font-family:ui-monospace,Menlo,monospace}
+  body[data-theme="aespa"] .poster-sub{order:6;align-self:flex-start;background:#111;color:#67e8f9;border-radius:4px;
+    font-family:ui-monospace,Menlo,monospace;font-style:normal;transform:rotate(-1.5deg)}
+  body[data-theme="aespa"] .home-tabs{order:4;position:sticky;top:8px;z-index:30;border-radius:6px;transform:none;
+    background:rgba(11,11,30,.92);border:1px solid #6366f1;margin-top:14px}
+  body[data-theme="aespa"] .home-tab{border-radius:4px;color:#a5b4fc;font-family:ui-monospace,Menlo,monospace}
+  body[data-theme="aespa"] .home-tab.on{background:linear-gradient(90deg,#6366f1,#06b6d4);color:#fff}
+  body[data-theme="aespa"] .blob{display:none}
+  body[data-theme="aespa"] .collage{display:grid;grid-template-columns:.92fr 1.08fr;gap:10px;
+    grid-template-areas:"about photo" "badges photo" "strip strip" "members members";margin-top:30px}
+  body[data-theme="aespa"] .collage .big-photo{grid-area:photo;width:108%;margin-left:0;transform:rotate(1.6deg);align-self:start}
+  body[data-theme="aespa"] .collage .big-photo img{height:360px;border-radius:4px;clip-path:polygon(6% 0,100% 4%,94% 100%,0 96%);border:3px solid #67e8f9}
+  body[data-theme="aespa"] .collage .about-card{grid-area:about;width:116%;margin:8px 0 0 -4%;transform:rotate(-2deg);border-radius:4px;
+    clip-path:polygon(0 0,100% 3%,97% 100%,2% 97%);align-self:start}
+  body[data-theme="aespa"] .collage .badges{grid-area:badges;margin:20px 0 0 12px;gap:16px}
+  body[data-theme="aespa"] .collage .members{grid-area:members;margin:6px -6px 0 -6px;transform:none;border-radius:6px;
+    background:rgba(11,11,30,.94);color:#e0e7ff;border:1px solid #6366f1}
+  body[data-theme="aespa"] .collage .members h3{font-family:ui-monospace,Menlo,monospace;letter-spacing:.2em}
+  body[data-theme="aespa"] .member{color:#c7d2fe}
+  body[data-theme="aespa"] .member img{border-radius:10px;transform:rotate(-3deg)}
+  body[data-theme="aespa"] .photo-strip{grid-area:strip;grid-template-columns:.8fr 1.3fr .8fr;margin-top:20px}
+  body[data-theme="aespa"] .photo-strip img{height:170px;border-radius:4px;clip-path:polygon(0 4%,100% 0,96% 100%,4% 96%)}
+  body[data-theme="aespa"] .sheet{background:rgba(11,11,30,.94);color:#e0e7ff;border:1px solid #4338ca;border-radius:6px;transform:none}
+  body[data-theme="aespa"] .sheet:before{display:none}
+  body[data-theme="aespa"] #introSheet{width:106%;margin-left:-4%;transform:rotate(.5deg)}
+  body[data-theme="aespa"] #archSheet{width:104%;margin-left:0;transform:rotate(-.5deg)}
+  body[data-theme="aespa"] .intro-grid{grid-template-columns:1fr}
+  body[data-theme="aespa"] .intro-card,body[data-theme="aespa"] .feed-card{background:#141433;border-color:#6366f1;border-radius:6px;transform:none;box-shadow:none;margin-left:0}
+  body[data-theme="aespa"] .intro-card h3,body[data-theme="aespa"] .feed-card h3{color:#fff;font-family:ui-monospace,Menlo,monospace}
+  body[data-theme="aespa"] .arch-grid{grid-template-columns:1fr 1fr 1fr;grid-auto-rows:118px;gap:8px}
+  body[data-theme="aespa"] .arch{transform:none !important}
+  body[data-theme="aespa"] .arch .ph{border-radius:4px;border-color:#312e81;clip-path:polygon(0 0,100% 4%,97% 100%,3% 96%)}
+  body[data-theme="aespa"] .arch b{color:#e0e7ff}
+  body[data-theme="aespa"] .arch small{color:#a5b4fc}
+  body[data-theme="aespa"] .sticker{border-radius:4px;transform:skewX(-8deg)}
+  body[data-theme="aespa"] .notebook{background:repeating-linear-gradient(180deg,#141433 0 26px,#312e81 26px 27px);color:#c7d2fe;border-color:#4338ca}
+  @media (max-width:400px){
+    body[data-theme="bts"] .collage .big-photo img{height:320px}
+    body[data-theme="aespa"] .collage .big-photo img{height:300px}
+    body[data-theme="bts"] .poster-title,body[data-theme="aespa"] .poster-title{font-size:52px}
+  }
+
 </style>
 </head>
 <body>
@@ -447,7 +548,7 @@ a{color:#ec4899}
     </div>
   </div>
 
-  <div class="poster-title"><span class="pt-star">★</span>OSHI LIFE!<span class="pt-star">♡</span></div>
+  <div class="poster-title" id="posterTitle"><span class="pt-star">★</span>OSHI LIFE!<span class="pt-star">♡</span></div>
   <div class="poster-sub" id="posterSub">you're beary special ♡ 推しとの毎日を、もっと楽しく</div>
 
   <div class="home-tabs" id="homeTabs">
@@ -676,20 +777,26 @@ a{color:#ec4899}
   var oshiList = [];
   try { oshiList = JSON.parse(storeGet("krt_oshi_list") || "[]"); } catch(e){ oshiList = []; }
   var oshiMainId = storeGet("krt_oshi_main") || "";
-  var oshiCurrentId = oshiMainId || (oshiList[0] ? String(oshiList[0].id) : "");
-  function saveOshi(){
-    storeSet("krt_oshi_list", JSON.stringify(oshiList));
-    storeSet("krt_oshi_main", oshiMainId);
-    if(typeof applyTheme === "function") applyTheme();
-  }
-  function currentOshi(){
-    for(var i=0;i<oshiList.length;i++) if(String(oshiList[i].id)===String(oshiCurrentId)) return oshiList[i];
-    return oshiList[0] || null;
-  }
-  function mainOshi(){
-    for(var i=0;i<oshiList.length;i++) if(String(oshiList[i].id)===String(oshiMainId)) return oshiList[i];
+  var oshiCurrentId = storeGet("krt_oshi_current") || oshiMainId || (oshiList[0] ? String(oshiList[0].id) : "");
+  function findOshi(id){
+    for(var i=0;i<oshiList.length;i++) if(String(oshiList[i].id)===String(id)) return oshiList[i];
     return null;
   }
+  function normalizeOshi(){
+    if(!oshiList.length){ oshiMainId = ""; oshiCurrentId = ""; return; }
+    if(!findOshi(oshiMainId)) oshiMainId = String(oshiList[0].id);
+    if(!findOshi(oshiCurrentId)) oshiCurrentId = oshiMainId;
+  }
+  function saveOshi(){
+    normalizeOshi();
+    storeSet("krt_oshi_list", JSON.stringify(oshiList));
+    storeSet("krt_oshi_main", oshiMainId);
+    storeSet("krt_oshi_current", oshiCurrentId);
+    if(typeof THEMES !== "undefined" && THEMES) applyTheme();
+  }
+  function currentOshi(){ return findOshi(oshiCurrentId) || findOshi(oshiMainId) || oshiList[0] || null; }
+  function selectedOshi(){ return currentOshi(); }
+  function mainOshi(){ return selectedOshi(); }
   // アーティスト別テーマ（公式カラー）
   var THEMES = {
     bts:{match:["bts","bangtan","防弾少年団","방탄소년단","バンタン","jungkook","jung kook","ジョングク","グク","jimin","ジミン","taehyung","テヒョン","テテ","v","suga","シュガ","j-hope","jhope","ジェイホープ","ホビ","jin","ジン","rm","ナムジュン","정국","지민","뷔","슈가","제이홉"],
@@ -827,19 +934,21 @@ a{color:#ec4899}
   }
   var THEME_DEFAULT = {gb:"HELLO OSHI, I'M HERE",sticker:"cherish oshi ♡",sub:"you're beary special ♡ 推しとの毎日を、もっと楽しく",flowers:"✿ ✿ ✿ ✿ ✿",idSub:"OSHI LIFE 会員証 ✦"};
   function themeFor(name){
-    var n = String(name || "").toLowerCase();
+    var n = String(name || "").toLowerCase().trim();
+    var tokens = n.split(/[^a-z0-9]+/).filter(Boolean);
     for(var key in THEMES){
       var list = THEMES[key].match;
       for(var i=0;i<list.length;i++){
         var m = list[i];
-        if(m.length <= 3){ if(n === m || n.indexOf(m + " ") === 0) return key; }
-        else if(n.indexOf(m) !== -1) return key;
+        if(/^[a-z0-9 .()-]+$/.test(m) && m.length <= 4){
+          if(tokens.indexOf(m.replace(/[^a-z0-9]/g,"")) !== -1) return key;
+        } else if(n.indexOf(m) !== -1) return key;
       }
     }
     return "";
   }
   function applyTheme(){
-    var main = mainOshi();
+    var main = selectedOshi();
     var key = main ? themeFor(main.name) : "";
     var t = key ? THEMES[key] : null;
     var body = document.body;
@@ -858,6 +967,9 @@ a{color:#ec4899}
     } else {
       body.removeAttribute("data-theme");
     }
+    document.body.classList.toggle("no-oshi", !main);
+    var pt = $("posterTitle");
+    if(pt) pt.textContent = main ? ("★" + main.name + "!♡") : "★OSHI LIFE!♡";
     var txt = t || THEME_DEFAULT;
     if($("gbTitle")) $("gbTitle").textContent = txt.gb;
     if($("coverSticker")) $("coverSticker").textContent = txt.sticker;
@@ -874,14 +986,16 @@ a{color:#ec4899}
     sorted.forEach(function(a){
       var btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "oshi-sw" + (String(a.id)===String(oshiMainId) ? " main" : "");
+      btn.className = "oshi-sw" + (String(a.id)===String(oshiMainId) ? " main" : "") + (String(a.id)===String(oshiCurrentId) ? " sel" : "");
       var img = document.createElement("img"); img.src = hiRes(a.picture) || ""; img.alt = "";
       btn.appendChild(img);
       btn.appendChild(document.createTextNode(a.name));
-      if(String(a.id)===String(oshiMainId)){
-        var sm = document.createElement("small"); sm.textContent = "メイン推し"; btn.appendChild(sm);
+      if(String(a.id)===String(oshiCurrentId) || String(a.id)===String(oshiMainId)){
+        var sm = document.createElement("small");
+        sm.textContent = String(a.id)===String(oshiCurrentId) ? "選択中" : "メイン推し";
+        btn.appendChild(sm);
       }
-      btn.addEventListener("click", function(){ oshiCurrentId = String(a.id); renderOshi(); });
+      btn.addEventListener("click", function(){ oshiCurrentId = String(a.id); saveOshi(); renderOshi(); });
       box.appendChild(btn);
     });
     var add = document.createElement("button");
@@ -1225,7 +1339,7 @@ a{color:#ec4899}
   $("artistQuery").addEventListener("keydown", function(e){ if(e.key === "Enter") searchArtist(); });
   $("oshiMainBtn").addEventListener("click", function(){
     var a = currentOshi(); if(!a) return;
-    oshiMainId = String(a.id); saveOshi(); renderOshi();
+    oshiMainId = String(a.id); oshiCurrentId = String(a.id); saveOshi(); renderOshi();
   });
   $("oshiRemoveBtn").addEventListener("click", function(){
     var a = currentOshi(); if(!a) return;
@@ -1239,14 +1353,13 @@ a{color:#ec4899}
     var now = new Date();
     var months = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
     $("todayPill").textContent = months[now.getMonth()] + ", " + now.getDate() + "TH";
-    var main = null;
-    for(var i=0;i<oshiList.length;i++) if(String(oshiList[i].id)===String(oshiMainId)) main = oshiList[i];
-    if(!main) main = oshiList[0] || null;
+    normalizeOshi();
+    var main = selectedOshi();
     document.body.classList.toggle("no-oshi", !main);
     if(main){
       $("profName").textContent = main.name + " .";
       $("profHandle").textContent = "(my oshi)";
-      $("profSub").textContent = "メイン推し ♡ 登録中 " + oshiList.length + "組";
+      $("profSub").textContent = (String(main.id)===String(oshiMainId) ? "メイン推し" : "選択中") + " ♡ 登録中 " + oshiList.length + "組";
       if(main.picture){
         $("profAvatar").src = hiRes(main.picture);
         $("idImg").src = hiRes(main.picture);
@@ -1255,7 +1368,7 @@ a{color:#ec4899}
       }
       $("idName").textContent = main.name;
       $("idSub").textContent = "OSHI LIFE 会員証 ✦";
-      $("introBody").innerHTML = "メイン推しは <b></b> ♡<br>登録中の推し " + oshiList.length + "組<br>推しページで人気曲・MVをチェック";
+      $("introBody").innerHTML = "いまの推しは <b></b> ♡<br>登録中の推し " + oshiList.length + "組<br>推しページで人気曲・MVをチェック";
       $("introBody").querySelector("b").textContent = main.name;
     } else {
       $("profName").textContent = "oshi life .";
@@ -1275,7 +1388,7 @@ a{color:#ec4899}
     if(main){
       var t = themeKey ? THEMES[themeKey] : null;
       $("collageSticker").textContent = main.name + " ★";
-      $("aboutBody").textContent = "わたしのメイン推しは " + main.name + "。" + (t ? t.sub : "推しとの毎日を、もっと楽しく。") + " 人気曲・アルバム・MV・誕生日、ぜんぶここでチェックできるよ。";
+      $("aboutBody").textContent = "わたしの推しは " + main.name + "。" + (t ? t.sub : "推しとの毎日を、もっと楽しく。") + " 人気曲・アルバム・MV・誕生日、ぜんぶここでチェックできるよ。";
       var members = MEMBERS[themeKey] || [];
       var bdays = oshiBirthdays();
       var nextB = null;
@@ -1352,7 +1465,7 @@ a{color:#ec4899}
     $("oshiScreen").classList.toggle("hidden", tab!=="oshi");
     $("lifeScreen").classList.toggle("hidden", tab!=="life");
     if(tab==="home") renderHome();
-    else if(tab==="oshi") renderOshi();
+    else if(tab==="oshi"){ applyTheme(); renderOshi(); }
     else if(tab==="life" && !lifeCur) openLife("compat");
     window.scrollTo(0,0);
   }
@@ -1768,6 +1881,7 @@ a{color:#ec4899}
     load();
   }
 
+  saveOshi();
   showHomeTab("home");
 })();
 </script>
