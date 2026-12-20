@@ -295,12 +295,33 @@ const server = http.createServer(async (req, res) => {
     if (cached && Date.now() - cached.at < 10 * 60 * 1000) { json({ results: cached.results }); return; }
     const shopDomains = ["mercari.com","rakuten.co.jp","amazon.co.jp","amazon.com","weverseshop.io","weverse.io","universal-music.co.jp","tower.jp","hmv.co.jp","qoo10.jp","fril.jp","shopping.yahoo.co.jp","store.line.me","linefriends","bts-official.jp","smglobalshop.com","ygselect.com","jyp.shop","kpopmart","ktown4u.com","yes24.com","aladin.co.kr","suruga-ya.jp","animate-onlineshop.jp","amiami.jp","ebay.com","buyee.jp"];
     const results = []; const seen = new Set();
+    // 同一画像の重複排除キー: URL違い（サイズ違い・再投稿）でも元ファイル名/ハッシュで同一判定
+    const imgKeys = (u, title) => {
+      const keys = [];
+      const s = String(u || "");
+      if (!s) return keys;
+      keys.push("u:" + s.split("?")[0].toLowerCase());
+      const dz = s.match(/dzcdn\.net\/images\/(?:artist|album)\/([a-f0-9]{16,})/i);
+      if (dz) keys.push("dz:" + dz[1].toLowerCase());
+      const bingId = s.match(/[?&]id=([^&]+)/);
+      if (s.includes("bing.net/th") && bingId) keys.push("bing:" + decodeURIComponent(bingId[1]).toLowerCase());
+      const path = s.split("?")[0];
+      const tail = decodeURIComponent(path.split("/").pop() || "").toLowerCase();
+      if (tail && tail.length >= 8 && !["media", "img", "crawler"].includes(tail)) {
+        keys.push("file:" + tail.replace(/\.(jpe?g|png|webp|gif)$/, "").replace(/[-_](\d{2,4}x\d{2,4}|\d{3,4})$/, ""));
+      }
+      const t = String(title || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "");
+      // Yahooの合成タイトル（"… photo 3"）は画像判定に使わない
+      if (t.length >= 12 && !/photo\d+$/.test(t)) keys.push("title:" + t);
+      return keys;
+    };
     const add = (title, link, thumb, img) => {
       title = String(title || q).slice(0, 120);
       if (!/^https:\/\//.test(link || "") || !/^https:\/\//.test(thumb || "")) return;
       if (containsPersonalInfo(title)) return;
-      if (seen.has(thumb)) return;
-      seen.add(thumb);
+      const keys = [...imgKeys(thumb, title), ...imgKeys(img, "")];
+      if (keys.some((k) => seen.has(k))) return;
+      keys.forEach((k) => seen.add(k));
       let host = ""; try { host = new URL(link).hostname; } catch { return; }
       const shop = shopDomains.some((dom) => host === dom || host.endsWith("." + dom) || host.includes(dom)) ? 0 : 1;
       results.push({ title, link, thumb, img: /^https:\/\//.test(img || "") ? img : thumb, host, shop });
@@ -323,9 +344,9 @@ const server = http.createServer(async (req, res) => {
     };
     // 1) Bing（本番Render IPでは空返しになることがあるため複数UA/エンドポイント）
     for (const [u, ua] of [
-      ["https://www.bing.com/images/async?q=" + encodeURIComponent(q) + "&first=1&count=35&mmasync=1", UA_DESK],
-      ["https://www.bing.com/images/search?q=" + encodeURIComponent(q) + "&form=HDRSC2&first=1&count=35", UA_DESK],
-      ["https://www.bing.com/images/search?q=" + encodeURIComponent(q) + "&form=HDRSC2&first=1&count=35", UA_MOB],
+      ["https://www.bing.com/images/async?q=" + encodeURIComponent(q) + "&first=1&count=50&mmasync=1", UA_DESK],
+      ["https://www.bing.com/images/search?q=" + encodeURIComponent(q) + "&form=HDRSC2&first=1&count=50", UA_DESK],
+      ["https://www.bing.com/images/search?q=" + encodeURIComponent(q) + "&form=HDRSC2&first=1&count=50", UA_MOB],
     ]) {
       if (results.length >= 20) break;
       try { parseBing(await fetchText(u, ua)); } catch {}
@@ -335,9 +356,9 @@ const server = http.createServer(async (req, res) => {
       try {
         const htmlText = await fetchText("https://search.yahoo.co.jp/image/search?p=" + encodeURIComponent(q), UA_MOB);
         const re = /https:\/\/msp\.c\.yimg\.jp\/images\/v2\/[^"'\s<>]+/g; let m, n = 0;
-        while ((m = re.exec(htmlText)) && n < 30) {
+        while ((m = re.exec(htmlText)) && n < 40) {
           const u = m[0].replace(/&amp;/g, "&");
-          if (u.endsWith("/crawler")) continue;
+          if (u.includes("/crawler") || u.includes("errorImage")) continue;
           add(q + " photo " + (n + 1), "https://search.yahoo.co.jp/image/search?p=" + encodeURIComponent(q), u, u); n++;
         }
       } catch {}
@@ -406,7 +427,7 @@ const server = http.createServer(async (req, res) => {
         if (r.shop === 0) s -= 40; return s; };
       results.sort((a, b) => faceScore(b) - faceScore(a));
     } else { results.sort((a, b) => a.shop - b.shop); }
-    const out = results.slice(0, 24).map(({ title, link, thumb, img, host }) => ({ title, link, thumb, img, host }));
+    const out = results.slice(0, 40).map(({ title, link, thumb, img, host }) => ({ title, link, thumb, img, host }));
     if (out.length) imgSearchCache.set(cacheKey, { at: Date.now(), results: out });
     if (imgSearchCache.size > 200) imgSearchCache.delete(imgSearchCache.keys().next().value);
     json({ results: out });
