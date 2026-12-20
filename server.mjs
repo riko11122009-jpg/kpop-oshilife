@@ -604,13 +604,18 @@ const server = http.createServer(async (req, res) => {
     // profile=メンバー一覧のソロ宣材 / candid=セルカ・マスター等の非宣材 / photocard=トレカ図鑑（販売画面除外） / member=旧互換(candid扱い)
     const kind = kindParam === "profile" ? "profile" : (kindParam === "candid" || kindParam === "member") ? "candid" : kindParam === "photocard" ? "photocard" : "goods";
     const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "?").split(",")[0];
-    // メンバー写真は1画面で人数分（最大13）引くので緩めに
-    if (!boardRate("img:" + ip, 90)) { json({ results: [], error: "rate" }, 429); return; }
     const cacheKey = "imgsearch2:" + kind + ":" + q.toLowerCase(); // 本人判定強化前の結果を残さない
     const isJungkookProfile = kind === "profile" && /jungkook|jung kook/i.test(q);
     const isJungkookCandid = kind === "candid" && /jungkook|jung kook/i.test(q);
     const cached = imgSearchCache.get(cacheKey);
+    // キャッシュがあればレート制限に数えず即返す（写真枠を空にしない）
     if (cached && Date.now() - cached.at < 10 * 60 * 1000) { json({ results: cached.results }); return; }
+    // メンバー写真は1画面で人数分（最大13）+救済検索を引くので緩めに。
+    // 制限に当たっても古いキャッシュがあれば空ではなくそれを返す
+    if (!boardRate("img:" + ip, 180)) {
+      if (cached && cached.results && cached.results.length) { json({ results: cached.results }); return; }
+      json({ results: [], error: "rate" }, 429); return;
+    }
     const shopDomains = ["mercari.com","rakuten.co.jp","amazon.co.jp","amazon.com","weverseshop.io","weverse.io","universal-music.co.jp","tower.jp","hmv.co.jp","qoo10.jp","fril.jp","shopping.yahoo.co.jp","store.line.me","linefriends","bts-official.jp","smglobalshop.com","ygselect.com","jyp.shop","kpopmart","ktown4u.com","yes24.com","aladin.co.kr","suruga-ya.jp","animate-onlineshop.jp","amiami.jp","ebay.com","buyee.jp"];
     const results = []; const seen = new Set();
     let addLimit = Infinity; // クエリごとの追加上限（profileの複数クエリで候補を均等に集める）
@@ -769,9 +774,8 @@ const server = http.createServer(async (req, res) => {
         if (results.length >= 56) break;
         if (qi >= 4 && results.length >= 40) break;
         addLimit = results.length + 16;
-        await fetchBing(queries[qi], addLimit);
-        if (results.length < addLimit - 4) await fetchYahoo(queries[qi]);
-        if (results.length < 12) await fetchDDG(queries[qi]);
+        await Promise.all([fetchBing(queries[qi], addLimit), fetchYahoo(queries[qi])]);
+        if (results.length < addLimit - 4) await fetchDDG(queries[qi]);
       }
       addLimit = Infinity;
     } else if (kind === "photocard") {
@@ -783,8 +787,7 @@ const server = http.createServer(async (req, res) => {
       const queries = [base + " photocard", base + " トレカ", base + " 포카", base + " photocard -template -wishlist", base + " poca"];
       for (const query of queries) {
         if (results.length >= 48) break;
-        await fetchYahoo(query);
-        if (results.length < 36) await fetchBing(query);
+        await Promise.all([fetchYahoo(query), fetchBing(query)]);
         if (results.length < 20) await fetchDDG(query);
       }
     } else if (isJungkookCandid) {
@@ -797,15 +800,13 @@ const server = http.createServer(async (req, res) => {
       for (const query of jkQueries) {
         if (results.length >= 48) break;
         addLimit = results.length + 20;
-        await fetchBing(query, addLimit);
-        if (results.length < addLimit - 4) await fetchYahoo(query);
-        if (results.length < 16) await fetchDDG(query);
+        await Promise.all([fetchBing(query, addLimit), fetchYahoo(query)]);
+        if (results.length < addLimit - 4) await fetchDDG(query);
       }
       addLimit = Infinity;
     } else {
-      await fetchBing(q);
-      if (results.length < 20) await fetchYahoo(q);
-      if (results.length < 20) await fetchDDG(q);
+      await Promise.all([fetchBing(q, 64), fetchYahoo(q)]);
+      if (results.length < 48) await fetchDDG(q);
     }
     if (kind === "profile") {
       const profileScore = (r) => { const t = r.title.toLowerCase(); let s = 0;
@@ -916,15 +917,15 @@ const server = http.createServer(async (req, res) => {
     let pool = results;
     if (kind !== "goods") {
       const hi = results.filter((r) => !r.w || r.w >= (kind === "photocard" ? 350 : 800));
-      if (hi.length >= 12) pool = hi;
+      if (hi.length >= 36) pool = hi;
       if (kind !== "photocard") {
         const hi2 = pool.filter((r) => !r.w || r.w >= 1000);
-        if (hi2.length >= 20) pool = hi2;
+        if (hi2.length >= 36) pool = hi2;
         const hi3 = pool.filter((r) => !r.w || r.w >= 1200);
-        if (hi3.length >= 24) pool = hi3;
+        if (hi3.length >= 40) pool = hi3;
       }
     }
-    const out = pool.slice(0, 40).map(({ title, link, thumb, img, host, w, h, series }) => ({ title, link, thumb, img, host, w, h, series: series || "" }));
+    const out = pool.slice(0, (kind === "profile" || kind === "candid") ? 80 : 40).map(({ title, link, thumb, img, host, w, h, series }) => ({ title, link, thumb, img, host, w, h, series: series || "" }));
     if (out.length) imgSearchCache.set(cacheKey, { at: Date.now(), results: out });
     if (imgSearchCache.size > 200) imgSearchCache.delete(imgSearchCache.keys().next().value);
     json({ results: out });
