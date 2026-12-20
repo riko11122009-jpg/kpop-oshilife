@@ -2757,6 +2757,78 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         };
         tryVenueQuery();
       };
+      // BTS参戦ログカードだけ別写真にする。枠の配置・固定セットには触らず、
+      // この枠の表示だけを、他枠のどれとも重ならない写真で上書きして固定する。
+      var logImg = document.querySelector('.arch[data-go="life:log"] img[data-arch-img]');
+      var isBtsLog = themeKey === "bts" && !!logImg;
+      var logApplied = false;
+      var applyLogOverride = function(){
+        if(!isBtsLog || logApplied) return;
+        logApplied = true;
+        var lKey = "krt_photo_fixed_log_" + (soloCandid ? "solo_" + normArtistName(soloCandid) : "bts");
+        var setLog = function(pic){
+          if(!pic || !pic.i || candidSeq !== window.__candidSeq || photoSeq !== homePhotoSeq) return;
+          setImgWhenReady(logImg, pic.i, photoSeq, fitFace, function(){
+            if(candidSeq !== window.__candidSeq || photoSeq !== homePhotoSeq) return;
+            if(pic.t) setImgWhenReady(logImg, thumbHi2(pic.t), photoSeq, fitFace);
+          });
+        };
+        // 会場メモの固定写真とも重ならないようにする
+        var venueKeys = {};
+        try {
+          var fv = JSON.parse(storeGet("krt_photo_fixed_venue_" + (soloCandid ? "solo_" + normArtistName(soloCandid) : "bts")) || "null");
+          if(fv && fv.i) imgKeysOf(fv.i, fv.k || "").concat(imgKeysOf(fv.t, "")).forEach(function(k){ venueKeys[k] = 1; });
+        } catch(e){}
+        try {
+          var fixedLog = JSON.parse(storeGet(lKey) || "null");
+          if(fixedLog && fixedLog.i && !isSyntheticOrDeezerPic(fixedLog)){
+            var fk = imgKeysOf(fixedLog.i, fixedLog.k || "").concat(imgKeysOf(fixedLog.t, ""));
+            // 固定済みでも他枠・会場メモと重なっていたら捨てて選び直す（重複の再発防止）
+            var dupFixed = fk.some(function(k){ return venueKeys[k] || (window.__imgUsed && window.__imgUsed[k]); });
+            if(!dupFixed){
+              fk.forEach(function(k){ if(window.__imgUsed) window.__imgUsed[k] = 1; });
+              setLog(fixedLog); return;
+            }
+          }
+        } catch(e){}
+        // 選び直しの間は重複写真を見せない（この枠だけプレースホルダー）
+        setImgWhenReady(logImg, placeholder, photoSeq, fitFace);
+        var lQueries = soloCandid
+          ? [cGroup + " " + soloCandid + " 2025 concert handsome portrait", cGroup + " " + soloCandid + " fansite stage portrait smile"]
+          : ["BTS 2026 concert group photo stage", "BTS fansite concert stage close up", "BTS 2025 group selfie concert pretty"];
+        var lqi = 0;
+        var tryLogQuery = function(){
+          if(candidSeq !== window.__candidSeq || photoSeq !== homePhotoSeq) return;
+          if(lqi >= lQueries.length) return; // 失敗時はプレースホルダーのまま（重複写真は出さない）
+          var q = lQueries[lqi++];
+          fetch("/api/imgsearch?kind=candid&q=" + encodeURIComponent(q), { headers: { "Accept": "application/json" } })
+            .then(function(res){ return res.ok ? res.json() : null; })
+            .then(function(data){
+              if(candidSeq !== window.__candidSeq || photoSeq !== homePhotoSeq) return;
+              var results = ((data && data.results) || []).filter(function(r){ return r.img || r.thumb; });
+              for(var li = 0; li < results.length; li++){
+                var r = results[li];
+                var pic = r.img || thumbHi2(r.thumb);
+                var keys = imgKeysOf(pic, r.title || "").concat(imgKeysOf(r.thumb, ""));
+                if(keys.some(function(k){ return (window.__imgUsed && window.__imgUsed[k]) || venueKeys[k]; })) continue;
+                if(resultIsSyntheticOrDeezer(r)) continue;
+                if(!titleHasGroup(r.title, themeKey, cGroup)) continue;
+                if(soloCandid && !titleHasMember(r.title, themeKey, soloCandid)) continue;
+                if(soloCandid === "JUNGKOOK" && isJungkookBannedPic({ i: pic, t: r.thumb || "", k: r.title || "" })) continue;
+                var lt = String(r.title || "").toLowerCase();
+                if(/calendar|calendario|icon|pfp|poster|wallpaper|merch|album cover|concept photo|teaser|profile|news|dispatch|airport|press|photocall|backdrop/.test(lt)) continue;
+                if(!soloCandid && !/selfie|selca|group|fansite|stage|concert|mirror|weverse|instagram/.test(lt)) continue;
+                keys.forEach(function(k){ if(window.__imgUsed) window.__imgUsed[k] = 1; });
+                var chosen = { i: pic, t: r.thumb || "", k: r.title || "" };
+                storeSet(lKey, JSON.stringify(chosen));
+                setLog(chosen);
+                return;
+              }
+              tryLogQuery();
+            }).catch(function(){ tryLogQuery(); });
+        };
+        tryLogQuery();
+      };
       var cachedCandid = readFixedCandid(main, themeKey);
       var candidApplied = false;
       // BTS表示でグク枠だけ差し替え待ちの場合: 他枠は固定のまま表示し、
@@ -2945,7 +3017,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         candidApplied = true;
         replacePendingJungkook();
         replacePendingCandid();
-        applyVenueOverride();
+        applyVenueOverride(); applyLogOverride();
       }
       if(!candidApplied){
         var candidScore = function(r){
@@ -3129,7 +3201,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
             var fixedSet = pics.slice(0, targetPics);
             // 既に固定済みなら保存済みセットを表示する（表示だけ別セットにしない）
             applyCandid(saveFixedCandid(main, themeKey, fixedSet).pics);
-            applyVenueOverride();
+            applyVenueOverride(); applyLogOverride();
             return;
           }
           // セルカ＋マスター両方から選べるよう、メンバー別2周分は最低限検索する
@@ -3142,7 +3214,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
               savedCandid.pics.forEach(function(pic){ if(pic) preloadImg(pic.i, "low"); });
               applyCandid(savedCandid.pics);
             }
-            applyVenueOverride();
+            applyVenueOverride(); applyLogOverride();
             return;
           }
           var batch = queries.slice(qi, qi + 4);
