@@ -889,10 +889,14 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
 
   /* アーカイブ絞り込み・ピン留め／連携／引き継ぎ／空画像 */
   .arch-tools{margin:14px 0 2px}
-  .arch-cats{display:flex;gap:7px;flex-wrap:wrap}
+  .arch-cats{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
   .arch-cat{border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;
     padding:7px 13px;font-size:12.5px;font-weight:800;cursor:pointer}
   .arch-cat.on{background:var(--ink);border-color:var(--ink);color:#fff}
+  .arch-subcats{margin-top:7px}
+  .arch-cat.sub{padding:6px 11px;font-size:11.5px;color:var(--muted);border-style:dashed}
+  .arch-cat.sub.on{background:var(--grad);border-color:transparent;border-style:solid;color:#fff}
+  .life-cattabs{margin:2px 0 14px}
   .arch-pinbar{display:none;gap:7px;flex-wrap:wrap;align-items:center;margin-top:10px}
   .arch-pinbar.show{display:flex}
   .arch-pinbar .pin-label{font-size:11px;font-weight:900;color:#db2777;letter-spacing:.06em}
@@ -900,10 +904,6 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     padding:7px 12px;font-size:12.5px;font-weight:800;cursor:pointer}
   .arch .heart.pinned{background:#ec4899;color:#fff;border-color:#ec4899}
   .arch.hide-cat{display:none !important}
-  .life-subtabs{display:flex;gap:7px;flex-wrap:wrap;margin:2px 0 14px}
-  .life-subtab{border:1.5px solid var(--line);background:#fff;color:var(--muted);border-radius:999px;
-    padding:8px 13px;font-size:12.5px;font-weight:800;cursor:pointer}
-  .life-subtab.on{background:var(--grad);border-color:transparent;color:#fff}
   .track-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
   .track-actions button{border:1.5px solid #f9a8d4;background:#fdf2f8;color:#9d174d;border-radius:999px;
     padding:6px 10px;font-size:11.5px;font-weight:800;cursor:pointer}
@@ -1142,6 +1142,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
           <button type="button" class="arch-cat" data-arch-cat="record">記録</button>
           <button type="button" class="arch-cat" data-arch-cat="play">遊ぶ</button>
         </div>
+        <div class="arch-cats arch-subcats" id="archSubcats" role="tablist" aria-label="似た機能の絞り込み"></div>
         <div class="arch-pinbar" id="archPinbar"><span class="pin-label">✦ ピン留め</span></div>
         <div class="life-meta" style="margin-top:7px">カード右下の♡を押すと、よく使う機能を3つまでピン留めできるよ</div>
       </div>
@@ -3606,7 +3607,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     lifeCur=key;
     Array.prototype.forEach.call(document.querySelectorAll("[data-life]"),function(b){ b.classList.toggle("on",b.getAttribute("data-life")===key); });
     ({compat:lifeCompat,count:lifeCount,trade:lifeTrade,gacha:lifeGacha,checkin:lifeCheckin,cal:lifeCal,goods:lifeGoods,vote:lifeVote,qbox:lifeQbox,korean:lifeKorean,ticket:lifeTicket,comeback:lifeComeback,deadline:lifeDeadline,collection:lifeCollection,log:lifeLog,since:lifeSince,chant:lifeChant,share:lifeShare,letter:lifeLetter,godpart:lifeGodpart,versions:lifeVersions,lore:lifeLore,money:lifeMoney,packing:lifePacking,venue:lifeVenue}[key]||function(){})();
-    renderLifeSubtabs(key);
+    renderLifeCatTabs(key);
   }
   function lifeTitle(t,sub){ return "<div class='oshi-sec-title'>"+t+"</div>"+(sub?"<div class='life-meta' style='margin-bottom:10px'>"+sub+"</div>":""); }
 
@@ -3801,16 +3802,122 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
   function bindDel(reload){ Array.prototype.forEach.call(document.querySelectorAll("[data-del]"),function(b){ b.addEventListener("click",function(){ boardDel(b.getAttribute("data-del")).then(reload); }); }); }
   function postBtn(id,fn){ $(id).addEventListener("click",function(){ fn().then(function(r){ if(r&&r.error) alert(r.error); }); }); }
 
-  // 3. トレカ交換
+  // 3. トレカ交換（掲示板＋DM取引ルーム）
   function lifeTrade(){
-    $("lifeBody").innerHTML=lifeTitle("トレカ交換掲示板","連絡先の交換は禁止。掲示板内の一言だけで完結させてね")
-      +"<div class='trade-note'><b>マッチング成立後の取引について</b><br>この掲示板では譲・求の募集だけができるよ。発送や住所・連絡先のやり取りはサイト内ではできないので、掲示板に住所・電話番号・SNS IDを書かないでね。取引を進める場合は、相手をよく確認して、個人情報を渡す前に慎重に判断してね（未成年の人は保護者に相談してね）。トラブルが起きてもサイト側では対応できないよ。</div>"
+    $("lifeBody").innerHTML=lifeTitle("トレカ交換掲示板","気になる募集から、2人だけの取引ルーム（DM）を開けるよ")
+      +"<div class='trade-note'><b>取引ルームの注意</b><br>DMでも住所・電話番号・SNS IDなどの個人情報は書けないよ（自動でブロックされるよ）。未成年の人は、取引を進める前に必ず保護者に相談してね。相手をよく確認して、怪しいと感じたら「通報して終了」を押してね。トラブルが起きてもサイト側では対応できないよ。</div>"
       +"<input id='trGroup' type='text' maxlength='30' placeholder='グループ名'>"
       +"<div class='life-row'><input id='trGive' type='text' maxlength='40' placeholder='譲：メンバー名'><input id='trWant' type='text' maxlength='40' placeholder='求：メンバー名'></div>"
       +"<div class='life-row'><input id='trNote' type='text' maxlength='60' placeholder='一言（任意）'></div>"
-      +"<button type='button' class='btn' id='trPost'>投稿する</button><div id='trList' style='margin-top:14px'></div>";
-    function load(){ boardList("trade",function(it){ return "<b>"+esc(it.group)+"</b><br>譲："+esc(it.give)+" ／ 求："+esc(it.want)+(it.note?"<br><span class='life-meta'>"+esc(it.note)+"</span>":""); }).then(function(h){ $("trList").innerHTML=h; bindDel(load); }); }
+      +"<button type='button' class='btn' id='trPost'>投稿する</button>"
+      +"<div class='oshi-sec-title' style='margin-top:18px'>自分の取引ルーム</div><div id='trRooms'></div><div id='trRoom'></div>"
+      +"<div class='oshi-sec-title' style='margin-top:18px'>交換の募集</div><div id='trList' style='margin-top:8px'></div>";
+    var roomTimer=null, curRoom="";
+    function roomApi(action,data){
+      data=data||{}; data.action=action; data.token=lifeToken();
+      return fetch("/api/trade-room",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)})
+        .then(function(r){ return r.json(); }).catch(function(){ return {error:"読み込めなかったよ。もう一回試してね"}; });
+    }
+    function fmtAt(at){ var d=new Date(at); return (d.getMonth()+1)+"/"+d.getDate()+" "+("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2); }
+    function loadRooms(){
+      roomApi("list").then(function(d){
+        var box=$("trRooms"); if(!box) return;
+        var rooms=d.rooms||[];
+        if(!rooms.length){ box.innerHTML="<div class='music-empty'>まだ取引ルームがないよ。下の募集から開いてね ✦</div>"; return; }
+        box.innerHTML=rooms.map(function(r){
+          var t=r.trade||{};
+          return "<div class='life-item'><b>"+esc(t.group)+"</b> 譲："+esc(t.give)+" ／ 求："+esc(t.want)
+            +(r.unread?" <span style='background:#e5488c;color:#fff;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:800'>未読"+r.unread+"</span>":"")
+            +(r.status!=="open"?" <span class='life-meta'>（終了）</span>":"")
+            +(r.lastText?"<br><span class='life-meta'>"+esc(r.lastText)+"</span>":"")
+            +"<br><button type='button' class='btn' data-room-open='"+esc(r.id)+"' style='margin-top:8px'>ルームを開く</button></div>";
+        }).join("");
+        Array.prototype.forEach.call(box.querySelectorAll("[data-room-open]"),function(b){
+          b.addEventListener("click",function(){ openRoom(b.getAttribute("data-room-open")); });
+        });
+      });
+    }
+    function openRoom(id){
+      curRoom=id;
+      if(roomTimer) clearInterval(roomTimer);
+      var lastSig="", firstRender=true;
+      function render(){
+        roomApi("get",{room:id}).then(function(d){
+          var box=$("trRoom"); if(!box){ if(roomTimer) clearInterval(roomTimer); return; }
+          if(d.error){ box.innerHTML="<div class='music-empty'>"+esc(d.error)+"</div>"; return; }
+          var r=d.room||{}, t=r.trade||{}, closed=r.status!=="open";
+          var sig=(d.messages||[]).length+":"+(d.messages&&d.messages.length?d.messages[d.messages.length-1].id:"")+":"+r.status;
+          if(sig===lastSig&&box.innerHTML) return;
+          lastSig=sig;
+          var msgs=(d.messages||[]).map(function(m){
+            if(m.system) return "<div class='life-meta' style='text-align:center;margin:8px 0'>"+esc(m.text)+"</div>";
+            var side=m.mine?"text-align:right":"text-align:left";
+            var bg=m.mine?"background:#111;color:#fff":"background:#f3f0f7;color:#222";
+            return "<div style='"+side+";margin:6px 0'><span style='display:inline-block;max-width:82%;padding:8px 12px;border-radius:16px;"+bg+";word-break:break-word;text-align:left'>"+esc(m.text)+"</span><div class='life-meta' style='font-size:10px'>"+fmtAt(m.at)+"</div></div>";
+          }).join("");
+          var keep=$("trMsg")?$("trMsg").value:"";
+          box.innerHTML="<div class='life-item' style='margin-top:10px'><b>取引ルーム</b> <span class='life-meta'>"+esc(t.group)+" 譲："+esc(t.give)+" ／ 求："+esc(t.want)+(closed?"（終了）":"")+"</span>"
+            +"<div style='margin-top:8px'>"+(msgs||"<div class='music-empty'>まだメッセージがないよ</div>")+"</div>"
+            +(closed?"":"<div class='life-row' style='margin-top:10px'><input id='trMsg' type='text' maxlength='300' placeholder='メッセージ（個人情報は書けないよ）'></div>"
+              +"<button type='button' class='btn' id='trSend'>送信する</button>"
+              +"<div class='life-row' style='margin-top:8px'><button type='button' class='life-del' id='trClose'>取引を終了</button><button type='button' class='life-del' id='trReport'>通報して終了</button></div>")
+            +"</div>";
+          if($("trMsg")) $("trMsg").value=keep;
+          if(!closed){
+            function send(){
+              var v=$("trMsg").value.trim(); if(!v) return;
+              roomApi("send",{room:id,text:v}).then(function(res){
+                if(res.error){ alert(res.error); return; }
+                if($("trMsg")) $("trMsg").value="";
+                render(); loadRooms();
+              });
+            }
+            $("trSend").addEventListener("click",send);
+            $("trMsg").addEventListener("keydown",function(ev){ if(ev.key==="Enter"&&!ev.isComposing){ ev.preventDefault(); send(); } });
+            $("trClose").addEventListener("click",function(){
+              if(!confirm("この取引ルームを終了する？")) return;
+              roomApi("close",{room:id}).then(function(){ render(); loadRooms(); });
+            });
+            $("trReport").addEventListener("click",function(){
+              if(!confirm("相手を通報して、このルームを終了する？")) return;
+              roomApi("report",{room:id}).then(function(){ render(); loadRooms(); });
+            });
+          }
+          if(firstRender){ firstRender=false; box.scrollIntoView({behavior:"smooth",block:"nearest"}); }
+        });
+      }
+      render();
+      roomTimer=setInterval(function(){ if(!$("trRoom")||curRoom!==id){ clearInterval(roomTimer); return; } render(); },8000);
+    }
+    function load(){
+      boardGet("trade").then(function(data){
+        var items=data.items||[], m=mainOshi();
+        if(m){
+          var n=m.name.toLowerCase();
+          items=items.filter(function(it){ var hay=String(it.group||"").toLowerCase(); return hay.indexOf(n)!==-1||n.indexOf(hay)!==-1; });
+        }
+        var box=$("trList"); if(!box) return;
+        if(!items.length){ box.innerHTML="<div class='music-empty'>まだ投稿がないよ。最初の一人になろう ✦</div>"; return; }
+        box.innerHTML=items.map(function(it){
+          return "<div class='life-item'><b>"+esc(it.group)+"</b><br>譲："+esc(it.give)+" ／ 求："+esc(it.want)
+            +(it.note?"<br><span class='life-meta'>"+esc(it.note)+"</span>":"")
+            +(it.mine?" <button type='button' class='life-del' data-del='"+esc(it.id)+"'>削除</button>"
+                     :"<br><button type='button' class='btn' data-trade-room='"+esc(it.id)+"' style='margin-top:8px'>取引ルームを開く</button>")
+            +"</div>";
+        }).join("");
+        bindDel(load);
+        Array.prototype.forEach.call(box.querySelectorAll("[data-trade-room]"),function(b){
+          b.addEventListener("click",function(){
+            roomApi("create",{tradeId:b.getAttribute("data-trade-room")}).then(function(d){
+              if(d.error){ alert(d.error); return; }
+              loadRooms(); openRoom(d.room.id);
+            });
+          });
+        });
+      });
+    }
     postBtn("trPost",function(){ return boardPost("trade",{group:$("trGroup").value,give:$("trGive").value,want:$("trWant").value,note:$("trNote").value}).then(function(r){ if(!r.error) load(); return r; }); });
+    loadRooms();
     load();
   }
 
@@ -5999,7 +6106,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     $("venueQ").addEventListener("input",function(){ storeSet("krt_venue_q",$("venueQ").value.trim()); var pos=$("venueQ").selectionStart; lifeVenue(); var el=$("venueQ"); el.focus(); try{ el.setSelectionRange(pos,pos); }catch(e){} });
   }
 
-  // ===== アーカイブ絞り込み・ピン留め／似た機能タブ／曲検索連携／引き継ぎ／空画像 =====
+  // ===== 統合カテゴリ（絞り込み＋似た機能タブ）・ピン留め／曲検索連携／引き継ぎ／空画像 =====
   // 固定写真の選択・配置・キャッシュには一切触らない（表示の絞り込みと補助UIのみ）。
   var ARCH_CATS={
     "oshi":"daily","life:compat":"play","life:trade":"genba record","life:gacha":"daily play",
@@ -6007,10 +6114,25 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     "life:vote":"play","life:qbox":"play","life:korean":"genba","life:ticket":"genba record",
     "life:comeback":"daily","life:deadline":"daily genba","life:collection":"record",
     "life:log":"record genba","life:since":"record","life:chant":"daily play genba",
-    "life:share":"play","life:letter":"record","life:godpart":"play daily",
+    "life:share":"play","life:letter":"record genba","life:godpart":"play daily",
     "life:versions":"play","life:lore":"play","life:money":"record",
     "life:packing":"genba","life:venue":"genba"
   };
+  // 統合カテゴリ体系: 大カテゴリ（絞り込み）と似た機能グループ（旧・画面内タブ）は
+  // この1つの定義から、アーカイブの絞り込みと各機能画面のタブの両方を作る。
+  var CAT_LABELS={"all":"すべて","daily":"毎日使う","genba":"現場","record":"記録","play":"遊ぶ"};
+  var CAT_SUBS=[
+    {"id":"schedule","label":"予定系","cat":"daily","keys":["cal","comeback","deadline"]},
+    {"id":"goods","label":"グッズ・トレカ系","cat":"record","keys":["goods","collection","trade"]},
+    {"id":"korean","label":"韓国語系","cat":"genba","keys":["korean","letter"]},
+    {"id":"music","label":"曲・掛け声系","cat":"play","keys":["chant","godpart","versions"]}
+  ];
+  function archSubDef(){
+    var id=storeGet("krt_arch_sub")||"";
+    var found=null;
+    CAT_SUBS.forEach(function(g){ if(g.id===id) found=g; });
+    return found;
+  }
   function archPins(){ try{ var a=JSON.parse(storeGet("krt_arch_pins")||"[]"); return Array.isArray(a)?a.slice(0,3):[]; }catch(e){ return []; } }
   function archLabel(go){
     var card=document.querySelector('.arch[data-go="'+go+'"]');
@@ -6019,13 +6141,19 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
   }
   function renderArchTools(){
     var cat=storeGet("krt_arch_cat")||"all";
+    var sub=archSubDef();
     Array.prototype.forEach.call(document.querySelectorAll("[data-arch-cat]"),function(b){
       b.classList.toggle("on",b.getAttribute("data-arch-cat")===cat);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-arch-sub]"),function(b){
+      b.classList.toggle("on",!!sub&&b.getAttribute("data-arch-sub")===sub.id);
     });
     Array.prototype.forEach.call(document.querySelectorAll("#archGrid .arch"),function(card){
       var go=card.getAttribute("data-go")||"";
       var cats=(ARCH_CATS[go]||"").split(" ");
-      card.classList.toggle("hide-cat",cat!=="all"&&cats.indexOf(cat)===-1);
+      var hide=sub?(sub.keys.indexOf(go.slice(5))===-1||go.indexOf("life:")!==0)
+                  :(cat!=="all"&&cats.indexOf(cat)===-1);
+      card.classList.toggle("hide-cat",hide);
     });
     var pins=archPins();
     Array.prototype.forEach.call(document.querySelectorAll("#archGrid .arch"),function(card){
@@ -6047,8 +6175,29 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     });
   }
   Array.prototype.forEach.call(document.querySelectorAll("[data-arch-cat]"),function(b){
-    b.addEventListener("click",function(){ storeSet("krt_arch_cat",b.getAttribute("data-arch-cat")); renderArchTools(); });
+    b.addEventListener("click",function(){
+      storeSet("krt_arch_cat",b.getAttribute("data-arch-cat"));
+      storeSet("krt_arch_sub","");
+      renderArchTools();
+    });
   });
+  var archSubcatsEl=$("archSubcats");
+  if(archSubcatsEl){
+    CAT_SUBS.forEach(function(g){
+      var b=document.createElement("button");
+      b.type="button";
+      b.className="arch-cat sub";
+      b.setAttribute("data-arch-sub",g.id);
+      b.textContent=g.label;
+      b.addEventListener("click",function(){
+        var cur=archSubDef();
+        if(cur&&cur.id===g.id){ storeSet("krt_arch_sub",""); }
+        else{ storeSet("krt_arch_sub",g.id); storeSet("krt_arch_cat",g.cat); }
+        renderArchTools();
+      });
+      archSubcatsEl.appendChild(b);
+    });
+  }
   var archGridEl=$("archGrid");
   if(archGridEl){
     archGridEl.addEventListener("click",function(ev){
@@ -6071,27 +6220,37 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
   }
   renderArchTools();
 
-  // 似た機能の統合タブ（カード自体は残し、画面上部で行き来できるようにする）
-  var LIFE_GROUPS=[
-    ["cal","comeback","deadline"],
-    ["goods","collection","trade"],
-    ["korean","letter"],
-    ["chant","godpart","versions"]
-  ];
+  // 各機能画面のカテゴリタブ（アーカイブ絞り込みと同じ体系・同じ見た目）。
+  // 大カテゴリを押すとホームのアーカイブがそのカテゴリで絞り込まれた状態で開き、
+  // 似た機能のタブでそのまま行き来できる。
   var LIFE_LABELS={};
   LIFE_MENU.forEach(function(m){ LIFE_LABELS[m[0]]=m[2]; });
-  function renderLifeSubtabs(key){
-    var group=null;
-    LIFE_GROUPS.forEach(function(g){ if(g.indexOf(key)!==-1) group=g; });
-    if(!group) return;
+  function renderLifeCatTabs(key){
+    if(typeof CAT_SUBS==="undefined") return;
+    var sub=null;
+    CAT_SUBS.forEach(function(g){ if(g.keys.indexOf(key)!==-1) sub=g; });
+    if(!sub) return;
     var body=$("lifeBody");
-    if(!body||body.querySelector(".life-subtabs")) return;
+    if(!body||body.querySelector(".life-cattabs")) return;
     var bar=document.createElement("div");
-    bar.className="life-subtabs";
-    group.forEach(function(k){
+    bar.className="arch-cats life-cattabs";
+    var catBtn=document.createElement("button");
+    catBtn.type="button";
+    catBtn.className="arch-cat on";
+    catBtn.textContent=CAT_LABELS[sub.cat];
+    catBtn.addEventListener("click",function(){
+      storeSet("krt_arch_cat",sub.cat);
+      storeSet("krt_arch_sub","");
+      renderArchTools();
+      showHomeTab("home");
+      var sheet=$("archSheet");
+      if(sheet&&sheet.scrollIntoView) sheet.scrollIntoView({behavior:"smooth",block:"start"});
+    });
+    bar.appendChild(catBtn);
+    sub.keys.forEach(function(k){
       var b=document.createElement("button");
       b.type="button";
-      b.className="life-subtab"+(k===key?" on":"");
+      b.className="arch-cat sub"+(k===key?" on":"");
       b.textContent=LIFE_LABELS[k]||k;
       b.addEventListener("click",function(){ if(k!==lifeCur) openLife(k); });
       bar.appendChild(b);

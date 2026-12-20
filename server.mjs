@@ -170,6 +170,102 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
+  // トレカ交換DM・取引ルーム（メモリ保持・参加者だけが見れる）
+  if (url.pathname === "/api/trade-room") {
+    const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "?").split(",")[0];
+    if (!globalThis.__tradeRooms) globalThis.__tradeRooms = [];
+    if (!globalThis.__boards) globalThis.__boards = { trade: [], checkin: [], question: [], ticket: [] };
+    // 7日より古いルームは消す（メモリ保持のため再起動でも消える）
+    const cutoff = Date.now() - 7 * 86400000;
+    globalThis.__tradeRooms = globalThis.__tradeRooms.filter((r) => r.updatedAt > cutoff).slice(0, 500);
+    const rooms = globalThis.__tradeRooms;
+    if (req.method !== "POST") { json({ error: "bad method" }, 405); return; }
+    let body = {};
+    try { let raw = ""; for await (const ch of req) { raw += ch; if (raw.length > 5000) break; } body = JSON.parse(raw || "{}"); } catch {}
+    const token = String(body.token || "").slice(0, 60);
+    if (!token || token.length < 8) { json({ error: "入力を確認してね" }, 400); return; }
+    const clean = (v, n) => String(v || "").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, n);
+    const summary = (r) => {
+      const last = r.messages[r.messages.length - 1];
+      return {
+        id: r.id, trade: r.trade, status: r.status, reported: !!r.reported,
+        createdAt: r.createdAt, updatedAt: r.updatedAt,
+        unread: r.messages.filter((m) => m.from !== token && m.at > (r.readAt[token] || 0)).length,
+        lastText: last ? last.text.slice(0, 60) : "",
+        lastAt: last ? last.at : r.createdAt,
+      };
+    };
+    const action = String(body.action || "");
+    if (action === "list") {
+      const mine = rooms.filter((r) => r.members.includes(token))
+        .sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 50).map(summary);
+      json({ rooms: mine });
+      return;
+    }
+    if (action === "create") {
+      if (!boardRate("room-create:" + ip, 5)) { json({ error: "少し待ってから開いてね" }, 429); return; }
+      const tradeId = String(body.tradeId || "");
+      const post = (globalThis.__boards.trade || []).find((it) => it.id === tradeId);
+      if (!post) { json({ error: "その募集はもうないよ" }, 404); return; }
+      if (post.token === token) { json({ error: "自分の募集には開けないよ" }, 400); return; }
+      let room = rooms.find((r) => r.tradeId === tradeId && r.members.includes(token) && r.members.includes(post.token) && r.status === "open");
+      if (!room) {
+        room = {
+          id: Date.now().toString(36) + Math.random().toString(36).slice(2, 9),
+          tradeId,
+          members: [token, post.token],
+          trade: { group: post.group || "", give: post.give || "", want: post.want || "", note: post.note || "" },
+          status: "open", reported: false,
+          createdAt: Date.now(), updatedAt: Date.now(),
+          readAt: { [token]: Date.now() },
+          messages: [{ id: "sys" + Date.now().toString(36), from: "", at: Date.now(), text: "取引ルームが開いたよ。住所・電話番号・SNS IDなどの個人情報はここでも書かないでね。未成年の人は保護者に相談してから取引してね。" }],
+        };
+        rooms.unshift(room);
+        globalThis.__tradeRooms = rooms.slice(0, 500);
+      }
+      json({ ok: true, room: summary(room) });
+      return;
+    }
+    const room = rooms.find((r) => r.id === String(body.room || ""));
+    if (!room || !room.members.includes(token)) { json({ error: "このルームは見れないよ" }, 403); return; }
+    if (action === "get") {
+      room.readAt[token] = Date.now();
+      json({
+        room: summary(room),
+        messages: room.messages.slice(-100).map((m) => ({ id: m.id, at: m.at, text: m.text, mine: m.from === token, system: !m.from })),
+      });
+      return;
+    }
+    if (action === "send") {
+      if (room.status !== "open") { json({ error: "このルームは終了しているよ" }, 400); return; }
+      if (!boardRate("room-send:" + ip, 20)) { json({ error: "送信が速すぎるよ。少し待ってね" }, 429); return; }
+      const text = clean(body.text, 300);
+      if (!text) { json({ error: "メッセージを入れてね" }, 400); return; }
+      const compact = text.replace(/[\s　]/g, "");
+      const looksLikeAddress = /\d{3}-\d{4}/.test(text) || /(住所|郵便番号|電話番号|携帯番号|本名|学校名|LINE|ライン|インスタ|instagram|twitter|tiktok|カカオ|kakao|discord|メール|@)/i.test(compact);
+      if (containsPersonalInfo(text) || looksLikeAddress) {
+        json({ error: "個人情報（住所・連絡先・SNS ID等）は書けないよ" }, 400); return;
+      }
+      room.messages.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), from: token, at: Date.now(), text });
+      room.messages = room.messages.slice(-200);
+      room.updatedAt = Date.now();
+      room.readAt[token] = Date.now();
+      json({ ok: true });
+      return;
+    }
+    if (action === "close" || action === "report") {
+      if (!boardRate("room-mod:" + ip, 10)) { json({ error: "少し待ってね" }, 429); return; }
+      if (action === "report") room.reported = true;
+      room.status = "closed";
+      room.updatedAt = Date.now();
+      room.messages.push({ id: "sys" + Date.now().toString(36), from: "", at: Date.now(), text: action === "report" ? "通報を受けてこのルームを終了したよ。" : "このルームは終了したよ。" });
+      json({ ok: true });
+      return;
+    }
+    json({ error: "bad action" }, 400);
+    return;
+  }
+
   // 掛け声の共有投稿（メモリ保持・みんなが見れる）
   if (url.pathname === "/api/chant") {
     const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "?").split(",")[0];
