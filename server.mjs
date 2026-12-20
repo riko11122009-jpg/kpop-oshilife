@@ -4821,6 +4821,65 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+
+  // 共有カレンダー（メモリ保持・同じ推しのユーザー同士で予定を共有）
+  if (url.pathname === "/api/calendar") {
+    const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "?").split(",")[0];
+    if (!globalThis.__sharedCal) globalThis.__sharedCal = [];
+    const cal = globalThis.__sharedCal;
+    if (req.method === "GET") {
+      const group = String(url.searchParams.get("group") || "").slice(0, 40);
+      const token = url.searchParams.get("token") || "";
+      const cutoff = new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10);
+      const items = cal
+        .filter((it) => (!group || it.group === group) && it.dt.slice(0, 10) >= cutoff)
+        .sort((a, b) => (a.dt < b.dt ? -1 : a.dt > b.dt ? 1 : a.at - b.at))
+        .slice(0, 100)
+        .map((it) => ({ id: it.id, group: it.group, artist: it.artist, title: it.title, dt: it.dt, tag: it.tag, member: it.member, at: it.at, mine: !!token && it.token === token }));
+      json({ items });
+      return;
+    }
+    if (req.method === "POST") {
+      let body = {};
+      try { let raw = ""; for await (const ch of req) { raw += ch; if (raw.length > 5000) break; } body = JSON.parse(raw || "{}"); } catch {}
+      const token = String(body.token || "").slice(0, 60);
+      if (!token) { json({ error: "入力を確認してね" }, 400); return; }
+      if (body.del) {
+        globalThis.__sharedCal = cal.filter((it) => !(it.id === String(body.del) && it.token === token));
+        json({ ok: true }); return;
+      }
+      if (!boardRate("calendar:" + ip, 5)) { json({ error: "共有が速すぎるよ。少し待ってね" }, 429); return; }
+      const clean = (v, n) => String(v || "").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, n);
+      const tags = ["カムバ", "音楽", "バラエティ", "グッズ", "ライブ", "締切", "誕生日", "予定"];
+      const item = {
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+        token, at: Date.now(),
+        group: clean(body.group, 40),
+        artist: clean(body.artist, 40),
+        title: clean(body.title, 60),
+        dt: clean(body.dt, 16),
+        tag: tags.includes(clean(body.tag, 10)) ? clean(body.tag, 10) : "予定",
+        member: clean(body.member, 30),
+      };
+      if (!item.group || !item.title) { json({ error: "予定名を入れてね" }, 400); return; }
+      if (!/^20\d{2}-\d{2}-\d{2}( \d{2}:\d{2})?$/.test(item.dt)) { json({ error: "日付を確認してね" }, 400); return; }
+      const mo = +item.dt.slice(5, 7), dy = +item.dt.slice(8, 10);
+      if (mo < 1 || mo > 12 || dy < 1 || dy > 31) { json({ error: "日付を確認してね" }, 400); return; }
+      if (containsPersonalInfo(item.artist + " " + item.title + " " + item.member)) {
+        json({ error: "個人情報（連絡先・SNS ID等）は書けないよ" }, 400); return;
+      }
+      const dup = cal.some((it) => it.group === item.group && it.dt === item.dt
+        && it.title.toLowerCase() === item.title.toLowerCase());
+      if (dup) { json({ error: "その予定はもうみんなに共有されてるよ" }, 409); return; }
+      cal.unshift(item);
+      globalThis.__sharedCal = cal.slice(0, 500);
+      json({ ok: true, id: item.id });
+      return;
+    }
+    json({ error: "bad method" }, 405);
+    return;
+  }
+
   const DZ = { headers: { "Accept": "application/json", "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15" } };
   const dzFetch = (u) => fetch(u, { ...DZ, signal: AbortSignal.timeout(8000) });
   // 名前の完全一致判定は曲・登録候補の同名別人防止に使う。

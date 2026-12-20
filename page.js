@@ -1202,7 +1202,7 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         <button type="button" class="arch" data-go="life:gacha"><span class="ph"><img data-arch-img alt=""><span class="tag">SONG</span><span class="heart">♡</span></span><b>今日の推し曲</b><small>全曲ガチャで運命の1曲</small></button>
         <button type="button" class="arch" data-go="life:count"><span class="ph"><img data-arch-img alt=""><span class="tag">BIRTHDAY</span><span class="heart">♡</span></span><b>カウントダウン</b><small>誕生日まであと何日</small></button>
         <button type="button" class="arch" data-go="life:checkin"><span class="ph"><img data-arch-img alt=""><span class="tag">LIVE</span><span class="heart">♡</span></span><b>現場チェックイン</b><small>同じ公演の人を探そう</small></button>
-        <button type="button" class="arch" data-go="life:cal"><span class="ph"><img data-arch-img alt=""><span class="tag">CALENDAR</span><span class="heart">♡</span></span><b>推し活カレンダー</b><small>誕生日と自分の予定</small></button>
+        <button type="button" class="arch" data-go="life:cal"><span class="ph"><img data-arch-img alt=""><span class="tag">CALENDAR</span><span class="heart">♡</span></span><b>推し活カレンダー</b><small>誕生日・自分の予定・みんなの共有</small></button>
         <button type="button" class="arch" data-go="life:goods"><span class="ph"><img data-arch-img alt=""><span class="tag">GOODS</span><span class="heart">♡</span></span><b>欲しいもの</b><small>グッズリスト管理</small></button>
         <button type="button" class="arch" data-go="life:vote"><span class="ph"><img data-arch-img alt=""><span class="tag">VOTE</span><span class="heart">♡</span></span><b>投票ランキング</b><small>今週のお題に投票</small></button>
         <button type="button" class="arch" data-go="life:qbox"><span class="ph"><img data-arch-img alt=""><span class="tag">QUESTION</span><span class="heart">♡</span></span><b>匿名質問箱</b><small>同担に聞いてみよう</small></button>
@@ -5321,18 +5321,95 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     load();
   }
 
+
+  // ===== 共有カレンダー（同じ推しのユーザー同士で予定を共有） =====
+  function calShareGroup(){ var tk=""; try{ tk=curThemeKey(); }catch(e){} return tk||oshiName(); }
+  function calDateOk(dt){
+    dt=String(dt||"").trim();
+    if(dt.length<10||dt.charAt(4)!=="-"||dt.charAt(7)!=="-") return false;
+    var y=+dt.slice(0,4),m=+dt.slice(5,7),d=+dt.slice(8,10);
+    return y>=2020&&y<=2100&&m>=1&&m<=12&&d>=1&&d<=31;
+  }
+  function postSharedCal(item){
+    return fetch("/api/calendar",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({token:lifeToken(),group:calShareGroup(),artist:oshiName(),
+        title:item.title,dt:item.dt,tag:item.tag||"予定",member:item.member||""})})
+      .then(function(r){ return r.json(); })
+      .then(function(r){ if(r&&r.error){ alert(r.error); return false; } return true; })
+      .catch(function(){ alert("共有できなかった。もう一回試してね"); return false; });
+  }
+  function sharedCalHTML(prefix){
+    return "<div class='oshi-sec-title' style='margin-top:18px'>みんなの共有カレンダー ✦</div>"
+      +"<div class='life-meta' style='margin-bottom:10px'>同じ推しのファンが共有した予定だよ。気になる予定は自分のカレンダーに追加できるよ。個人情報は書かないでね</div>"
+      +"<div id='"+prefix+"SharedCal'><div class='music-empty'>共有カレンダーを読み込んでるよ…</div></div>";
+  }
+  function bindSharedCal(prefix,addLocal,rerender){
+    var box=$(prefix+"SharedCal"); if(!box) return;
+    fetch("/api/calendar?group="+encodeURIComponent(calShareGroup())+"&token="+encodeURIComponent(lifeToken()))
+      .then(function(r){ return r.ok?r.json():null; })
+      .then(function(data){
+        var items=(data&&data.items)||[];
+        if(!document.body.contains(box)) return;
+        if(!items.length){ box.innerHTML="<div class='music-empty'>まだ共有された予定はないよ。最初の予定を共有してみてね</div>"; return; }
+        box.innerHTML=items.map(function(it,i){
+          return "<div class='life-item'><span class='fx-tag'>共有</span><span class='fx-tag'>"+esc(it.tag||"予定")+"</span>"
+            +(it.member?"<span class='fx-tag'>"+esc(it.member)+"</span>":"")
+            +"<b>"+esc(it.title)+"</b><span class='fx-left'>"+leftLabel(daysLeft(it.dt))+"</span>"
+            +"<br><span class='life-meta'>"+esc(it.dt)+" JST</span> "
+            +"<button type='button' class='life-del' data-shared-add='"+i+"'>自分の予定に追加</button>"
+            +(it.mine?" <button type='button' class='life-del' data-shared-del='"+i+"'>共有を削除</button>":"")
+            +"</div>";
+        }).join("");
+        Array.prototype.forEach.call(box.querySelectorAll("[data-shared-add]"),function(b){
+          b.addEventListener("click",function(){
+            var it=items[+b.getAttribute("data-shared-add")];
+            if(addLocal(it)) rerender(); else alert("もう自分の予定に入ってるよ");
+          });
+        });
+        Array.prototype.forEach.call(box.querySelectorAll("[data-shared-del]"),function(b){
+          b.addEventListener("click",function(){
+            var it=items[+b.getAttribute("data-shared-del")];
+            fetch("/api/calendar",{method:"POST",headers:{"Content-Type":"application/json"},
+              body:JSON.stringify({del:it.id,token:lifeToken()})})
+              .then(function(){ rerender(); }).catch(function(){ rerender(); });
+          });
+        });
+      })
+      .catch(function(){ if(document.body.contains(box)) box.innerHTML="<div class='music-empty'>共有カレンダーを読み込めなかったよ</div>"; });
+  }
+
   // 6. カレンダー
   function lifeCal(){
     var mine=[]; try{ mine=JSON.parse(storeGet("krt_cal")||"[]"); }catch(e){}
     var soon=oshiBirthdays().map(function(b){return {name:b[0]+" 誕生日",left:daysUntil(b[1],b[2]),m:b[1],d:b[2]};}).filter(function(b){return b.left<=31;}).sort(function(a,b){return a.left-b.left;});
-    $("lifeBody").innerHTML=lifeTitle("推し活カレンダー","今月〜来月の誕生日と、自分の予定")
+    $("lifeBody").innerHTML=lifeTitle("推し活カレンダー","今月〜来月の誕生日と、自分の予定。予定は同じ推しのファンと共有もできるよ")
       +soon.map(function(b){return "<div class='life-item'>✦ <b>"+esc(b.name)+"</b> <span class='life-meta'>"+b.m+"/"+b.d+"（あと"+b.left+"日）</span></div>";}).join("")
       +"<div class='oshi-sec-title'>自分の予定</div>"
-      +mine.map(function(s,i){return "<div class='life-item'><b>"+esc(s.title)+"</b> <span class='life-meta'>"+esc(s.date)+"</span> <button type='button' class='life-del' data-caldel='"+i+"'>削除</button></div>";}).join("")
-      +"<div class='life-row'><input id='calDate' type='text' maxlength='20' placeholder='日付'><input id='calTitle' type='text' maxlength='50' placeholder='予定（例：カムバ日）'></div>"
-      +"<button type='button' class='btn' id='calAdd'>予定を追加</button>";
-    $("calAdd").addEventListener("click",function(){ if(!$("calTitle").value.trim())return; mine.push({date:$("calDate").value,title:$("calTitle").value}); storeSet("krt_cal",JSON.stringify(mine)); lifeCal(); });
+      +(mine.length?mine.map(function(s,i){return "<div class='life-item'><b>"+esc(s.title)+"</b> <span class='life-meta'>"+esc(s.date)+"</span> <button type='button' class='life-del' data-calshare='"+i+"'>みんなに共有</button> <button type='button' class='life-del' data-caldel='"+i+"'>削除</button></div>";}).join(""):"<div class='music-empty'>まだ自分の予定はないよ</div>")
+      +"<div class='life-row'><input id='calDate' type='date'><input id='calTitle' type='text' maxlength='50' placeholder='予定（例：カムバ日）'></div>"
+      +"<button type='button' class='btn' id='calAdd'>予定を追加</button>"
+      +"<button type='button' class='btn btn-sub' id='calAddShare' style='margin-top:8px'>追加して、みんなにも共有する</button>"
+      +sharedCalHTML("cal");
+    function addMine(date,title){
+      if(mine.some(function(s){ return s.date===date&&s.title===title; })) return false;
+      mine.push({date:date,title:title}); storeSet("krt_cal",JSON.stringify(mine)); return true;
+    }
+    $("calAdd").addEventListener("click",function(){
+      if(!$("calTitle").value.trim())return;
+      addMine($("calDate").value,$("calTitle").value.trim()); lifeCal();
+    });
+    $("calAddShare").addEventListener("click",function(){
+      var title=$("calTitle").value.trim(),date=$("calDate").value;
+      if(!title||!calDateOk(date)){ alert("予定名と日付を入れてね"); return; }
+      postSharedCal({title:title,dt:date,tag:"予定"}).then(function(ok){ if(ok){ addMine(date,title); lifeCal(); } });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-calshare]"),function(b){ b.addEventListener("click",function(){
+      var s=mine[+b.getAttribute("data-calshare")];
+      if(!calDateOk(s.date)){ alert("共有するには日付を2026-12-25みたいな形にしてね"); return; }
+      postSharedCal({title:s.title,dt:String(s.date).slice(0,16),tag:"予定"}).then(function(ok){ if(ok) lifeCal(); });
+    }); });
     Array.prototype.forEach.call(document.querySelectorAll("[data-caldel]"),function(b){ b.addEventListener("click",function(){ mine.splice(+b.getAttribute("data-caldel"),1); storeSet("krt_cal",JSON.stringify(mine)); lifeCal(); }); });
+    bindSharedCal("cal",function(it){ return addMine(it.dt,it.title); },lifeCal);
   }
 
 
@@ -5706,7 +5783,7 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       +(list.length?list.map(function(e){
           return "<div class='life-item'><span class='fx-tag'>"+esc(e.tag||"予定")+"</span>"+(e.member?"<span class='fx-tag'>"+esc(e.member)+"</span>":"")
             +"<b>"+esc(e.title)+"</b><span class='fx-left'>"+leftLabel(e.left)+"</span><br><span class='life-meta'>"+esc(e.dt?e.dt+" JST":(e.md||""))+"</span>"
-            +(e.i!=null?" <button type='button' class='life-del' data-evdel='"+e.i+"'>削除</button>":"")+"</div>";
+            +(e.i!=null?" <button type='button' class='life-del' data-evshare='"+e.i+"'>みんなに共有</button> <button type='button' class='life-del' data-evdel='"+e.i+"'>削除</button>":"")+"</div>";
         }).join(""):"<div class='music-empty'>この絞り込みの予定はまだないよ</div>")
       +"<div class='oshi-sec-title'>告知を貼って追加</div>"
       +"<textarea class='fx-ta' id='evPaste' placeholder='例：2026-12-25 18:00 KST MV公開（海外の告知をそのまま貼ってね）'></textarea>"
@@ -5717,7 +5794,9 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       +"<select class='fx-sel' id='evTag'>"+["カムバ","音楽","バラエティ","グッズ","ライブ","締切"].map(function(t){ return "<option>"+t+"</option>"; }).join("")+"</select>"
       +"<select class='fx-sel' id='evMember'><option value=''>全員</option>"+memberNames().map(function(m){ return "<option>"+esc(m)+"</option>"; }).join("")+"</select></div>"
       +"<div class='life-meta' id='evPreview'></div>"
-      +"<button type='button' class='btn' id='evAdd'>JSTに変換して追加</button></div>";
+      +"<button type='button' class='btn' id='evAdd'>JSTに変換して追加</button>"
+      +"<button type='button' class='btn btn-sub' id='evAddShare' style='margin-top:8px'>追加して、みんなにも共有する</button></div>"
+      +sharedCalHTML("ev");
     function preview(){
       var d=$("evDate").value,t=$("evTime").value||"00:00";
       if(!d){ $("evPreview").textContent=""; return; }
@@ -5738,12 +5817,29 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       if(!$("evTitle").value) $("evTitle").value=txt.replace(m[0],"").trim().slice(0,60)||"推しの予定";
       preview();
     });
-    $("evAdd").addEventListener("click",function(){
-      if(!$("evTitle").value.trim()||!$("evDate").value){ alert("予定名と日付を入れてね"); return; }
+    function readEvForm(){
+      if(!$("evTitle").value.trim()||!$("evDate").value){ alert("予定名と日付を入れてね"); return null; }
       var dp=$("evDate").value.split("-"),tp=($("evTime").value||"00:00").split(":");
-      events.push({title:$("evTitle").value.trim(),dt:toJST(+dp[0],+dp[1],+dp[2],+tp[0],+tp[1],$("evTz").value),tag:$("evTag").value,member:$("evMember").value});
-      saveJSON("krt_events",events); lifeComeback();
+      return {title:$("evTitle").value.trim(),dt:toJST(+dp[0],+dp[1],+dp[2],+tp[0],+tp[1],$("evTz").value),tag:$("evTag").value,member:$("evMember").value};
+    }
+    function addEvent(ev){
+      if(events.some(function(e){ return e.title===ev.title&&e.dt===ev.dt; })) return false;
+      events.push(ev); saveJSON("krt_events",events); return true;
+    }
+    $("evAdd").addEventListener("click",function(){
+      var ev=readEvForm(); if(!ev) return;
+      addEvent(ev); lifeComeback();
     });
+    $("evAddShare").addEventListener("click",function(){
+      var ev=readEvForm(); if(!ev) return;
+      postSharedCal(ev).then(function(ok){ if(ok){ addEvent(ev); lifeComeback(); } });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-evshare]"),function(b){ b.addEventListener("click",function(){
+      var ev=events[+b.getAttribute("data-evshare")];
+      if(!ev||!calDateOk(ev.dt)){ alert("この予定は共有できない形だよ"); return; }
+      postSharedCal(ev).then(function(ok){ if(ok) lifeComeback(); });
+    }); });
+    bindSharedCal("ev",function(it){ return addEvent({title:it.title,dt:it.dt,tag:it.tag||"予定",member:it.member||""}); },lifeComeback);
     Array.prototype.forEach.call(document.querySelectorAll("[data-evfilter]"),function(b){ b.addEventListener("click",function(){ storeSet("krt_ev_filter",b.getAttribute("data-evfilter")); lifeComeback(); }); });
     Array.prototype.forEach.call(document.querySelectorAll("[data-evdel]"),function(b){ b.addEventListener("click",function(){ events.splice(+b.getAttribute("data-evdel"),1); saveJSON("krt_events",events); lifeComeback(); }); });
   }
