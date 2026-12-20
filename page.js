@@ -897,7 +897,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
   .goods-hit .add{display:block;text-align:center;font-size:11px;font-weight:800;color:#db2777;margin-top:6px}
   .goods-thumb{width:56px;height:56px;object-fit:cover;border-radius:12px;flex:none;background:#f3e8ff}
   .pc-hit{background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px;text-align:left;box-shadow:0 6px 16px rgba(60,30,90,.14)}
-  .pc-hit img{width:100%;max-width:100%;height:auto;aspect-ratio:55/85;object-fit:contain;object-position:center;border-radius:10px;display:block;background:#faf5ff}
+  .pc-hit img{width:100%;max-width:100%;height:auto;aspect-ratio:55/85;object-fit:cover;object-position:50% 15%;border-radius:10px;display:block;background:#faf5ff}
   .pc-series{display:block;width:fit-content;max-width:100%;box-sizing:border-box;background:linear-gradient(90deg,var(--t-accent,#ec4899),var(--t-accent2,#a855f7));color:#fff;border-radius:999px;padding:2px 8px;font-size:10px;font-weight:900;margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .pc-hit b{font-size:10px;line-height:1.4;margin-top:4px;color:var(--muted);overflow-wrap:anywhere;word-break:break-word;
     display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -937,15 +937,25 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
   select.fx-sel{border:1.5px solid #f3e8ff;border-radius:12px;padding:10px;font:inherit;font-size:13px;background:#fff;width:100%}
   #shareCanvas{width:100%;border-radius:18px;border:4px solid #fff;box-shadow:0 14px 30px rgba(0,0,0,.18);transform:rotate(-1deg)}
 
-  /* 顔見切れ防止（メンバー紹介の公式写真は現状維持・対象外）:
-     顔が上寄りの写真でも頭が切れないよう表示位置を上寄せにし、
-     縦長すぎる枠を少し緩めて顔が枠内に収まる比率にする */
-  .avatar,.arch .ph img,.photo-strip img,.idcard img,.oshi-hero img,.oshi-sw img{object-position:50% 12% !important}
-  .collage .big-photo img{object-position:50% 16% !important;max-height:340px !important;background:linear-gradient(160deg,#fde7f1,#e8e4f5)}
-  .cover-img{background-position:50% 18% !important}
-  .photo-strip img{height:168px !important;background:linear-gradient(160deg,#fde7f1,#e8e4f5)}
-  .arch-grid{grid-auto-rows:128px !important}
-  .arch .ph img{background:linear-gradient(160deg,#fde7f1,#e8e4f5)}
+  /* 写真は枠いっぱい（cover・余白なし）で顔見切れなし:
+     全写真cover固定。顔は上寄りにある前提で表示位置を上寄せにし、
+     縦長すぎる枠を緩めて写真比率に近づけ、横方向の顔切れ
+     （特にグループ写真の端のメンバー）を減らす */
+  img{object-fit:cover !important}
+  .avatar,.member img,.collage .member img,.oshi-hero img,.oshi-sw img,.artist-result img{object-position:50% 15% !important}
+  .arch .ph img,.photo-strip img,.idcard img{object-position:50% 18% !important}
+  .collage .big-photo img{object-position:50% 18% !important;height:270px !important;max-height:270px !important}
+  .cover-img{background-size:cover !important;background-position:50% 18% !important;height:300px !important}
+  .photo-strip img{height:142px !important}
+  .arch-grid{grid-auto-rows:142px !important}
+  .pc-hit img{object-fit:cover !important;object-position:50% 15% !important;background:none !important}
+  .goods-hit img,.goods-thumb{object-position:50% 18% !important}
+  @media (max-width:400px){
+    .collage .big-photo img{height:250px !important;max-height:250px !important}
+    .cover-img{height:280px !important}
+    .photo-strip img{height:132px !important}
+    .arch-grid{grid-auto-rows:132px !important}
+  }
 </style>
 </head>
 <body>
@@ -2026,19 +2036,16 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     var archImgs = document.querySelectorAll("[data-arch-img]");
     var stripImgs = document.querySelectorAll("[data-strip-img]");
     var placeholder = main ? hiRes(main.picture) : "";
-    // 顔収まり優先: 枠と写真の比率が大きく違うときは contain で全体を見せ、
-    // 近いときは cover で顔のある上側を残す（メンバー紹介写真には適用しない）
+    // 枠いっぱいcover固定（余白なし）。比率差に応じて表示位置だけ調整:
+    // 縦長写真は顔のある上側を残し、横長写真は顔の高さに合わせて少し下げる
     var fitFace = function(el){
-      if(!el.naturalWidth || !el.naturalHeight || !el.clientWidth || !el.clientHeight) return;
+      el.style.objectFit = "cover";
+      if(!el.naturalWidth || !el.naturalHeight || !el.clientWidth || !el.clientHeight){ el.style.objectPosition = "50% 18%"; return; }
       var ir = el.naturalWidth / el.naturalHeight;
       var sr = el.clientWidth / el.clientHeight;
-      if(ir > sr * 1.4 || ir < sr * 0.5){
-        el.style.objectFit = "contain";
-        el.style.objectPosition = "50% 50%";
-      } else {
-        el.style.objectFit = "cover";
-        el.style.objectPosition = el.id === "collageImg" ? "50% 16%" : "50% 12%";
-      }
+      if(ir < sr * 0.75) el.style.objectPosition = "50% 10%";
+      else if(ir > sr * 1.5) el.style.objectPosition = "50% 22%";
+      else el.style.objectPosition = "50% 16%";
     };
     Array.prototype.forEach.call(archImgs, function(el){ el.onload = function(){ fitFace(el); }; if(placeholder) el.src = placeholder; else el.removeAttribute("src"); });
     Array.prototype.forEach.call(stripImgs, function(el){ el.onload = function(){ fitFace(el); }; if(placeholder) el.src = placeholder; else el.removeAttribute("src"); });
