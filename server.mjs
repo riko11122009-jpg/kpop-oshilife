@@ -315,7 +315,7 @@ const server = http.createServer(async (req, res) => {
       if (t.length >= 12 && !/photo\d+$/.test(t)) keys.push("title:" + t);
       return keys;
     };
-    const add = (title, link, thumb, img) => {
+    const add = (title, link, thumb, img, w, h) => {
       title = String(title || q).slice(0, 120);
       if (!/^https:\/\//.test(link || "") || !/^https:\/\//.test(thumb || "")) return;
       if (containsPersonalInfo(title)) return;
@@ -324,7 +324,10 @@ const server = http.createServer(async (req, res) => {
       keys.forEach((k) => seen.add(k));
       let host = ""; try { host = new URL(link).hostname; } catch { return; }
       const shop = shopDomains.some((dom) => host === dom || host.endsWith("." + dom) || host.includes(dom)) ? 0 : 1;
-      results.push({ title, link, thumb, img: /^https:\/\//.test(img || "") ? img : thumb, host, shop });
+      let bigImg = /^https:\/\//.test(img || "") ? img : thumb;
+      // Pinterestは originals が原寸
+      bigImg = bigImg.replace("i.pinimg.com/564x/","i.pinimg.com/originals/").replace("i.pinimg.com/736x/","i.pinimg.com/originals/");
+      results.push({ title, link, thumb, img: bigImg, host, shop, w: w||0, h: h||0 });
     };
     const UA_DESK = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36";
     const UA_MOB = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1";
@@ -355,11 +358,22 @@ const server = http.createServer(async (req, res) => {
     if (results.length < 20) {
       try {
         const htmlText = await fetchText("https://search.yahoo.co.jp/image/search?p=" + encodeURIComponent(q), UA_MOB);
-        const re = /https:\/\/msp\.c\.yimg\.jp\/images\/v2\/[^"'\s<>]+/g; let m, n = 0;
+        // 構造化データから原寸URL+寸法を取る（mspサムネイルは225pxでぼやける）
+        const re = /"thumbnail":\{"url":"([^"]+)","height":\d+,"width":\d+[^}]*\},"original":\{"url":"([^"]+)","height":(\d+),"width":(\d+)/g;
+        let m, n = 0;
         while ((m = re.exec(htmlText)) && n < 40) {
-          const u = m[0].replace(/&amp;/g, "&");
-          if (u.includes("/crawler") || u.includes("errorImage")) continue;
-          add(q + " photo " + (n + 1), "https://search.yahoo.co.jp/image/search?p=" + encodeURIComponent(q), u, u); n++;
+          const thumb = m[1].replace(/\\u0026/g, "&");
+          const orig = m[2].replace(/\\u0026/g, "&");
+          if (thumb.includes("/crawler") || orig.includes("errorImage")) continue;
+          add(q + " photo " + (n + 1), "https://search.yahoo.co.jp/image/search?p=" + encodeURIComponent(q), thumb, orig, Number(m[4]), Number(m[3])); n++;
+        }
+        if (!n) {
+          const re2 = /https:\/\/msp\.c\.yimg\.jp\/images\/v2\/[^"'\s<>]+/g;
+          while ((m = re2.exec(htmlText)) && n < 40) {
+            const u = m[0].replace(/&amp;/g, "&");
+            if (u.includes("/crawler") || u.includes("errorImage")) continue;
+            add(q + " photo " + (n + 1), "https://search.yahoo.co.jp/image/search?p=" + encodeURIComponent(q), u, u); n++;
+          }
         }
       } catch {}
     }
@@ -417,17 +431,17 @@ const server = http.createServer(async (req, res) => {
         if (/dbkpop|kprofiles|kpopping|pinterest/.test(r.host)) s += 10;
         if (/selfie|selca|fansite|fancam|instagram|mirror|airport|concert|fanart|drawing/.test(t)) s -= 30;
         if (/wallpaper|photo ?card|trading|slogan|merch|poster|album cover/.test(t)) s -= 25;
-        if (r.shop === 0) s -= 40; return s; };
+        if (r.shop === 0) s -= 40; s += Math.min(r.w||0,1200)/60; if (r.w && r.w < 350) s -= 20; return s; };
       results.sort((a, b) => profileScore(b) - profileScore(a));
     } else if (kind === "candid") {
       const faceScore = (r) => { const t = r.title.toLowerCase(); let s = 0;
         if (/selfie|selca|fansite|fancam|instagram|insta|twitter|mirror|airport|concert|weverse|behind|daily|update/.test(t)) s += 30;
         if (/pinterest|koreaboo|allkpop|soompi|idntimes|dbkpop/.test(r.host)) s += 10;
         if (/wallpaper|profile|teaser|album|concept photo|photo ?card|trading|slogan|merch|poster|fanart|drawing|edit/.test(t)) s -= 25;
-        if (r.shop === 0) s -= 40; return s; };
+        if (r.shop === 0) s -= 40; s += Math.min(r.w||0,1200)/60; if (r.w && r.w < 350) s -= 20; return s; };
       results.sort((a, b) => faceScore(b) - faceScore(a));
     } else { results.sort((a, b) => a.shop - b.shop); }
-    const out = results.slice(0, 40).map(({ title, link, thumb, img, host }) => ({ title, link, thumb, img, host }));
+    const out = results.slice(0, 40).map(({ title, link, thumb, img, host, w, h }) => ({ title, link, thumb, img, host, w, h }));
     if (out.length) imgSearchCache.set(cacheKey, { at: Date.now(), results: out });
     if (imgSearchCache.size > 200) imgSearchCache.delete(imgSearchCache.keys().next().value);
     json({ results: out });

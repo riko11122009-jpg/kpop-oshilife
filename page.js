@@ -351,7 +351,9 @@ a{color:#ec4899}
   .photo-strip img:nth-child(1){transform:rotate(-2deg)}
   .photo-strip img:nth-child(2){transform:rotate(1.6deg) translateY(8px)}
   .photo-strip img:nth-child(3){transform:rotate(-1.2deg)}
-  .cover-img{height:268px}
+  .cover-img{height:268px;background-position:center 20%}
+  .avatar,.member img,.arch .ph img,.photo-strip img,.idcard img,.oshi-hero img,.oshi-sw img{object-fit:cover;object-position:center 18%}
+  .collage .big-photo img{object-position:center 20%}
   .avatar{width:132px;height:132px}
   .arch-grid{grid-auto-rows:132px}
   .album-grid{grid-template-columns:1fr 1fr;gap:16px}
@@ -1765,9 +1767,16 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       } else {
         $("coverImg").style.backgroundImage = "";
       }
-      $("profAvatar").removeAttribute("src");
-      $("idImg").removeAttribute("src");
-      $("collageImg").removeAttribute("src");
+      // アイコンはアーティスト公式写真。他の枠も取得待ちの間アー写を即表示（空枠なし）
+      if(coverArtist){
+        $("profAvatar").src = coverArtist;
+        $("idImg").src = coverArtist;
+        $("collageImg").src = coverArtist;
+      } else {
+        $("profAvatar").removeAttribute("src");
+        $("idImg").removeAttribute("src");
+        $("collageImg").removeAttribute("src");
+      }
       $("idName").textContent = main.name;
       $("idSub").textContent = "OSHI LIFE 会員証 ✦";
       $("introBody").innerHTML = "いまの推しは <b></b> ♡<br>登録中の推し " + oshiList.length + "組<br>推しページで人気曲・MVをチェック";
@@ -1827,6 +1836,8 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         if(gWords.some(function(w){ return words.indexOf(w) !== -1; }) || normTitle.indexOf(normName(groupSearch)) !== -1) score += 30;
         if(/concept|teaser|profile|official|photoshoot|photo ?shoot|pictorial|photo-?folio/.test(title)) score += 20;
         if(/selfie|selca|fansite|fancam|instagram|mirror|airport|concert|wallpaper|photo ?card|trading|slogan|merch|fanart/.test(title)) score -= 25;
+        if(r.w) score += Math.min(r.w, 1200) / 60;
+        if(r.w && r.w < 350) score -= 20;
         members.forEach(function(other){
           if(other === mname) return;
           var ow = other.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter(Boolean);
@@ -1840,13 +1851,17 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         var initial = document.createElement("div"); initial.className = "initial";
         initial.textContent = mname.charAt(0);
         // フォールバックはイニシャルのみ。アルバム写真にも別人にも落とさない
-        var fallback = function(){ im.style.display = "none"; initial.style.display = "flex"; };
+        var fallback = function(){
+          if(coverArtist && im.src !== coverArtist){ im.onerror = null; im.src = coverArtist; im.style.display = ""; initial.style.display = "none"; }
+          else { im.style.display = "none"; initial.style.display = "flex"; }
+        };
         im.onerror = fallback;
-        im.style.display = "none";
+        if(coverArtist){ im.src = coverArtist; initial.style.display = "none"; }
+        else im.style.display = "none";
         d.appendChild(im); d.appendChild(initial); d.appendChild(document.createTextNode(mname));
         mrow.appendChild(d);
         // v3: ソロ宣材写真用。旧セルカ/Deezerキャッシュは使わない
-        var cacheKey = "krt_member_profile3_" + themeKey + "_" + normName(mname);
+        var cacheKey = "krt_member_profile4_" + themeKey + "_" + normName(mname);
         var usePic = function(pic, thumb){
           if(!pic) return;
           im.style.display = ""; initial.style.display = "none";
@@ -1917,15 +1932,16 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     // （セルカ・マスター・現場・日常）だけ。アルバムジャケットは使わない
     var archImgs = document.querySelectorAll("[data-arch-img]");
     var stripImgs = document.querySelectorAll("[data-strip-img]");
-    Array.prototype.forEach.call(archImgs, function(el){ el.removeAttribute("src"); });
-    Array.prototype.forEach.call(stripImgs, function(el){ el.removeAttribute("src"); });
+    var placeholder = main ? hiRes(main.picture) : "";
+    Array.prototype.forEach.call(archImgs, function(el){ if(placeholder) el.src = placeholder; else el.removeAttribute("src"); });
+    Array.prototype.forEach.call(stripImgs, function(el){ if(placeholder) el.src = placeholder; else el.removeAttribute("src"); });
     if(main){
       var candidSeq = (window.__candidSeq = (window.__candidSeq || 0) + 1);
       var normKey = function(x){ return String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, ""); };
       var thumbHi2 = function(u){ return u && u.indexOf("bing.net/th?") !== -1 ? u + "&w=800&h=800&c=7&rs=1" : u; };
       var cGroup = GROUP_SEARCH[themeKey] || main.name;
       var cMembers = MEMBERS[themeKey] || [];
-      var slotEls = [$("collageImg"), $("profAvatar"), $("idImg")]
+      var slotEls = [$("collageImg"), $("idImg")]
         .concat(Array.prototype.slice.call(stripImgs))
         .concat(Array.prototype.slice.call(archImgs));
       var needPics = slotEls.length; // カバーはアーティスト写真なので除く
@@ -1953,8 +1969,10 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
             } else if(queue.length){
               // 読み込み失敗したら次の候補に自動差替（空枠にしない）
               setEl(el);
+            } else if(placeholder && el.src !== placeholder) {
+              el.onerror = null; el.src = placeholder;
             } else {
-              el.onerror = null; el.removeAttribute("src");
+              el.onerror = null;
             }
           };
           el.src = pic.i;
@@ -1971,7 +1989,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
           pre.src = coverPic.i;
         }
       };
-      var candidCacheKey = "krt_candid4_" + (themeKey || normKey(main.name));
+      var candidCacheKey = "krt_candid5_" + (themeKey || normKey(main.name));
       var cachedCandid = null;
       try { cachedCandid = JSON.parse(storeGet(candidCacheKey) || "null"); } catch(e){}
       var candidFresh = false;
@@ -1995,8 +2013,10 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
           var score = 0;
           if(/selfie|selca|fansite|fancam|instagram|mirror|airport|concert|weverse|behind|twitter|update|daily|group photo/.test(title)) score += 20;
           if(/concept|teaser|profile|photoshoot|photo ?shoot|pictorial|album|wallpaper|photo ?card|poster|merch|fanart|drawing/.test(title)) score -= 30;
-          // 原寸URLがあるもの（高画質）を優先
+          // 原寸URL・大きい画像（高画質）を優先、小さい画像はぼやけるので下げる
           if(r.img && r.thumb && r.img !== r.thumb) score += 5;
+          if(r.w) score += Math.min(r.w, 1200) / 40;
+          if(r.w && r.w < 400) score -= 25;
           return score;
         };
         var queries = [cGroup + " selfie", cGroup + " fansite", cGroup + " airport",
