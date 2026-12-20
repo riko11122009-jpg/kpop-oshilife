@@ -2416,7 +2416,7 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         };
         task().then(function(v){ done(); resolve(v); }, function(e){ done(); reject(e); });
       } };
-      if(__imgSearchActive < 6) entry.run();
+      if(__imgSearchActive < 10) entry.run();
       else if(entry.priority){
         var at = 0;
         while(at < __imgSearchQueue.length && __imgSearchQueue[at].priority) at++;
@@ -2424,11 +2424,47 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       } else __imgSearchQueue.push(entry);
     });
   }
+  function imgSearchStoreGet(key){
+    try {
+      var raw = localStorage.getItem("krt_imgsearch_v1:" + key);
+      if(!raw) return null;
+      var obj = JSON.parse(raw);
+      if(!obj || !obj.at || Date.now() - obj.at > 24 * 60 * 60 * 1000) return null;
+      return (obj.results && obj.results.length) ? obj.results : null;
+    } catch(e){ return null; }
+  }
+  function imgSearchStoreSet(key, results){
+    try {
+      localStorage.setItem("krt_imgsearch_v1:" + key,
+        JSON.stringify({ at: Date.now(), results: results.slice(0, 48) }));
+      var keys = [];
+      for(var i = 0; i < localStorage.length; i++){
+        var k = localStorage.key(i);
+        if(k && k.indexOf("krt_imgsearch_v1:") === 0) keys.push(k);
+      }
+      // 固定写真等の保存領域を圧迫しないよう古い順に間引く
+      if(keys.length > 48){
+        keys.map(function(k){
+          var at = 0;
+          try { at = JSON.parse(localStorage.getItem(k) || "{}").at || 0; } catch(e){}
+          return [at, k];
+        }).sort(function(a, b){ return a[0] - b[0]; })
+          .slice(0, keys.length - 48)
+          .forEach(function(pair){ try { localStorage.removeItem(pair[1]); } catch(e){} });
+      }
+    } catch(e){}
+  }
   function fetchImgSearch(kind, q, seq, priority){
     var key = kind + ":" + q;
     var hit = __imgSearchCache[key];
     if(hit && !(hit.seq !== undefined && hit.seq !== homePhotoSeq
       && seq !== undefined && seq === homePhotoSeq)) return hit.promise;
+    var stored = imgSearchStoreGet(key);
+    if(stored){
+      var storedPromise = Promise.resolve(stored);
+      __imgSearchCache[key] = { promise: storedPromise, seq: seq };
+      return storedPromise;
+    }
     var attempt = function(n){
       if(seq !== undefined && seq !== homePhotoSeq) return Promise.resolve([]);
       var status = 0;
@@ -2438,7 +2474,7 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         .then(function(data){ return (data && data.results) || []; })
         .catch(function(){ status = -1; return []; })
         .then(function(results){
-          if(results.length) return results;
+          if(results.length){ imgSearchStoreSet(key, results); return results; }
           // レート制限・一時エラーだけ少し待って再試行。空結果はキャッシュに残さない
           if((status === 429 || status >= 500 || status === -1) && n < 2
             && !(seq !== undefined && seq !== homePhotoSeq)){
@@ -3050,7 +3086,7 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
             return;
           }
           var query = queries[qi++];
-          fetchImgSearch(query.kind, query.q, photoSeq, 0).then(function(results){
+          fetchImgSearch(query.kind, query.q, photoSeq, 1).then(function(results){
             if(stale()) return;
             var banAll = {};
             Object.keys(banned).forEach(function(k){ banAll[k] = 1; });
@@ -3465,11 +3501,17 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         });
         return;
       }
-      fetchPools(rounds[ri]).then(function(){
+      var roundDone = false;
+      var nextRound = function(){
+        if(roundDone) return;
+        roundDone = true;
         if(stale()) return;
         fillOnce();
         runRound(ri + 1);
-      });
+      };
+      fetchPools(rounds[ri]).then(nextRound);
+      // 遅い1クエリで次ラウンドを止めない（届いた分は随時fillOnceで埋まる）
+      setTimeout(nextRound, 1100);
     };
     runRound(0);
   }
@@ -3529,9 +3571,8 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
   // ようアイドル時に1件ずつ直列で取り、結果は fetchImgSearch のキャッシュに残る。
   var __prefetchKey = "";
   function prefetchArtistPools(list){
-    var chain = Promise.resolve();
     list.forEach(function(a){
-      chain = chain.then(function(){
+      (function(){
         try {
           var tk = (typeof themeFor === "function") ? themeFor(a.name) : "";
           var solo = tk && typeof soloMemberFor === "function" ? soloMemberFor(a.name, tk) : "";
@@ -3559,17 +3600,14 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
               queries.push(["profile", groupSearch + " " + m]);
             }
           });
-          var seq = Promise.resolve();
+          // 直列だと他グループ全員分に何分もかかる。キュー側で同時実行を
+          // 絞っているので、ここでは一斉に投げてキャッシュを温める。
           queries.forEach(function(pair){
-            seq = seq.then(function(){
-              return fetchImgSearch(pair[0], pair[1], undefined, 0).catch(function(){ return []; });
-            });
+            fetchImgSearch(pair[0], pair[1], undefined, 0).catch(function(){ return []; });
           });
-          return seq;
-        } catch(e){ return null; }
-      });
+        } catch(e){}
+      })();
     });
-    return chain;
   }
   var __preloadKey = "";
   function preloadOshiPhotos(){
@@ -3582,15 +3620,13 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       var others = oshiList.filter(function(a){
         return !cur || String(a.id) !== String(cur.id);
       });
-      var rest = function(){
-        others.forEach(function(a){ preloadArtistPhotos(a, "low"); });
-        if(others.length && __prefetchKey !== key){
-          __prefetchKey = key;
-          prefetchArtistPools(others);
-        }
-      };
-      if(window.requestIdleCallback) window.requestIdleCallback(rest, { timeout: 2000 });
-      else setTimeout(rest, 600);
+      // アイドル待ちにすると切替までに温まらないので即開始する。
+      // 現在の推しを先に、他グループも続けて温める。
+      others.forEach(function(a){ preloadArtistPhotos(a, "low"); });
+      if(__prefetchKey !== key){
+        __prefetchKey = key;
+        prefetchArtistPools((cur ? [cur] : []).concat(others));
+      }
     } catch(e){}
   }
   function stopAudio(){
@@ -3880,13 +3916,14 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       storeSet("krt_photo_solo_only_20261220f", "1");
     }
   } catch(e){}
-  var BDAY_PREFIX = {bts:"BTS",seventeen:"SEVENTEEN",aespa:"aespa",blackpink:"BLACKPINK",twice:"TWICE",straykids:"Stray Kids",ive:"IVE",enhypen:"ENHYPEN",txt:"TXT",andteam:"&TEAM"};
+  var BDAY_PREFIX = {bts:"BTS",seventeen:"SEVENTEEN",aespa:"aespa",blackpink:"BLACKPINK",twice:"TWICE",straykids:"Stray Kids",ive:"IVE",enhypen:"ENHYPEN",txt:"TXT",newjeans:"NewJeans",lesserafim:"LE SSERAFIM",illit:"ILLIT",riize:"RIIZE",redvelvet:"Red Velvet",itzy:"ITZY",gidle:"(G)I-DLE",zerobaseone:"ZEROBASEONE",ateez:"ATEEZ",nct:"NCT",exo:"EXO",andteam:"&TEAM"};
   function oshiBirthdays(){
     var main = mainOshi();
     if(!main || typeof BIRTHDAYS === "undefined") return [];
     var tkB = themeFor(main.name);
     var soloB = soloMemberFor(main.name, tkB);
     var prefix = BDAY_PREFIX[tkB];
+    if(soloB && prefix) return BIRTHDAYS.filter(function(b){ return b[0].indexOf(prefix + " ") === 0 && b[0].slice(prefix.length + 1).toUpperCase() === soloB.toUpperCase(); });
     if(soloB) return BIRTHDAYS.filter(function(b){ return b[0].toUpperCase().indexOf(soloB.toUpperCase()) !== -1 && b[0].indexOf("デビュー") === -1; });
     if(prefix) return BIRTHDAYS.filter(function(b){ return b[0].indexOf(prefix + " ") === 0; });
     var n = main.name.toLowerCase();
@@ -4118,7 +4155,7 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         btn.appendChild(sm);
       }
       // 押した瞬間からそのアーティストの写真を先読みし、切替表示を即時にする
-      btn.addEventListener("pointerdown", function(){ preloadArtistPhotos(a, "high"); }, { passive: true });
+      btn.addEventListener("pointerdown", function(){ preloadArtistPhotos(a, "high"); prefetchArtistPools([a]); }, { passive: true });
       btn.addEventListener("click", function(){ oshiCurrentId = String(a.id); saveOshi(); renderHome(); renderOshi(); });
     });
     var add = document.createElement("button");
@@ -5077,7 +5114,7 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
   }
 
   // 2. カウントダウン（誕生日・デビュー記念日）
-  var BIRTHDAYS=[["BTS RM",9,12],["BTS JIN",12,4],["BTS SUGA",3,9],["BTS J-HOPE",2,18],["BTS JIMIN",10,13],["BTS V",12,30],["BTS JUNGKOOK",9,1],["BTS デビュー記念日",6,13],["SEVENTEEN S.COUPS",8,8],["SEVENTEEN JEONGHAN",10,4],["SEVENTEEN JOSHUA",12,30],["SEVENTEEN JUN",6,10],["SEVENTEEN HOSHI",6,15],["SEVENTEEN WONWOO",7,17],["SEVENTEEN WOOZI",11,22],["SEVENTEEN THE 8",11,7],["SEVENTEEN MINGYU",4,6],["SEVENTEEN DK",2,18],["SEVENTEEN SEUNGKWAN",1,16],["SEVENTEEN VERNON",2,18],["SEVENTEEN DINO",2,11],["Stray Kids Bang Chan",10,3],["Stray Kids Lee Know",10,25],["Stray Kids Changbin",8,11],["Stray Kids Hyunjin",3,20],["Stray Kids HAN",9,14],["Stray Kids Felix",9,15],["Stray Kids Seungmin",9,22],["Stray Kids I.N",2,8],["TWICE NAYEON",9,22],["TWICE JEONGYEON",11,1],["TWICE MOMO",11,9],["TWICE SANA",12,29],["TWICE JIHYO",2,1],["TWICE MINA",3,24],["TWICE DAHYUN",5,28],["TWICE CHAEYOUNG",4,23],["TWICE TZUYU",6,14],["BLACKPINK JISOO",1,3],["BLACKPINK JENNIE",1,16],["BLACKPINK ROSÉ",2,11],["BLACKPINK LISA",3,27],["aespa KARINA",4,11],["aespa GISELLE",10,30],["aespa WINTER",1,1],["aespa NINGNING",10,23],["IVE YUJIN",9,1],["IVE GAEUL",9,24],["IVE REI",2,3],["IVE WONYOUNG",8,31],["IVE LIZ",11,21],["IVE LEESEO",2,21],["ENHYPEN JUNGWON",2,9],["ENHYPEN HEESEUNG",10,15],["ENHYPEN JAY",4,20],["ENHYPEN JAKE",11,15],["ENHYPEN SUNGHOON",12,8],["ENHYPEN SUNOO",6,24],["ENHYPEN NI-KI",12,9],["TXT YEONJUN",9,13],["TXT SOOBIN",12,5],["TXT BEOMGYU",3,13],["TXT TAEHYUN",2,5],["TXT HUENINGKAI",8,14],["&TEAM K",10,21],["&TEAM FUMA",6,29],["&TEAM NICHOLAS",7,9],["&TEAM EJ",9,7],["&TEAM YUMA",2,7],["&TEAM JO",7,8],["&TEAM HARUA",5,1],["&TEAM TAKI",5,4],["&TEAM MAKI",2,17]];
+  var BIRTHDAYS=[["BTS RM",9,12],["BTS JIN",12,4],["BTS SUGA",3,9],["BTS J-HOPE",2,18],["BTS JIMIN",10,13],["BTS V",12,30],["BTS JUNGKOOK",9,1],["BTS デビュー記念日",6,13],["SEVENTEEN S.COUPS",8,8],["SEVENTEEN JEONGHAN",10,4],["SEVENTEEN JOSHUA",12,30],["SEVENTEEN JUN",6,10],["SEVENTEEN HOSHI",6,15],["SEVENTEEN WONWOO",7,17],["SEVENTEEN WOOZI",11,22],["SEVENTEEN THE 8",11,7],["SEVENTEEN MINGYU",4,6],["SEVENTEEN DK",2,18],["SEVENTEEN SEUNGKWAN",1,16],["SEVENTEEN VERNON",2,18],["SEVENTEEN DINO",2,11],["Stray Kids Bang Chan",10,3],["Stray Kids Lee Know",10,25],["Stray Kids Changbin",8,11],["Stray Kids Hyunjin",3,20],["Stray Kids HAN",9,14],["Stray Kids Felix",9,15],["Stray Kids Seungmin",9,22],["Stray Kids I.N",2,8],["TWICE NAYEON",9,22],["TWICE JEONGYEON",11,1],["TWICE MOMO",11,9],["TWICE SANA",12,29],["TWICE JIHYO",2,1],["TWICE MINA",3,24],["TWICE DAHYUN",5,28],["TWICE CHAEYOUNG",4,23],["TWICE TZUYU",6,14],["BLACKPINK JISOO",1,3],["BLACKPINK JENNIE",1,16],["BLACKPINK ROSÉ",2,11],["BLACKPINK LISA",3,27],["aespa KARINA",4,11],["aespa GISELLE",10,30],["aespa WINTER",1,1],["aespa NINGNING",10,23],["IVE YUJIN",9,1],["IVE GAEUL",9,24],["IVE REI",2,3],["IVE WONYOUNG",8,31],["IVE LIZ",11,21],["IVE LEESEO",2,21],["ENHYPEN JUNGWON",2,9],["ENHYPEN HEESEUNG",10,15],["ENHYPEN JAY",4,20],["ENHYPEN JAKE",11,15],["ENHYPEN SUNGHOON",12,8],["ENHYPEN SUNOO",6,24],["ENHYPEN NI-KI",12,9],["TXT YEONJUN",9,13],["TXT SOOBIN",12,5],["TXT BEOMGYU",3,13],["TXT TAEHYUN",2,5],["TXT HUENINGKAI",8,14],["NewJeans MINJI",5,7],["NewJeans HANNI",10,6],["NewJeans DANIELLE",4,11],["NewJeans HAERIN",5,15],["NewJeans HYEIN",4,21],["LE SSERAFIM SAKURA",3,19],["LE SSERAFIM CHAEWON",8,1],["LE SSERAFIM YUNJIN",10,8],["LE SSERAFIM KAZUHA",8,9],["LE SSERAFIM EUNCHAE",11,10],["ILLIT YUNAH",1,15],["ILLIT MINJU",5,11],["ILLIT MOKA",10,8],["ILLIT WONHEE",6,26],["ILLIT IROHA",2,4],["RIIZE SHOTARO",11,25],["RIIZE EUNSEOK",3,19],["RIIZE SUNGCHAN",9,13],["RIIZE WONBIN",3,2],["RIIZE SOHEE",11,21],["RIIZE ANTON",3,21],["Red Velvet IRENE",3,29],["Red Velvet SEULGI",2,10],["Red Velvet WENDY",2,21],["Red Velvet JOY",9,3],["Red Velvet YERI",3,5],["ITZY YEJI",5,26],["ITZY LIA",7,21],["ITZY RYUJIN",4,17],["ITZY CHAERYEONG",6,5],["ITZY YUNA",12,9],["(G)I-DLE MIYEON",1,31],["(G)I-DLE MINNIE",10,23],["(G)I-DLE SOYEON",8,26],["(G)I-DLE YUQI",9,23],["(G)I-DLE SHUHUA",1,6],["ZEROBASEONE HANBIN",6,13],["ZEROBASEONE JIWOONG",12,14],["ZEROBASEONE ZHANG HAO",7,25],["ZEROBASEONE MATTHEW",5,28],["ZEROBASEONE TAERAE",7,14],["ZEROBASEONE RICKY",5,20],["ZEROBASEONE GYUVIN",8,30],["ZEROBASEONE GUNWOOK",1,10],["ZEROBASEONE YUJIN",3,20],["ATEEZ HONGJOONG",11,7],["ATEEZ SEONGHWA",4,3],["ATEEZ YUNHO",3,23],["ATEEZ YEOSANG",6,15],["ATEEZ SAN",7,10],["ATEEZ MINGI",8,9],["ATEEZ WOOYOUNG",11,26],["ATEEZ JONGHO",10,12],["NCT TAEYONG",7,1],["NCT JOHNNY",2,9],["NCT TAEIL",6,14],["NCT YUTA",10,26],["NCT DOYOUNG",2,1],["NCT JAEHYUN",2,14],["NCT JUNGWOO",2,19],["NCT MARK",8,2],["NCT HAECHAN",6,6],["EXO XIUMIN",3,26],["EXO SUHO",5,22],["EXO LAY",10,7],["EXO BAEKHYUN",5,6],["EXO CHEN",9,21],["EXO CHANYEOL",11,27],["EXO D.O.",1,12],["EXO KAI",1,14],["EXO SEHUN",4,12],["&TEAM K",10,21],["&TEAM FUMA",6,29],["&TEAM NICHOLAS",7,9],["&TEAM EJ",9,7],["&TEAM YUMA",2,7],["&TEAM JO",7,8],["&TEAM HARUA",5,1],["&TEAM TAKI",5,4],["&TEAM MAKI",2,17]];
   function daysUntil(m,d){ var now=new Date(); var t=new Date(now.getFullYear(),m-1,d); var today=new Date(now.getFullYear(),now.getMonth(),now.getDate()); if(t<today) t=new Date(now.getFullYear()+1,m-1,d); return Math.round((t-today)/86400000); }
   function lifeCount(){
     var src=oshiBirthdays();

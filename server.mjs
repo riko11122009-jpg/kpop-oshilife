@@ -5076,7 +5076,7 @@ const server = http.createServer(async (req, res) => {
     const UA_DESK = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36";
     const UA_MOB = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1";
     const fetchText = async (u, ua, ref) => {
-      const res = await fetch(u, { headers: { "User-Agent": ua, "Accept-Language": "ja,en;q=0.8", ...(ref ? { Referer: ref } : {}) }, signal: AbortSignal.timeout(5000) });
+      const res = await fetch(u, { headers: { "User-Agent": ua, "Accept-Language": "ja,en;q=0.8", ...(ref ? { Referer: ref } : {}) }, signal: AbortSignal.timeout(3500) });
       if (!res.ok) throw new Error("http " + res.status);
       return res.text();
     };
@@ -5181,9 +5181,9 @@ const server = http.createServer(async (req, res) => {
       ];
       addLimit = 64;
       await runQueries(queries, async (query) => {
-        if (results.length >= 56) return;
+        if (results.length >= 40) return;
         await Promise.all([fetchBing(query, 64), fetchYahoo(query)]);
-      });
+      }, 6);
       if (results.length < 12) await fetchDDG(queries[0]);
       // V / RM / K 等の短い名前で候補が少ない時は別名寄りクエリでも集める
       if (results.length < 24) {
@@ -5224,7 +5224,7 @@ const server = http.createServer(async (req, res) => {
       addLimit = Infinity;
     } else {
       await Promise.all([fetchBing(q, 64), fetchYahoo(q)]);
-      if (results.length < 48) await fetchDDG(q);
+      if (results.length < 16) await fetchDDG(q);
       // 候補が少ないクエリ（短いメンバー名等）は関連クエリでも集めて空枠を防ぐ
       if (kind === "candid" && results.length < 24) {
         const extra = [q + " selfie", q + " portrait", q + " instagram"]
