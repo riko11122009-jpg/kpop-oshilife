@@ -79,6 +79,7 @@ function containsPersonalInfo(text) {
 }
 const boardRateMap = new Map();
 const imgSearchCache = new Map();
+const gachaCache = new Map(); // artistId -> {at, pool, albums}
 function boardRate(ip, limit = 10){
   const now=Date.now();
   const arr=(boardRateMap.get(ip)||[]).filter((t)=>now-t<60000);
@@ -200,6 +201,84 @@ const server = http.createServer(async (req, res) => {
       if (choice) poll.votes[choice] = (poll.votes[choice] || 0) + 1;
     }
     json(poll); return;
+  }
+
+  if (url.pathname === "/api/gacha") {
+    // 推し曲ガチャ: 登録アーティストの全アルバム（シングル/EP含む）収録曲すべてからランダム
+    let id = url.searchParams.get("id") || "";
+    const name = (url.searchParams.get("name") || "").trim().slice(0, 80);
+    const exclude = url.searchParams.get("exclude") || "";
+    try {
+      if (!/^\d+$/.test(id)) {
+        if (!name) { json({ error: "bad id" }, 400); return; }
+        const ares = await dzFetch("https://api.deezer.com/search/artist?q=" + encodeURIComponent(name) + "&limit=5");
+        const adata = ares.ok ? await ares.json() : { data: [] };
+        const exact = (adata.data || []).find((a) => String(a.name || "").toLowerCase() === name.toLowerCase()) || (adata.data || [])[0];
+        if (!exact) { json({ results: [], total: 0 }); return; }
+        id = String(exact.id);
+      }
+      let entry = gachaCache.get(id);
+      if (!entry || Date.now() - entry.at > 3600000) {
+        // 全アルバムをページングで取得
+        const albums = [];
+        for (let index = 0; index < 500; index += 100) {
+          const r = await dzFetch("https://api.deezer.com/artist/" + id + "/albums?limit=100&index=" + index);
+          if (!r.ok) break;
+          const d = await r.json();
+          const batch = d.data || [];
+          albums.push(...batch);
+          if (batch.length < 100 || albums.length >= (d.total || 0)) break;
+        }
+        // 各アルバムの全収録曲を並列取得（16並列）
+        const pool = [];
+        const seenTitle = new Set();
+        for (let i = 0; i < albums.length; i += 16) {
+          const chunk = albums.slice(i, i + 16);
+          const lists = await Promise.all(chunk.map(async (al) => {
+            try {
+              const r = await dzFetch("https://api.deezer.com/album/" + al.id + "/tracks?limit=100");
+              if (!r.ok) return [];
+              const d = await r.json();
+              return (d.data || []).map((t) => ({ t, al }));
+            } catch { return []; }
+          }));
+          for (const list of lists) for (const { t, al } of list) {
+            if (!t.preview) continue;
+            // 同じ曲がベスト盤等に重複収録されていても1回だけ（別バージョンはタイトルが違うので残る）
+            const key = String(t.title || "").toLowerCase().replace(/[\s　]/g, "");
+            if (!key || seenTitle.has(key)) continue;
+            seenTitle.add(key);
+            pool.push({
+              trackId: t.id,
+              trackName: t.title || "",
+              artistName: (t.artist && t.artist.name) || name,
+              previewUrl: t.preview,
+              albumTitle: al.title || "",
+              albumDate: al.release_date || "",
+              artworkUrl100: al.cover_xl || al.cover_big || al.cover_medium || al.cover || ""
+            });
+          }
+        }
+        entry = { at: Date.now(), pool, albums: albums.length };
+        if (pool.length) {
+          gachaCache.set(id, entry);
+          if (gachaCache.size > 30) gachaCache.delete(gachaCache.keys().next().value);
+        }
+      }
+      const pool = entry.pool;
+      if (!pool.length) { json({ results: [], total: 0, albums: entry.albums }); return; }
+      let pick = pool[Math.floor(Math.random() * pool.length)];
+      if (pool.length > 1 && String(pick.trackId) === exclude) {
+        pick = pool[(pool.indexOf(pick) + 1 + Math.floor(Math.random() * (pool.length - 1))) % pool.length];
+      }
+      // 試聴URLは期限切れ防止にその都度取り直す
+      try {
+        const tr = await dzFetch("https://api.deezer.com/track/" + pick.trackId);
+        if (tr.ok) { const td = await tr.json(); if (td.preview) pick = { ...pick, previewUrl: td.preview }; }
+      } catch {}
+      json({ results: [pick], total: pool.length, albums: entry.albums });
+    } catch { json({ results: [], total: 0 }, 502); }
+    return;
   }
   if (url.pathname === "/api/music") {
     const term = (url.searchParams.get("term") || "").trim().slice(0, 80);

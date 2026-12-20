@@ -1053,7 +1053,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
         <button type="button" class="arch wide" data-go="oshi"><span class="ph"><img data-arch-img alt=""><span class="tag">PROFILE</span><span class="heart">♡</span></span><b>推しページ</b><small>人気曲・アルバム・MV・スケジュール</small></button>
         <button type="button" class="arch" data-go="life:compat"><span class="ph"><img data-arch-img alt=""><span class="tag">DIAGNOSIS</span><span class="heart">♡</span></span><b>推し相性診断</b><small>結果はシェアできるよ</small></button>
         <button type="button" class="arch" data-go="life:trade"><span class="ph"><img data-arch-img alt=""><span class="tag">TRADE</span><span class="heart">♡</span></span><b>トレカ交換</b><small>譲・求を掲示板で</small></button>
-        <button type="button" class="arch" data-go="life:gacha"><span class="ph"><img data-arch-img alt=""><span class="tag">SONG</span><span class="heart">♡</span></span><b>今日の推し曲</b><small>曲ガチャで運命の1曲</small></button>
+        <button type="button" class="arch" data-go="life:gacha"><span class="ph"><img data-arch-img alt=""><span class="tag">SONG</span><span class="heart">♡</span></span><b>今日の推し曲</b><small>全曲ガチャで運命の1曲</small></button>
         <button type="button" class="arch" data-go="life:count"><span class="ph"><img data-arch-img alt=""><span class="tag">BIRTHDAY</span><span class="heart">♡</span></span><b>カウントダウン</b><small>誕生日まであと何日</small></button>
         <button type="button" class="arch" data-go="life:checkin"><span class="ph"><img data-arch-img alt=""><span class="tag">LIVE</span><span class="heart">♡</span></span><b>現場チェックイン</b><small>同じ公演の人を探そう</small></button>
         <button type="button" class="arch" data-go="life:cal"><span class="ph"><img data-arch-img alt=""><span class="tag">CALENDAR</span><span class="heart">♡</span></span><b>推し活カレンダー</b><small>誕生日と自分の予定</small></button>
@@ -2704,22 +2704,34 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     load();
   }
 
-  // 4. 今日の推し曲ガチャ
+  // 4. 今日の推し曲ガチャ（全アルバム収録曲すべてから）
   function lifeGacha(){
-    $("lifeBody").innerHTML=lifeTitle("今日の推し曲ガチャ","登録した推しの曲だけが出るよ")
+    var cur0=mainOshi();
+    $("lifeBody").innerHTML=lifeTitle("今日の推し曲ガチャ",cur0?esc(cur0.name)+"の全曲（全アルバム収録曲）からランダムで出るよ":"登録した推しの全曲から出るよ")
       +"<button type='button' class='btn' id='gachaBtn'>ガチャを回す ✦</button><div id='gachaOut' style='margin-top:14px'></div>";
-    $("gachaBtn").addEventListener("click",function(){
+    var lastId="";
+    function spin(){
       var cur=mainOshi();
       if(!cur){ $("gachaOut").innerHTML="<div class='music-empty'>先に推しを登録してね</div>"; return; }
-      var term=cur.name;
-      $("gachaOut").innerHTML="<div class='music-empty'>選曲中…</div>";
-      fetch("/api/music?term="+encodeURIComponent(term)).then(function(r){return r.json();}).then(function(d){
-        var rs=(d.results||[]).filter(function(x){return x.previewUrl;});
+      var btn=$("gachaBtn"); btn.disabled=true;
+      $("gachaOut").innerHTML="<div class='music-empty'>"+esc(cur.name)+"の全曲から選曲中…（初回は全アルバムを集めるので少し待ってね）</div>";
+      fetch("/api/gacha?id="+encodeURIComponent(cur.id||"")+"&name="+encodeURIComponent(cur.name||"")+"&exclude="+encodeURIComponent(lastId))
+      .then(function(r){return r.json();}).then(function(d){
+        btn.disabled=false;
+        var rs=d.results||[];
         if(!rs.length){ $("gachaOut").innerHTML="<div class='music-empty'>曲が見つからなかったよ。もう一回回してみて</div>"; return; }
-        var t=rs[Math.floor(Math.random()*Math.min(rs.length,15))];
-        $("gachaOut").innerHTML="<div class='life-item' style='text-align:center'>"+(t.artworkUrl100?"<img src='"+esc(t.artworkUrl100)+"' style='width:120px;height:120px;border-radius:18px;object-fit:cover'>":"")+"<div style='font-weight:800;margin-top:8px'>"+esc(t.trackName)+"</div><div class='life-meta'>"+esc(t.artistName)+"</div><audio controls src='"+esc(t.previewUrl)+"' style='width:100%;margin-top:10px'></audio></div>";
-      }).catch(function(){ $("gachaOut").innerHTML="<div class='music-empty'>読み込めなかったよ</div>"; });
-    });
+        var t=rs[0]; lastId=String(t.trackId||"");
+        $("gachaOut").innerHTML="<div class='life-item' style='text-align:center'>"
+          +(t.artworkUrl100?"<img src='"+esc(t.artworkUrl100)+"' style='width:160px;height:160px;border-radius:20px;object-fit:cover'>":"")
+          +"<div style='font-weight:800;margin-top:10px;font-size:18px'>"+esc(t.trackName)+"</div>"
+          +"<div class='life-meta'>"+esc(t.artistName)+(t.albumTitle?" ／ "+esc(t.albumTitle):"")+(t.albumDate?"（"+esc(String(t.albumDate).slice(0,4))+"）":"")+"</div>"
+          +(d.total?"<div class='life-meta' style='margin-top:4px'>全"+d.total+"曲"+(d.albums?"（"+d.albums+"アルバム）":"")+"の中から選ばれた1曲 ✦</div>":"")
+          +(t.previewUrl?"<audio controls autoplay src='"+esc(t.previewUrl)+"' style='width:100%;margin-top:12px'></audio>":"")
+          +"<button type='button' class='btn' id='gachaAgain' style='margin-top:12px'>もう一回回す ✦</button></div>";
+        $("gachaAgain").addEventListener("click",spin);
+      }).catch(function(){ btn.disabled=false; $("gachaOut").innerHTML="<div class='music-empty'>読み込めなかったよ。もう一回回してみて</div>"; });
+    }
+    $("gachaBtn").addEventListener("click",spin);
   }
 
   // 5. 現場チェックイン
