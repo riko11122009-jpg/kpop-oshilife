@@ -874,6 +874,16 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     .member{width:76px}.member img{width:72px;height:72px}
   }
 
+  /* メンバー全員表示: 横スクロールで切れず、人数に応じたグリッドで折り返す */
+  .collage .member-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 8px;overflow:visible;padding:2px 0 4px}
+  .collage .member{width:auto;min-width:0;font-size:10.5px;line-height:1.25;overflow-wrap:anywhere}
+  .collage .member img,.collage .member .initial{width:100%;max-width:84px;height:auto;aspect-ratio:1/1;margin:0 auto 5px}
+  .collage .member .initial{font-size:clamp(20px,7vw,30px)}
+  @media (max-width:400px){
+    .collage .member-row{gap:12px 6px}
+    .collage .member{font-size:10px}
+  }
+
   .goods-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:10px}
   .goods-hit{background:#fff;border:1px solid var(--line);border-radius:16px;padding:6px;text-align:left;cursor:pointer}
   .goods-hit img{width:100%;height:104px;object-fit:cover;border-radius:12px;display:block;background:#f3e8ff}
@@ -1840,6 +1850,11 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       });
       $("membersCard").style.display = members.length ? "" : "none";
       var mrow = $("memberRow"); mrow.innerHTML = "";
+      // 全員が切れずに見える列数（BTS7人=4+3、SEVENTEEN13人=5+5+3 など）
+      var mcols = members.length <= 4 ? Math.max(members.length, 1)
+        : members.length <= 6 ? members.length
+        : members.length <= 8 ? 4 : 5;
+      mrow.style.gridTemplateColumns = "repeat(" + mcols + ",1fr)";
       var memberSeq = (window.__memberSeq = (window.__memberSeq || 0) + 1);
       var normName = function(x){ return String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, ""); };
       var groupSearch = GROUP_SEARCH[themeKey] || main.name;
