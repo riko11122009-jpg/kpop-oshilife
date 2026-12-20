@@ -215,6 +215,66 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+
+  // 神パートの共有投稿（メモリ保持・みんなが見れる）
+  if (url.pathname === "/api/godpart") {
+    const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "?").split(",")[0];
+    if (!globalThis.__godparts) globalThis.__godparts = [];
+    const godparts = globalThis.__godparts;
+    if (req.method === "GET") {
+      const group = String(url.searchParams.get("group") || "").slice(0, 40);
+      const token = url.searchParams.get("token") || "";
+      const items = godparts.filter((it) => !group || it.group === group).slice(0, 100)
+        .map((it) => ({ id: it.id, group: it.group, artist: it.artist, title: it.title, time: it.time, memo: it.memo, url: it.url, at: it.at, mine: !!token && it.token === token }));
+      json({ items });
+      return;
+    }
+    if (req.method === "POST") {
+      if (!boardRate("godpart:" + ip, 5)) { json({ error: "投稿が速すぎるよ。少し待ってね" }, 429); return; }
+      let body = {};
+      try { let raw = ""; for await (const ch of req) { raw += ch; if (raw.length > 5000) break; } body = JSON.parse(raw || "{}"); } catch {}
+      const token = String(body.token || "").slice(0, 60);
+      if (!token) { json({ error: "入力を確認してね" }, 400); return; }
+      if (body.del) {
+        globalThis.__godparts = godparts.filter((it) => !(it.id === String(body.del) && it.token === token));
+        json({ ok: true }); return;
+      }
+      const clean = (v, n) => String(v || "").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, n);
+      let safeUrl = "";
+      const rawUrl = clean(body.url, 300);
+      if (rawUrl) {
+        try {
+          const u = new URL(rawUrl);
+          const hosts = ["youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be", "music.youtube.com", "weverse.io", "www.weverse.io"];
+          if (u.protocol !== "https:" || !hosts.includes(u.hostname.toLowerCase())) {
+            json({ error: "共有URLはYouTube／Weverseの公式リンクだけにしてね" }, 400); return;
+          }
+          safeUrl = u.toString().slice(0, 300);
+        } catch { json({ error: "URLを確認してね" }, 400); return; }
+      }
+      const item = {
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+        token, at: Date.now(),
+        group: clean(body.group, 40),
+        artist: clean(body.artist, 40),
+        title: clean(body.title, 60),
+        time: clean(body.time, 10) || "0:00",
+        memo: clean(body.memo, 120),
+        url: safeUrl,
+      };
+      if (!item.group || !item.title) { json({ error: "曲名・動画名を入れてね" }, 400); return; }
+      if (containsPersonalInfo(item.artist + " " + item.title + " " + item.time + " " + item.memo)) {
+        json({ error: "個人情報（連絡先・SNS ID等）は書けないよ" }, 400); return;
+      }
+      godparts.unshift(item);
+      globalThis.__godparts = godparts.slice(0, 500);
+      json({ ok: true, id: item.id });
+      return;
+    }
+    json({ error: "bad method" }, 405);
+    return;
+  }
+
   const DZ = { headers: { "Accept": "application/json", "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15" } };
   const dzFetch = (u) => fetch(u, { ...DZ, signal: AbortSignal.timeout(8000) });
   if (url.pathname === "/healthz") { json({ ok: true }); return; }

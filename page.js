@@ -5552,7 +5552,11 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       +"<div class='fx-form'><input id='godTitle' type='text' maxlength='60' placeholder='曲名・動画名'>"
       +"<div class='fx-row'><input id='godTime' type='text' maxlength='10' placeholder='時刻 例 2:14'><input id='godMemo' type='text' maxlength='80' placeholder='一言メモ'></div>"
       +"<input id='godUrl' type='url' maxlength='300' placeholder='URL（任意）'>"
-      +"<button type='button' class='btn btn-sub' id='godAdd'>ブックマークを追加</button></div>";
+      +"<button type='button' class='btn btn-sub' id='godAdd'>ブックマークを追加</button>"
+      +"<button type='button' class='btn' id='godShare'>みんなに共有して投稿</button>"
+      +"<div class='life-meta'>共有投稿は同じ推しのページでみんなが見れるよ。連絡先・SNS IDなどの個人情報は書けないよ。URLはYouTube／Weverseだけだよ。</div></div>"
+      +"<div class='oshi-sec-title'>みんなの神パート投稿</div>"
+      +"<div id='godShared'><div class='life-meta'>読み込み中…</div></div>";
     Array.prototype.forEach.call(document.querySelectorAll("[data-godfilter]"),function(b){ b.addEventListener("click",function(){ storeSet("krt_god_filter",b.getAttribute("data-godfilter")); lifeGodpart(); }); });
     Array.prototype.forEach.call(document.querySelectorAll("[data-godmv]"),function(b){ b.addEventListener("click",function(){ var g=shown[+b.getAttribute("data-godmv")]; openOfficialMv(soloG?oshiName():groupLabel(tk),g[0],g[1],b); }); });
     Array.prototype.forEach.call(document.querySelectorAll("[data-godcopy]"),function(b){ b.addEventListener("click",function(){ var g=shown[+b.getAttribute("data-godcopy")]; copyText(oshiName()+"「"+g[0]+"」の"+g[2]+"、"+g[4]+"。ここ見てほしい ✦",b); }); });
@@ -5561,6 +5565,59 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       if(!$("godTitle").value.trim()){ alert("曲名・動画名を入れてね"); return; }
       mine.unshift({title:$("godTitle").value.trim(),time:$("godTime").value.trim()||"0:00",memo:$("godMemo").value.trim(),url:$("godUrl").value.trim()});
       saveJSON(key,mine); lifeGodpart();
+    });
+    function godSharedLoad(){
+      var box=$("godShared"); if(!box) return;
+      fetch("/api/godpart?group="+encodeURIComponent(tk||"")+"&token="+encodeURIComponent(lifeToken()))
+        .then(function(r){ return r.json(); })
+        .then(function(d){
+          var el=$("godShared"); if(!el) return;
+          var items=(d&&d.items)||[];
+          if(!items.length){ el.innerHTML="<div class='life-meta'>まだ共有投稿が無いよ。最初の神パートを投稿してみてね✦</div>"; return; }
+          el.innerHTML=items.map(function(it,i){
+            var when=new Date(it.at||Date.now());
+            var dateStr=(when.getMonth()+1)+"/"+when.getDate();
+            return "<div class='life-item'><span class='fx-tag'>"+esc(it.time||"0:00")+"</span><b>"+esc(it.title)+"</b> <span class='life-meta'>"+esc(it.artist||"")+"・"+dateStr+"</span>"
+              +(it.memo?"<br><span class='life-meta'>"+esc(it.memo)+"</span>":"")
+              +(it.url?"<br><a href='"+esc(it.url)+"' target='_blank' rel='noopener' style='font-size:12px;font-weight:800'>リンクを開く ↗</a>":"")
+              +"<div style='margin-top:6px;display:flex;gap:8px;flex-wrap:wrap'>"
+              +"<button type='button' class='btn btn-sub' data-godimport='"+i+"'>ブックマークに追加</button>"
+              +(it.mine?"<button type='button' class='life-del' data-godshareddel='"+esc(it.id)+"'>自分の投稿を削除</button>":"")
+              +"</div></div>";
+          }).join("");
+          Array.prototype.forEach.call(el.querySelectorAll("[data-godimport]"),function(b){
+            b.addEventListener("click",function(){
+              var it=items[+b.getAttribute("data-godimport")]; if(!it) return;
+              mine.unshift({title:it.title,time:it.time||"0:00",memo:it.memo||"",url:it.url||""});
+              saveJSON(key,mine); lifeGodpart();
+            });
+          });
+          Array.prototype.forEach.call(el.querySelectorAll("[data-godshareddel]"),function(b){
+            b.addEventListener("click",function(){
+              fetch("/api/godpart",{method:"POST",headers:{"Content-Type":"application/json"},
+                body:JSON.stringify({del:b.getAttribute("data-godshareddel"),token:lifeToken()})})
+                .then(function(){ godSharedLoad(); }).catch(function(){});
+            });
+          });
+        })
+        .catch(function(){ var el=$("godShared"); if(el) el.innerHTML="<div class='life-meta'>共有投稿を読み込めなかったよ。少し待って開き直してね。</div>"; });
+    }
+    godSharedLoad();
+    $("godShare").addEventListener("click",function(){
+      var title=$("godTitle").value.trim();
+      if(!title){ alert("曲名・動画名を入れてね"); return; }
+      if(!tk){ alert("先に推しを登録してね"); return; }
+      var btn=this; btn.disabled=true;
+      fetch("/api/godpart",{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({token:lifeToken(),group:tk||"",artist:oshiName(),title:title,time:$("godTime").value.trim()||"0:00",memo:$("godMemo").value.trim(),url:$("godUrl").value.trim()})})
+        .then(function(r){ return r.json().then(function(d){ return {ok:r.ok,d:d}; }); })
+        .then(function(res){
+          btn.disabled=false;
+          if(!res.ok||res.d.error){ alert((res.d&&res.d.error)||"投稿できなかったよ"); return; }
+          alert("みんなに共有したよ✦");
+          godSharedLoad();
+        })
+        .catch(function(){ btn.disabled=false; alert("投稿できなかったよ。少し待って試してね"); });
     });
   }
   var VERSIONS={
