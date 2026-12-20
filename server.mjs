@@ -293,67 +293,123 @@ const server = http.createServer(async (req, res) => {
     const cacheKey = kind + ":" + q.toLowerCase();
     const cached = imgSearchCache.get(cacheKey);
     if (cached && Date.now() - cached.at < 10 * 60 * 1000) { json({ results: cached.results }); return; }
-    try {
-      const res = await fetch("https://www.bing.com/images/search?q=" + encodeURIComponent(q) + "&form=HDRSC2&first=1&count=35", {
-        headers: { "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1", "Accept-Language": "ja,en;q=0.8" },
-        signal: AbortSignal.timeout(8000),
-      });
-      if (!res.ok) { json({ results: [] }, 502); return; }
-      const htmlText = await res.text();
-      const shopDomains = ["mercari.com","rakuten.co.jp","amazon.co.jp","amazon.com","weverseshop.io","weverse.io","universal-music.co.jp","tower.jp","hmv.co.jp","qoo10.jp","fril.jp","shopping.yahoo.co.jp","store.line.me","linefriends","bts-official.jp","smglobalshop.com","ygselect.com","jyp.shop","kpopmart","ktown4u.com","yes24.com","aladin.co.kr","suruga-ya.jp","animate-onlineshop.jp","amiami.jp","ebay.com","buyee.jp"];
-      const seen = new Set(); const results = [];
-      const re = /class="iusc"[^>]*\sm="([^"]+)"/g;
-      let m;
-      while ((m = re.exec(htmlText)) && results.length < 60) {
+    const shopDomains = ["mercari.com","rakuten.co.jp","amazon.co.jp","amazon.com","weverseshop.io","weverse.io","universal-music.co.jp","tower.jp","hmv.co.jp","qoo10.jp","fril.jp","shopping.yahoo.co.jp","store.line.me","linefriends","bts-official.jp","smglobalshop.com","ygselect.com","jyp.shop","kpopmart","ktown4u.com","yes24.com","aladin.co.kr","suruga-ya.jp","animate-onlineshop.jp","amiami.jp","ebay.com","buyee.jp"];
+    const results = []; const seen = new Set();
+    const add = (title, link, thumb, img) => {
+      title = String(title || q).slice(0, 120);
+      if (!/^https:\/\//.test(link || "") || !/^https:\/\//.test(thumb || "")) return;
+      if (containsPersonalInfo(title)) return;
+      if (seen.has(thumb)) return;
+      seen.add(thumb);
+      let host = ""; try { host = new URL(link).hostname; } catch { return; }
+      const shop = shopDomains.some((dom) => host === dom || host.endsWith("." + dom) || host.includes(dom)) ? 0 : 1;
+      results.push({ title, link, thumb, img: /^https:\/\//.test(img || "") ? img : thumb, host, shop });
+    };
+    const UA_DESK = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36";
+    const UA_MOB = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1";
+    const fetchText = async (u, ua, ref) => {
+      const res = await fetch(u, { headers: { "User-Agent": ua, "Accept-Language": "ja,en;q=0.8", ...(ref ? { Referer: ref } : {}) }, signal: AbortSignal.timeout(8000) });
+      if (!res.ok) throw new Error("http " + res.status);
+      return res.text();
+    };
+    const parseBing = (htmlText) => {
+      const re = /class="iusc"[^>]*\sm="([^"]+)"/g; let m, n = 0;
+      while ((m = re.exec(htmlText)) && n < 60) {
         try {
           const d = JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/&#39;/g, "'"));
-          const title = String(d.t || "").slice(0, 120);
-          const link = String(d.purl || "");
-          const thumb = String(d.turl || "");
-          const img = String(d.murl || "");
-          if (!title || !/^https:\/\//.test(link) || !/^https:\/\//.test(thumb)) continue;
-          if (containsPersonalInfo(title)) continue;
-          const host = new URL(link).hostname;
-          if (seen.has(thumb)) continue;
-          seen.add(thumb);
-          const shop = shopDomains.some((dom) => host === dom || host.endsWith("." + dom) || host.includes(dom)) ? 0 : 1;
-          results.push({ title, link, thumb, img: /^https:\/\//.test(img) ? img : thumb, host, shop });
+          add(d.t, d.purl, d.turl, d.murl); n++;
         } catch {}
       }
-      if (kind === "profile") {
-        // メンバー一覧用: ソロ宣材風（コンセプト/ティーザー/プロフィール/公式）を優先。
-        // セルカ・マスター・壁紙・グッズ系は下げる
-        const profileScore = (r) => {
-          const t = r.title.toLowerCase();
-          let s = 0;
-          if (/concept|teaser|profile|official|photoshoot|photo ?shoot|pictorial|season'?s greetings|photo-?folio/.test(t)) s += 30;
-          if (/dbkpop|kprofiles|kpopping|pinterest/.test(r.host)) s += 10;
-          if (/selfie|selca|셀카|fansite|fancam|instagram|mirror|airport|concert|fanart|drawing/.test(t)) s -= 30;
-          if (/wallpaper|photo ?card|trading|slogan|merch|poster|album cover/.test(t)) s -= 25;
-          if (r.shop === 0) s -= 40;
-          return s;
-        };
-        results.sort((a, b) => profileScore(b) - profileScore(a));
-      } else if (kind === "candid") {
-        // 本人のセルカ/マスター/現場写真風を優先。宣材・壁紙・グッズ系は下げる
-        const faceScore = (r) => {
-          const t = r.title.toLowerCase();
-          let s = 0;
-          if (/selfie|selca|셀카|fansite|fancam|instagram|insta|twitter|mirror|airport|concert|weverse|behind|daily|update/.test(t)) s += 30;
-          if (/pinterest|koreaboo|allkpop|soompi|idntimes|dbkpop/.test(r.host)) s += 10;
-          if (/wallpaper|profile|teaser|album|concept photo|photo ?card|trading|slogan|merch|poster|fanart|drawing|edit/.test(t)) s -= 25;
-          if (r.shop === 0) s -= 40;
-          return s;
-        };
-        results.sort((a, b) => faceScore(b) - faceScore(a));
-      } else {
-        results.sort((a, b) => a.shop - b.shop);
-      }
-      const out = results.slice(0, 24).map(({ title, link, thumb, img, host }) => ({ title, link, thumb, img, host }));
-      imgSearchCache.set(cacheKey, { at: Date.now(), results: out });
-      if (imgSearchCache.size > 200) imgSearchCache.delete(imgSearchCache.keys().next().value);
-      json({ results: out });
-    } catch { json({ results: [] }, 502); }
+    };
+    // 1) Bing（本番Render IPでは空返しになることがあるため複数UA/エンドポイント）
+    for (const [u, ua] of [
+      ["https://www.bing.com/images/async?q=" + encodeURIComponent(q) + "&first=1&count=35&mmasync=1", UA_DESK],
+      ["https://www.bing.com/images/search?q=" + encodeURIComponent(q) + "&form=HDRSC2&first=1&count=35", UA_DESK],
+      ["https://www.bing.com/images/search?q=" + encodeURIComponent(q) + "&form=HDRSC2&first=1&count=35", UA_MOB],
+    ]) {
+      if (results.length >= 20) break;
+      try { parseBing(await fetchText(u, ua)); } catch {}
+    }
+    // 2) Yahoo! JAPAN 画像検索（mspサムネイル）
+    if (results.length < 20) {
+      try {
+        const htmlText = await fetchText("https://search.yahoo.co.jp/image/search?p=" + encodeURIComponent(q), UA_MOB);
+        const re = /https:\/\/msp\.c\.yimg\.jp\/images\/v2\/[^"'\s<>]+/g; let m, n = 0;
+        while ((m = re.exec(htmlText)) && n < 30) {
+          const u = m[0].replace(/&amp;/g, "&");
+          if (u.endsWith("/crawler")) continue;
+          add(q + " photo " + (n + 1), "https://search.yahoo.co.jp/image/search?p=" + encodeURIComponent(q), u, u); n++;
+        }
+      } catch {}
+    }
+    // 3) DuckDuckGo i.js
+    if (results.length < 20) {
+      try {
+        const page = await fetchText("https://duckduckgo.com/?q=" + encodeURIComponent(q) + "&iax=images&ia=images", UA_DESK);
+        const vm = page.match(/vqd=([\d-]+)/);
+        if (vm) {
+          const txt = await fetchText("https://duckduckgo.com/i.js?l=us-en&o=json&q=" + encodeURIComponent(q) + "&vqd=" + vm[1] + "&f=,,,&p=1", UA_DESK, "https://duckduckgo.com/");
+          const data = JSON.parse(txt);
+          for (const r of (data.results || []).slice(0, 30)) add(r.title, r.url, r.thumbnail, r.image);
+        }
+      } catch {}
+    }
+    // 4) 最終フォールバック: Deezer公式画像（空枠にしない。タイトルにqを含めクライアント判定を通す）
+    if (results.length < 8) {
+      try {
+        const term = q.replace(/selfie|selca|fansite|airport|concept photo|トレカ|グッズ|公式/gi, "").trim() || q;
+        const toks = term.split(/\s+/).filter(Boolean);
+        const candidates = [term, toks[0], toks[toks.length - 1]].filter((v, i, a) => v && a.indexOf(v) === i);
+        let artists = [];
+        for (const cand of candidates) {
+          const ares = await dzFetch("https://api.deezer.com/search/artist?q=" + encodeURIComponent(cand) + "&limit=5");
+          if (!ares.ok) continue;
+          const adata = await ares.json();
+          const list = (adata.data || []).filter((a) => {
+            const n = String(a.name || "").toLowerCase();
+            return toks.some((t) => n.includes(t.toLowerCase()) || t.toLowerCase().includes(n));
+          });
+          if (list.length) { artists = list; break; }
+        }
+        if (artists.length) {
+          artists.forEach((a, i) => {
+            const pic = a.picture_xl || a.picture_big || a.picture_medium || "";
+            if (pic) add(q + " official photo " + (a.name || "") + " " + (i + 1), a.link || "https://www.deezer.com", pic, pic);
+          });
+          const first = artists[0];
+          if (first && first.id) {
+            const albRes = await dzFetch("https://api.deezer.com/artist/" + first.id + "/albums?limit=20");
+            if (albRes.ok) {
+              const alb = await albRes.json();
+              (alb.data || []).forEach((a, i) => {
+                const pic = a.cover_xl || a.cover_big || a.cover_medium || "";
+                if (pic) add(q + " official photo " + (first.name || "") + " " + (a.title || "") + " " + (i + 1), a.link || first.link || "https://www.deezer.com", pic, pic);
+              });
+            }
+          }
+        }
+      } catch {}
+    }
+    if (kind === "profile") {
+      const profileScore = (r) => { const t = r.title.toLowerCase(); let s = 0;
+        if (/concept|teaser|profile|official|photoshoot|photo ?shoot|pictorial|season'?s greetings|photo-?folio/.test(t)) s += 30;
+        if (/dbkpop|kprofiles|kpopping|pinterest/.test(r.host)) s += 10;
+        if (/selfie|selca|fansite|fancam|instagram|mirror|airport|concert|fanart|drawing/.test(t)) s -= 30;
+        if (/wallpaper|photo ?card|trading|slogan|merch|poster|album cover/.test(t)) s -= 25;
+        if (r.shop === 0) s -= 40; return s; };
+      results.sort((a, b) => profileScore(b) - profileScore(a));
+    } else if (kind === "candid") {
+      const faceScore = (r) => { const t = r.title.toLowerCase(); let s = 0;
+        if (/selfie|selca|fansite|fancam|instagram|insta|twitter|mirror|airport|concert|weverse|behind|daily|update/.test(t)) s += 30;
+        if (/pinterest|koreaboo|allkpop|soompi|idntimes|dbkpop/.test(r.host)) s += 10;
+        if (/wallpaper|profile|teaser|album|concept photo|photo ?card|trading|slogan|merch|poster|fanart|drawing|edit/.test(t)) s -= 25;
+        if (r.shop === 0) s -= 40; return s; };
+      results.sort((a, b) => faceScore(b) - faceScore(a));
+    } else { results.sort((a, b) => a.shop - b.shop); }
+    const out = results.slice(0, 24).map(({ title, link, thumb, img, host }) => ({ title, link, thumb, img, host }));
+    if (out.length) imgSearchCache.set(cacheKey, { at: Date.now(), results: out });
+    if (imgSearchCache.size > 200) imgSearchCache.delete(imgSearchCache.keys().next().value);
+    json({ results: out });
     return;
   }
   if (url.pathname === "/api/album") {
