@@ -1991,7 +1991,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
           pre.src = coverPic.i;
         }
       };
-      var candidCacheKey = "krt_candid6_" + (themeKey || normKey(main.name));
+      var candidCacheKey = "krt_candid7_" + (themeKey || normKey(main.name));
       var cachedCandid = null;
       try { cachedCandid = JSON.parse(storeGet(candidCacheKey) || "null"); } catch(e){}
       var candidFresh = false;
@@ -2015,10 +2015,22 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
           // 空港ファッション・報道系は完全除外
           if(/airport|incheon|gimpo|departure|arrival|street style|fashion week|press conference|red carpet/.test(title) || title.indexOf("空港") !== -1) return -999;
           var score = 0;
+          // メンバー個人写真を最優先: タイトルに1人だけ名前があるものを上げ、
+          // 複数メンバー/グループ写真は下げる（BTSは7人の個人写真中心に）
+          var memberHits = 0;
+          cMembers.forEach(function(mn){
+            var mk = normKey(mn);
+            var hitM = mk.length >= 4 ? normTitle.indexOf(mk) !== -1 : words.indexOf(mk) !== -1;
+            if(hitM) memberHits++;
+          });
+          if(memberHits === 1) score += 45;
+          else if(memberHits === 2) score += 5;
+          else if(memberHits >= 3) score -= 35;
+          if(/group photo|group selfie|all members|ot7|full group/.test(title)) score -= 30;
           if(/selfie|selca|mirror/.test(title)) score += 35;
           if(/fansite|fancam|stage|concert|music bank|inkigayo|showcase/.test(title)) score += 30;
           if(/pretty|aesthetic|cute|beautiful|visual|icon|pfp/.test(title)) score += 20;
-          if(/instagram|weverse|behind|twitter|update|daily|group photo/.test(title)) score += 12;
+          if(/instagram|weverse|behind|twitter|update|daily/.test(title)) score += 12;
           if(/concept|teaser|profile|photoshoot|photo ?shoot|pictorial|album|wallpaper|photo ?card|poster|merch|fanart|drawing|news|dispatch|press|street|fashion/.test(title)) score -= 45;
           // 原寸・高解像度を厳しく優先、小さい画像はぼやけるので大きく下げる
           if(r.img && r.thumb && r.img !== r.thumb) score += 10;
@@ -2028,49 +2040,81 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
           if(r.w && r.w >= 1200) score += 30;
           return score;
         };
-        var queries = [cGroup + " pretty selfie", cGroup + " fansite stage", cGroup + " aesthetic selfie",
-          cGroup + " concert pretty", cGroup + " group selfie", cGroup + " instagram selfie",
-          cGroup + " weverse selfie", cGroup + " mirror selfie cute"];
-        cMembers.forEach(function(mn){
-          queries.push(cGroup + " " + mn + " pretty selfie");
-          queries.push(cGroup + " " + mn + " fansite stage");
-          queries.push(cGroup + " " + mn + " aesthetic");
+        // メンバー個人写真中心: メンバー別クエリを先に全部回し、グループ検索は補充用に最後
+        var queries = [];
+        [" pretty selfie", " fansite stage", " aesthetic selfie", " mirror selfie"].forEach(function(suffix){
+          cMembers.forEach(function(mn){ queries.push({ q:cGroup + " " + mn + suffix, m:mn }); });
         });
+        [cGroup + " pretty selfie", cGroup + " fansite stage", cGroup + " aesthetic selfie",
+          cGroup + " concert pretty", cGroup + " instagram selfie", cGroup + " weverse selfie"]
+          .forEach(function(q){ queries.push({ q:q, m:"" }); });
         var targetPics = needPics + 14; // 枠数＋読み込み失敗時の予備
         var collected = [];
-        var collectFrom = function(list){
+        var collectFrom = function(list, member){
           list.forEach(function(r){
             if(!r.img && !r.thumb) return;
             var s = candidScore(r);
-            if(s > -999) collected.push({ s:s, i:r.img || thumbHi2(r.thumb), t:r.thumb || "", k:r.title || "" });
+            // メンバー別検索で取れた個人写真をさらに優先
+            if(member) s += 20;
+            if(s > -999) collected.push({ s:s, i:r.img || thumbHi2(r.thumb), t:r.thumb || "", k:r.title || "", m:member || "" });
           });
         };
         var dedupePics = function(){
-          var sorted = collected.slice().sort(function(a, b){ return b.s - a.s; });
           var seen = {}, pics = [];
-          // まず非宣材スコア0以上、足りなければ残りも補充に使う
-          [0, -999].forEach(function(minScore){
-            sorted.forEach(function(pic){
-              if(pic.s < minScore) return;
-              var keys = imgKeysOf(pic.i, pic.k).concat(imgKeysOf(pic.t, ""));
-              if(keys.some(function(k){ return seen[k]; })) return;
-              keys.forEach(function(k){ seen[k] = 1; });
-              pics.push({ i:pic.i, t:pic.t, k:pic.k });
-            });
+          var tryAdd = function(pic){
+            var keys = imgKeysOf(pic.i, pic.k).concat(imgKeysOf(pic.t, ""));
+            if(keys.some(function(k){ return seen[k]; })) return false;
+            keys.forEach(function(k){ seen[k] = 1; });
+            pics.push({ i:pic.i, t:pic.t, k:pic.k });
+            return true;
+          };
+          // メンバーごとに分けてスコア順にし、1人ずつ順番に配置（7人バランスよく）
+          var byMember = {};
+          cMembers.forEach(function(mn){ byMember[mn] = []; });
+          var groupPics = [];
+          collected.slice().sort(function(a, b){ return b.s - a.s; }).forEach(function(pic){
+            if(pic.s < 0) return;
+            if(pic.m && byMember[pic.m]) byMember[pic.m].push(pic);
+            else groupPics.push(pic);
           });
+          var ptr = {};
+          cMembers.forEach(function(mn){ ptr[mn] = 0; });
+          var added = true;
+          while(added && pics.length < targetPics){
+            added = false;
+            cMembers.forEach(function(mn){
+              var list = byMember[mn];
+              while(ptr[mn] < list.length){
+                var pic = list[ptr[mn]++];
+                if(tryAdd(pic)){ added = true; break; }
+              }
+            });
+            // グループ写真は1周に1枚まで（全体の2割以下に抑える）
+            if(groupPics.length && pics.length >= cMembers.length && pics.length < targetPics){
+              while(groupPics.length && !tryAdd(groupPics.shift())) {}
+            }
+          }
+          // 足りなければ残り（グループ写真・低スコア）で補充して空枠にしない
+          if(pics.length < targetPics){
+            collected.slice().sort(function(a, b){ return b.s - a.s; }).forEach(function(pic){
+              if(pics.length < targetPics) tryAdd(pic);
+            });
+          }
           return pics;
         };
-        var fetchQuery = function(q){
-          return fetch("/api/imgsearch?kind=candid&q=" + encodeURIComponent(q), { headers: { "Accept": "application/json" } })
+        var fetchQuery = function(item){
+          return fetch("/api/imgsearch?kind=candid&q=" + encodeURIComponent(item.q), { headers: { "Accept": "application/json" } })
             .then(function(res){ return res.ok ? res.json() : null; })
-            .then(function(data){ collectFrom((data && data.results) || []); })
+            .then(function(data){ collectFrom((data && data.results) || [], item.m); })
             .catch(function(){});
         };
         var qi = 0;
         var nextBatch = function(){
           if(candidSeq !== window.__candidSeq) return;
           var pics = dedupePics();
-          if(pics.length >= targetPics || qi >= queries.length){
+          // セルカ＋マスター両方から選べるよう、メンバー別2周分は最低限検索する
+          var minQueries = Math.min(queries.length, cMembers.length * 2);
+          if((pics.length >= targetPics && qi >= minQueries) || qi >= queries.length){
             pics = pics.slice(0, targetPics);
             if(pics.length){
               storeSet(candidCacheKey, JSON.stringify({ at:Date.now(), pics:pics }));
