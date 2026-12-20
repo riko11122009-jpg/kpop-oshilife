@@ -884,21 +884,31 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     .collage .member{font-size:10px}
   }
 
-  .goods-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:10px}
+  /* トレカ図鑑: 画面内に収まる3列グリッド（横はみ出し防止） */
+  #lifeScreen,#lifeBody{min-width:0;max-width:100%;overflow-x:clip}
+  .goods-grid,.pc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px;
+    width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow-x:clip}
+  .goods-hit,.pc-hit{min-width:0;max-width:100%;box-sizing:border-box;overflow:hidden}
   .goods-hit{background:#fff;border:1px solid var(--line);border-radius:16px;padding:6px;text-align:left;cursor:pointer}
-  .goods-hit img{width:100%;height:104px;object-fit:cover;border-radius:12px;display:block;background:#f3e8ff}
-  .goods-hit b{display:block;font-size:10.5px;line-height:1.45;margin-top:6px;color:var(--ink);
+  .goods-hit img{width:100%;max-width:100%;height:104px;object-fit:cover;border-radius:12px;display:block;background:#f3e8ff}
+  .goods-hit b{display:block;font-size:10.5px;line-height:1.45;margin-top:6px;color:var(--ink);overflow-wrap:anywhere;
     display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
   .goods-hit small{display:block;font-size:9.5px;color:var(--muted);margin-top:3px;word-break:break-all}
   .goods-hit .add{display:block;text-align:center;font-size:11px;font-weight:800;color:#db2777;margin-top:6px}
   .goods-thumb{width:56px;height:56px;object-fit:cover;border-radius:12px;flex:none;background:#f3e8ff}
-  .pc-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:10px}
   .pc-hit{background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px;text-align:left;box-shadow:0 6px 16px rgba(60,30,90,.14)}
-  .pc-hit img{width:100%;aspect-ratio:55/85;object-fit:cover;object-position:center 20%;border-radius:12px;display:block;background:#f3e8ff}
-  .pc-series{display:inline-block;background:linear-gradient(90deg,var(--t-accent,#ec4899),var(--t-accent2,#a855f7));color:#fff;border-radius:999px;padding:2px 8px;font-size:10px;font-weight:900;margin-top:6px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .pc-hit b{display:block;font-size:10px;line-height:1.4;margin-top:4px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  .pc-btns{display:flex;gap:4px;margin-top:6px}
-  .pc-btns button{flex:1;border:none;border-radius:999px;padding:5px 0;font-size:10.5px;font-weight:900;color:#fff;cursor:pointer}
+  .pc-hit img{width:100%;max-width:100%;height:auto;aspect-ratio:55/85;object-fit:contain;object-position:center;border-radius:10px;display:block;background:#faf5ff}
+  .pc-series{display:block;width:fit-content;max-width:100%;box-sizing:border-box;background:linear-gradient(90deg,var(--t-accent,#ec4899),var(--t-accent2,#a855f7));color:#fff;border-radius:999px;padding:2px 8px;font-size:10px;font-weight:900;margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pc-hit b{font-size:10px;line-height:1.4;margin-top:4px;color:var(--muted);overflow-wrap:anywhere;word-break:break-word;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .pc-btns{display:flex;gap:4px;margin-top:6px;min-width:0;max-width:100%}
+  .pc-btns button{flex:1 1 0;min-width:0;border:none;border-radius:999px;padding:6px 0;font-size:10.5px;font-weight:900;color:#fff;cursor:pointer;white-space:nowrap}
+  @media (max-width:400px){
+    .goods-grid,.pc-grid{gap:8px}
+    .pc-hit{padding:5px;border-radius:12px}
+    .pc-btns{gap:3px}
+    .pc-btns button{font-size:10px;padding:6px 0}
+  }
 
 
   /* ===== 新機能（カムバ/締切/所持/参戦/推し歴/掛け声/シェア/下書き） ===== */
