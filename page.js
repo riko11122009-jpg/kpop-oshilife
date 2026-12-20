@@ -948,6 +948,57 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
   .fx-chant .kana{color:var(--muted);font-size:12.5px}
   .fx-chant .jp{font-size:12.5px}
   .fx-chant .call{color:var(--t-accent,#db2777);font-weight:900}
+  /* ===== 掛け声練習（ダーク・カード型） ===== */
+  .fc-wrap{background:#0a0a12;color:#f4f4f8;border-radius:26px;padding:16px 14px 12px;margin:10px 0;
+    box-shadow:0 18px 40px rgba(10,10,30,.35);overflow:hidden}
+  .fc-head{display:flex;align-items:center;gap:8px;font-weight:900;font-size:15px;margin:2px 2px 12px}
+  .fc-head .fc-back{opacity:.75;font-size:18px}
+  .fc-songs{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}
+  .fc-songs::-webkit-scrollbar{display:none}
+  .fc-song{flex:0 0 auto;border:1.5px solid #33334a;background:#171724;color:#d8d8e8;border-radius:999px;
+    padding:6px 13px;font-size:12px;font-weight:800;cursor:pointer}
+  .fc-song.on{background:linear-gradient(90deg,#a855f7,#ec4899);color:#fff;border-color:transparent}
+  .fc-player{display:flex;gap:12px;align-items:center;background:#14141f;border:1.5px solid #26263a;
+    border-radius:18px;padding:12px;margin-bottom:12px}
+  .fc-player img{width:64px;height:64px;border-radius:12px;object-fit:cover;flex:0 0 auto;background:#26263a}
+  .fc-player .fc-pmeta{flex:1;min-width:0}
+  .fc-player .fc-ptitle{font-weight:900;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fc-player .fc-ptime{font-size:11.5px;color:#9a9ab2;margin-top:2px}
+  .fc-bar{height:5px;background:#2a2a40;border-radius:99px;margin-top:8px;overflow:hidden}
+  .fc-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#a855f7,#ec4899);border-radius:99px}
+  .fc-play{flex:0 0 auto;width:46px;height:46px;border-radius:50%;border:none;cursor:pointer;
+    background:linear-gradient(135deg,#a855f7,#ec4899);color:#fff;font-size:17px;font-weight:900}
+  .fc-play:disabled{opacity:.4}
+  .fc-toggles{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+  .fc-tgl{border:1.5px solid #33334a;background:#171724;color:#b9b9cf;border-radius:999px;
+    padding:7px 14px;font-size:12.5px;font-weight:900;cursor:pointer}
+  .fc-tgl.on{background:#a855f7;color:#fff;border-color:transparent}
+  .fc-tgl .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#55556e;margin-right:6px}
+  .fc-tgl.on .dot{background:#fff}
+  .fc-card{position:relative;background:#14141f;border:1.5px solid #232336;border-radius:18px;
+    padding:14px 14px 13px 18px;margin-bottom:12px;overflow:hidden;transition:border-color .25s,background .25s}
+  .fc-card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--fc-c,#a855f7)}
+  .fc-card.now{border-color:var(--fc-c,#a855f7);background:#1c1830}
+  .fc-card .fc-top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+  .fc-member{font-weight:900;font-size:14px}
+  .fc-star{margin-left:auto;border:none;background:none;color:#8a8aa5;font-size:20px;cursor:pointer;padding:0 2px;line-height:1}
+  .fc-star.on{color:#facc15}
+  .fc-time{font-size:11px;font-weight:800;color:#c9c9de;border:1.5px solid #33334a;border-radius:8px;padding:2px 8px;white-space:nowrap}
+  .fc-frag{font-size:13px;color:#b9b9cf;line-height:1.55}
+  .fc-kana{font-size:16.5px;font-weight:800;line-height:1.65;margin-top:2px;word-break:break-word}
+  .fc-callrow{display:flex;gap:8px;align-items:flex-start;margin-top:8px}
+  .fc-badge{flex:0 0 auto;font-size:11px;font-weight:900;color:#fff;border-radius:8px;padding:3px 9px;margin-top:2px}
+  .fc-badge.shout{background:#7c3aed}.fc-badge.sing{background:#0f766e}.fc-badge.clap{background:#b45309}
+  .fc-call{font-size:16px;font-weight:900;line-height:1.6;word-break:break-word}
+  .fc-callkana{font-size:12.5px;color:#c4b5fd;font-weight:800;line-height:1.6}
+  .fc-jp{font-size:12.5px;color:#9a9ab2;margin-top:7px;line-height:1.6}
+  .fc-bottom{position:sticky;bottom:8px;display:flex;gap:8px;background:rgba(16,16,26,.94);
+    border:1.5px solid #2a2a40;border-radius:20px;padding:8px;backdrop-filter:blur(6px);z-index:3}
+  .fc-bbtn{flex:1;border:none;background:#1d1d2e;color:#d8d8e8;border-radius:14px;padding:10px 2px;
+    font-size:12px;font-weight:900;cursor:pointer;line-height:1.5}
+  .fc-bbtn.on{background:linear-gradient(135deg,#a855f7,#ec4899);color:#fff}
+  .fc-note{font-size:11px;color:#8a8aa5;line-height:1.7;margin:4px 2px 10px}
+  .fc-empty{color:#9a9ab2;font-size:13px;text-align:center;padding:26px 10px;line-height:1.8}
   textarea.fx-ta{width:100%;box-sizing:border-box;border:1.5px solid #f3e8ff;border-radius:14px;padding:11px;font:inherit;font-size:13px;min-height:88px;background:#fff}
   select.fx-sel{border:1.5px solid #f3e8ff;border-radius:12px;padding:10px;font:inherit;font-size:13px;background:#fff;width:100%}
   #shareCanvas{width:100%;border-radius:18px;border:4px solid #fff;box-shadow:0 14px 30px rgba(0,0,0,.18);transform:rotate(-1deg)}
@@ -3438,7 +3489,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     bts:{call:"김남준! 김석진! 민윤기! 정호석! 박지민! 김태형! 전정국! BTS!",kana:"キムナムジュン！キムソクジン！ミンユンギ！チョンホソク！パクジミン！キムテヒョン！チョンジョングク！BTS！",
       songs:[["DNA","イントロで名前コール×2 |  | 本名を年齢順に | 김남준! 김석진! 민윤기! 정호석! 박지민! 김태형! 전정국! BTS!" + NL + "サビのDNAのあと | ビーティーエス！×3 |  | BTS! BTS! BTS!" + NL + "ブリッジは一緒に | ラララララ |  | La la la la la"],
              ["MIC Drop","イントロで名前コール×2 |  | 本名を年齢順に | 김남준! 김석진! 민윤기! 정호석! 박지민! 김태형! 전정국! BTS!" + NL + "サビの合いの手 | バルバルジョシム | 足元注意 | 발 발 조심!" + NL + "続けて | ノネマルマルジョシム | 言葉に注意 | 너네 말 말 조심!"],
-             ["IDOL","イントロで名前コール |  | 本名を年齢順に | 김남준! 김석진! 민윤기! 정호석! 박지민! 김태형! 전정국! BTS!" + NL + "サビで一緒に | オルッス！ | よっしゃ | 얼쑤!" + NL + "掛け声 | チフン！ | 興 | 지화자!"],
+             ["IDOL","イントロで名前コール |  | 本名を年齢順に | 김남준! 김석진! 민윤기! 정호석! 박지민! 김태형! 전정국! BTS!" + NL + "サビで一緒に | オルッス！ | よっしゃ | 얼쑤!" + NL + "掛け声 | ジファジャ！ | 興（フン） | 지화자!"],
              ["Boy With Luv","イントロで名前コール |  | 本名を年齢順に | 김남준! 김석진! 민윤기! 정호석! 박지민! 김태형! 전정국! BTS!" + NL + "サビで一緒に | オーマイマイマイ |  | Oh my my my"],
              ["Fire (불타오르네)","イントロで名前コール |  | 本名を年齢順に | 김남준! 김석진! 민윤기! 정호석! 박지민! 김태형! 전정국! BTS!" + NL + "サビで叫ぶ | プルタオルネ！ | 燃え上がれ | 불타오르네!"],
              ["Body to Body","開始10秒ごろ名前コール |  | 公式応援法で指定 | 김남준! 김석진! 민윤기! 정호석! 박지민! 김태형! 전정국! BTS!"]]},
@@ -3447,8 +3498,8 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
              ["Next Level","イントロで活動名コール |  | 年齢順 | 카리나! 지젤! 윈터! 닝닝! 에스파!" + NL + "合いの手 | ネクストレベル！ |  | Next Level!"],
              ["Spicy","イントロで活動名コール |  | 年齢順 | 카리나! 지젤! 윈터! 닝닝! 에스파!" + NL + "サビで一緒に | スパイシー！ |  | Spicy!"],
              ["Drama","冒頭で叫ぶ | エスパ！ |  | 에스파!" + NL + "サビの合いの手 | ヘイヘイ！ |  | hey hey!" + NL + "間奏でカウント | スリー・トゥー・ワン |  | 3, 2, 1"],
-             ["Supernova","サビの合いの手 | エスパ！ |  | 에스파!" + NL + "一緒に | ススススーパーノヴァ |  | Su su su Supernova"],
-             ["Whiplash","サビの合いの手 | ウィップラッシュ！ |  | Whiplash!" + NL + "合いの手 | ビッグフラッシュ！シンクファスト！ |  | big flash! Think fast!" + NL + "決め台詞のあと | エスパ！ |  | 에스파!"]]},
+             ["Supernova","冒頭の追いかけコール | ルックアットミーゴー |  | Look at me go!" + NL + "合いの手 | ホットホットホットホット |  | hot hot hot hot!" + NL + "決めどころ | ドロップ！ |  | Drop!" + NL + "サビで一緒に | ススススーパーノヴァ ノヴァ！ |  | Su-su-su-Supernova, Nova!"],
+             ["Whiplash","プレコーラスのあと | エスパ！ |  | 에스파!" + NL + "サビの追いかけコール | ウィップラッシュ！ |  | Whiplash!" + NL + "合いの手 | ビッグフラッシュ！シンクファスト！ |  | big flash! Think fast!" + NL + "合いの手 | ディッドザット！ビーンバッド！ |  | did that! been bad!"]]},
     seventeen:{call:"최승철! 윤정한! 홍지수! 문준휘! 권순영! 전원우! 이지훈! 서명호! 김민규! 이석민! 부승관! 최한솔! 이찬! 세븐틴!",kana:"チェスンチョル！ユンジョンハン！ホンジス！ムンジュンフィ！クォンスニョン！チョンウォヌ！イジフン！ソミョンホ！キムミンギュ！イソクミン！ブスングァン！チェハンソル！イチャン！セブンティーン！",
       songs:[["아주 NICE (VERY NICE)","イントロで名前コール |  | 本名を年齢順に | 최승철! 윤정한! 홍지수! 문준휘! 권순영! 전원우! 이지훈! 서명호! 김민규! 이석민! 부승관! 최한솔! 이찬! 세븐틴!" + NL + "サビで一緒に | アジュナイス！ | とてもナイス | 아주 NICE!"],
              ["Left & Right","サビの左右パートに合わせて | チャ／ウ | 左／右 | 좌! 우!"],
@@ -3466,13 +3517,13 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     twice:{call:"임나연! 유정연! 모모짱! 사나짱! 박지효! 미나짱! 김다현! 손채영! 조쯔위! 원 인 어 밀리언! 세상에 단 하나뿐인 트.와.이.스!",kana:"イムナヨン！ユジョンヨン！モモチャン！サナチャン！パクジヒョ！ミナチャン！キムダヒョン！ソンチェヨン！チョツウィ！ワンインナミリオン！セサンエ ダン ハナップニン トゥワイス！",
       songs:[["TT","イントロでフルコール |  | 日本メンバーは「짱」付き | 임나연! 유정연! 모모짱! 사나짱! 박지효! 미나짱! 김다현! 손채영! 조쯔위! 원 인 어 밀리언! 세상에 단 하나뿐인 트.와.이.스!" + NL + "サビで一緒に | アイムライクティーティー |  | I'm like TT"],
              ["CHEER UP","サナのパートに合わせて | シャイシャイシャイ | 決めフレーズ | shy shy shy!"],
-             ["FANCY","頭文字の略称コール | ナ・ジョン・モ！サ・ジ・ミ！ダ・チェ・ツ！ | 3人ずつ区切る | 나! 정! 모! 사! 지! 미! 다! 채! 쯔!" + NL + "サビで一緒に | ファンシー！ |  | FANCY!"],
-             ["Feel Special","頭文字の略称コール | ナ・ジョン・モ！サ・ジ・ミ！ダ・チェ・ツ！ | 3人ずつ区切る | 나! 정! 모! 사! 지! 미! 다! 채! 쯔!"],
+             ["FANCY","イントロで略称コール | ナジョンモ サジミ ダチェツ ワンインアミリオン ティーダブリューアイシーイー！ | 頭文字を3人ずつ | 나정모! 사지미! 다채쯔! One in a million! T.W.I.C.E!" + NL + "サビで一緒に | ファンシー！ |  | FANCY!"],
+             ["Feel Special","イントロで略称コール | ナジョンモ サジミ ダチェツ ハムッケヨソ ヘンボッケ ワンス トゥワイス チャラジャ！ | 一緒だから幸せ、ONCE・TWICEがんばろう | 나정모! 사지미! 다채쯔! 함께여서 행복해! 원스! 트와이스! 잘하자!" + NL + "アウトロでフルネームコール | イムナヨン！ユジョンヨン！モモチャン！サナチャン！パクジヒョ！ミナチャン！キムダヒョン！ソンチェヨン！チョツウィ！ | 最後に眩しいほど愛してる TWICE | 임나연! 유정연! 모모짱! 사나짱! 박지효! 미나짱! 김다현! 손채영! 조쯔위! One in a million! 눈부시게 사랑해! 트와이스!"],
              ["What is Love?","サビで一緒に | ワットイズラブ？ |  | What is love?"],
              ["YES or YES","サビで一緒に | イエスオアイエス！ |  | YES or YES!"],
              ["Dance The Night Away","サビで一緒に | ダンスザナイトアウェイ |  | Dance the night away"]]},
     straykids:{call:"방찬! 이민호! 서창빈! 황현진! 한지성! 이용복! 김승민! 양정인! 스트레이키즈!",kana:"バンチャン！イミンホ！ソチャンビン！ファンヒョンジン！ハンジソン！イヨンボク！キムスンミン！ヤンジョンイン！ストレイキッズ！",
-      songs:[["神메뉴 (God's Menu)","サビで一緒に | トゥトゥトゥトゥ |  | 두두두두" + NL + "合いの手 | ネソン！ |  | 네손!"],
+      songs:[["神메뉴 (God's Menu)","イントロで叫ぶ | ス・トゥ・レ・イ・キ・ジュ！ | グループ名を1音ずつ | 스.트.레.이.키.즈!" + NL + "サビで一緒に | ドゥドゥドゥドゥドゥドゥ |  | DU DU DU DU DU DU" + NL + "続けて | タンタッタンタン |  | 탕 탕 탕탕" + NL + "合いの手 | ホット！ |  | hot!" + NL + "合いの手 | ッタ！ラク！ | 開けて！解錠！ | 따! 락!"],
              ["소리꾼 (Thunderous)","サビで一緒に | ソリクン！ |  | 소리꾼!"],
              ["MANIAC","サビで一緒に | マニアック！ |  | MANIAC!"],
              ["CASE 143","サビで一緒に | ワンフォースリー！ |  | 143!"],
@@ -3481,7 +3532,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
              ["Chk Chk Boom","サビで一緒に | チクチクブーム！ |  | Chk Chk Boom!"]]},
     ive:{call:"안유진! 가을! 나오이 레이! 장원영! 김지원! 이현서! 아이브!",kana:"アンユジン！ガウル！ナオイレイ！チャンウォニョン！キムジウォン！イヒョンソ！アイブ！",
       songs:[["ELEVEN","イントロで名前コール |  | 本名を年齢順に | 안유진! 가을! 나오이 레이! 장원영! 김지원! 이현서! 아이브!"],
-             ["LOVE DIVE","冒頭で叫ぶ | ッチョドゥルゲ！アイブ！ | 飛び込むよ！IVE！ | 뛰어들게! 아이브!" + NL + "サビで2人ずつ名前コール | ユジン！ガウル！レイ！ウォニョン！リズ！イソ！ | 活動名で | 유진! 가을! 레이! 원영! 리즈! 이서!" + NL + "合いの手 | オソワソ ラブダイブ！ | ようこそLOVE DIVE | 어서 와서 LOVE DIVE!"],
+             ["LOVE DIVE","冒頭で叫ぶ | ッチョドゥルゲ！アイブ！ | 飛び込むよ！IVE！ | 뛰어들게! 아이브!" + NL + "ダンスブレイクで2人ずつ名前コール | ユジン！ガウル！スムチャムゴ LOVE DIVE！レイ！ウォニョン！スムチャムゴ LOVE DIVE！リズ！イソ！スムチャムゴ LOVE DIVE！アイブラン！スムチャムゴ LOVE DIVE！ | 息を止めてLOVE DIVE | 유진! 가을! 숨 참고 love dive! 레이! 원영! 숨 참고 love dive! 리즈! 이서! 숨 참고 love dive! 아이브랑! 숨 참고 love dive!" + NL + "合いの手 | オソワソ ラブダイブ！ | ようこそLOVE DIVE | 어서 와서 LOVE DIVE!"],
              ["After LIKE","サビで一緒に | アフターライク！ |  | After LIKE!"],
              ["I AM","サビで一緒に | アイアム！ |  | I AM!"],
              ["Baddie","サビで一緒に | バディバディ！ |  | Baddie baddie!"],
@@ -3517,7 +3568,7 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
              ["EASY","サビで一緒に | イージー！ |  | EASY!"],
              ["CRAZY","サビで一緒に | クレイジー！ |  | CRAZY!"]]},
     illit:{call:"윤아! 민주! 모카! 원희! 이로하! 아일릿!",kana:"ユナ！ミンジュ！モカ！ウォンヒ！イロハ！アイリット！",
-      songs:[["Magnetic","プレコーラスのあと叫ぶ | アイリット！ |  | 아일릿!" + NL + "終盤に一緒に | ネバーホールディングバック |  | Never holding back" + NL + "最後に叫ぶ | マ・グ・ネ・ティック！ |  | 마.그.네.틱!"],
+      songs:[["Magnetic","プレコーラスのあと叫ぶ | アイリッ！ | 韓国語発音はアイリッ | 아일릿!" + NL + "2番プレコーラスのあと叫ぶ | アイリッ！ |  | 아일릿!" + NL + "最後に叫ぶ | マ・グ・ネ・ティッ！ |  | 마.그.네.틱!"],
              ["Tick-Tack","イントロで1人ずつ名前コール | ユナ→ミンジュ→モカ→ウォンヒ→イロハ→ILLIT | 公式応援方法 | 윤아! 민주! 모카! 원희! 이로하! ILLIT!"],
              ["Cherish (My Love)","サビで一緒に | チェリッシュ！ |  | Cherish!"],
              ["빌려온 고양이 (Do the Dance)","サビで一緒に | ドゥザダンス！ |  | Do the Dance!"]]},
@@ -3581,23 +3632,10 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
   var CHANT_EXTRA={"bts": [["Dynamite", "ライトイットアップ ライク ダイナマイト", "Light it up like dynamite!", "サビの合いの手", "ダイナナナ ナナ", "Dyn-nana-na, na-na!"], ["Butter", "スムース ライク バター", "Smooth like butter!", "合いの手", "ゲットイット レットイット ロール", "Get it, let it roll!"], ["Permission to Dance", "パーミッション トゥ ダンス", "Permission to dance!", "サビで一緒に", "ダダダダダ", "Da-na-na-na-na-na-na!"], ["Fake Love", "フェイクラヴ", "Fake love!", "サビの叫びどころ", "フェイクラヴ フェイクラヴ", "Fake love! Fake love!"], ["봄날 (Spring Day)", "ポゴシプタ", "보고 싶다!", "合いの手", "ポゴシプタ", "보고 싶다!"], ["Not Today", "ノット トゥデイ", "Not today!", "公式の合いの手", "チョン！チョジュン！バルサ！", "총! 조준! 발사!"]], "aespa": [["Savage", "サヴェージ", "Savage!", "合いの手", "オーマイゴッシュ", "Oh my gosh!"], ["Girls", "ガールズ", "Girls!", "サビで一緒に", "ウィーゼム ガールズ", "We them girls!"], ["도깨비불 (Illusion)", "イリュージョン", "Illusion!", "合いの手", "ヤミヤミ", "Yummy yummy!"], ["Armageddon", "アルマゲドン", "Armageddon!", "サビの叫びどころ", "バン！", "Bang!"], ["Dirty Work", "ダーティーワーク", "Dirty Work!", "合いの手", "リアル バッド ビジネス", "Real bad business!"]], "seventeen": [["만세 (MANSAE)", "マンセ", "만세!", "サビで一緒に", "マンセマンセマンセ イェー", "만세만세만세 예!"], ["예쁘다 (Pretty U)", "イェップダ", "예쁘다!", "合いの手", "イェップダ", "예쁘다!"], ["울고 싶지 않아 (Don't Wanna Cry)", "ウルゴ シプチ アナ", "울고 싶지 않아!", "サビで一緒に", "ウルゴ シプチ アナ", "울고 싶지 않아!"], ["박수 (Clap)", "パクス", "박수!", "手拍子に合わせて", "チャクチャクチャク", "짝짝짝!"], ["HOME;RUN", "ホームラン", "Home run!", "サビで一緒に", "ホームホームホームラン", "Home home home run!"]], "blackpink": [["붐바야 (BOOMBAYAH)", "ブンバヤ", "붐바야!", "サビで一緒に", "ブンバヤ ブンバヤ", "붐바야 붐바야!"], ["휘파람 (Whistle)", "フィパラム", "휘파람!", "合いの手", "フィーフィー", "휘-휘!"], ["마지막처럼 (As If It's Your Last)", "マジマクチョロム", "마지막처럼!", "サビで一緒に", "マジマクチョロム", "마지막처럼!"], ["Lovesick Girls", "ラヴシック ガールズ", "Lovesick Girls!", "合いの手", "ウィーアーザ ラヴシック ガールズ", "We are the lovesick girls!"], ["뛰어 (JUMP)", "トゥイオ", "뛰어!", "サビで一緒に", "ジャンプ ジャンプ", "Jump! Jump!"]], "twice": [["LIKEY", "ライキー", "LIKEY!", "合いの手", "ドゥグンドゥグン", "두근두근!"], ["Heart Shaker", "ハートシェイカー", "Heart Shaker!", "サビで一緒に", "ハート ハート シェイカー", "Heart heart shaker!"], ["I CAN'T STOP ME", "アイキャント ストップミー", "I can't stop me!", "合いの手", "ストップミー", "Stop me!"], ["Talk that Talk", "トークザットトーク", "Talk that Talk!", "サビで一緒に", "トークザットトーク", "Talk that Talk!"], ["ONE SPARK", "ワンスパーク", "ONE SPARK!", "合いの手", "ワンスパーク", "One spark!"]], "straykids": [["미로 (MIROH)", "ミロ", "미로!", "サビで一緒に", "ミロミロ", "미로 미로!"], ["Back Door", "バックドア", "Back Door!", "合いの手", "バックドア", "Back Door!"], ["거미줄 (VENOM)", "コミジュル", "거미줄!", "サビで一緒に", "ヴェノム", "Venom!"], ["JJAM", "ジャム", "JJAM!", "合いの手", "ジャムジャム", "JJAM JJAM!"], ["Walkin On Water", "ウォーキン オン ウォーター", "Walkin On Water!", "サビで一緒に", "ウォーキン オン ウォーター", "Walkin On Water!"]], "ive": [["Kitsch", "キッチュ", "Kitsch!", "合いの手", "キッチュキッチュ", "Kitsch kitsch!"], ["Accendio", "アセンディオ", "Accendio!", "サビで一緒に", "アセンディオ", "Accendio!"], ["REBEL HEART", "レベルハート", "REBEL HEART!", "合いの手", "レベルハート", "Rebel heart!"], ["ATTITUDE", "アティチュード", "ATTITUDE!", "サビで一緒に", "アティチュード", "Attitude!"], ["XOXZ", "エックスオーエックスゼット", "XOXZ!", "合いの手", "エックスオーエックスゼット", "X O X Z!"]], "enhypen": [["Future Perfect (Pass the MIC)", "フューチャーパーフェクト", "Future Perfect!", "合いの手", "パスザマイク", "Pass the MIC!"], ["Polaroid Love", "ポラロイドラヴ", "Polaroid Love!", "サビで一緒に", "ポラロイドラヴ", "Polaroid Love!"], ["XO (Only If You Say Yes)", "エックスオー", "XO!", "合いの手", "オンリーイフユーセイイエス", "Only if you say yes!"], ["No Doubt", "ノーダウト", "No Doubt!", "サビで一緒に", "ノーダウト", "No Doubt!"], ["Bad Desire (With or Without You)", "バッドデザイア", "Bad Desire!", "合いの手", "バッドデザイア", "Bad Desire!"]], "txt": [["어느 날 머리에서 뿔이 자랐다 (CROWN)", "クラウン", "CROWN!", "合いの手", "クラウン", "Crown!"], ["5시 53분의 하늘에서 발견한 너와 나 (Blue Hour)", "ブルーアワー", "Blue Hour!", "サビで一緒に", "ブルーアワー", "Blue Hour!"], ["Magic", "マジック", "Magic!", "合いの手", "マジック", "Magic!"], ["Over The Moon", "オーバーザムーン", "Over The Moon!", "サビで一緒に", "オーバーザムーン", "Over The Moon!"], ["Beautiful Strangers", "ビューティフルストレンジャーズ", "Beautiful Strangers!", "合いの手", "ビューティフルストレンジャーズ", "Beautiful Strangers!"]], "newjeans": [["Ditto", "ディット", "Ditto!", "合いの手", "ディットディット", "Ditto ditto!"], ["Cookie", "クッキー", "Cookie!", "サビで一緒に", "クッキークッキー", "Cookie cookie!"], ["Bubble Gum", "バブルガム", "Bubble Gum!", "合いの手", "バブルガム", "Bubble Gum!"], ["Right Now", "ライトナウ", "Right Now!", "サビで一緒に", "ライトナウ", "Right Now!"], ["Supernatural", "スーパーナチュラル", "Supernatural!", "合いの手", "スーパーナチュラル", "Supernatural!"]], "lesserafim": [["Impurities", "インピュリティーズ", "Impurities!", "合いの手", "インピュリティーズ", "Impurities!"], ["Smart", "スマート", "Smart!", "サビで一緒に", "スマートスマート", "Smart smart!"], ["HOT", "ホット", "HOT!", "合いの手", "ホットホット", "Hot hot!"], ["Different", "ディファレント", "Different!", "サビで一緒に", "ディファレント", "Different!"], ["Fire in the belly", "ファイアーインザベリー", "Fire in the belly!", "合いの手", "ファイアー", "Fire!"]], "illit": [["Lucky Girl Syndrome", "ラッキーガールシンドローム", "Lucky Girl Syndrome!", "合いの手", "ラッキーガール", "Lucky girl!"], ["I'll Like You", "アイルライクユー", "I'll Like You!", "サビで一緒に", "アイルライクユー", "I'll like you!"], ["Almond Chocolate", "アーモンドチョコレート", "Almond Chocolate!", "合いの手", "アーモンドチョコレート", "Almond Chocolate!"], ["jellyous", "ジェリアス", "jellyous!", "サビで一緒に", "ジェリアス", "jellyous!"], ["oops!", "ウープス", "oops!", "合いの手", "ウープス", "oops!"]], "riize": [["Siren", "サイレン", "Siren!", "合いの手", "サイレン", "Siren!"], ["Talk Saxy", "トークサクシー", "Talk Saxy!", "サビで一緒に", "トークサクシー", "Talk Saxy!"], ["Lucky", "ラッキー", "Lucky!", "合いの手", "ラッキーラッキー", "Lucky lucky!"], ["Bag Bad Back", "バッグバッドバック", "Bag Bad Back!", "サビで一緒に", "バッグバッドバック", "Bag Bad Back!"], ["Ember to Solar", "エンバートゥソーラー", "Ember to Solar!", "合いの手", "エンバートゥソーラー", "Ember to Solar!"]], "redvelvet": [["러시안 룰렛 (Russian Roulette)", "ロシアンルーレット", "러시안 룰렛!", "合いの手", "ロシアンルーレット", "Russian Roulette!"], ["피카부 (Peek-A-Boo)", "ピカブ", "피카부!", "サビで一緒に", "ピカブ", "Peek-A-Boo!"], ["Power Up", "パワーアップ", "Power Up!", "合いの手", "パワーアップ", "Power Up!"], ["Queendom", "クイーンダム", "Queendom!", "サビで一緒に", "クイーンダム", "Queendom!"], ["Birthday", "バースデー", "Birthday!", "合いの手", "バースデー", "Birthday!"]], "itzy": [["ICY", "アイシー", "ICY!", "合いの手", "アイシーアイシー", "Icy icy!"], ["Cheshire", "チェシャー", "Cheshire!", "サビで一緒に", "チェシャー", "Cheshire!"], ["UNTOUCHABLE", "アンタッチャブル", "UNTOUCHABLE!", "合いの手", "アンタッチャブル", "Untouchable!"], ["Imaginary Friend", "イマジナリーフレンド", "Imaginary Friend!", "サビで一緒に", "イマジナリーフレンド", "Imaginary Friend!"], ["Girls Will Be Girls", "ガールズウィルビーガールズ", "Girls Will Be Girls!", "合いの手", "ガールズウィルビーガールズ", "Girls Will Be Girls!"]], "gidle": [["LION", "ライオン", "LION!", "合いの手", "ライオン", "Lion!"], ["Oh My God", "オーマイゴッド", "Oh My God!", "サビで一緒に", "オーマイゴッド", "Oh my God!"], ["화 (HWAA)", "ファ", "화!", "合いの手", "ファファ", "화 화!"], ["MY BAG", "マイバッグ", "MY BAG!", "サビで一緒に", "マイバッグ", "My Bag!"], ["나는 아픈 건 딱 질색이니까 (Fate)", "フェイト", "Fate!", "合いの手", "フェイト", "Fate!"]], "zerobaseone": [["녹여줘 (Melting Point)", "メルティングポイント", "Melting Point!", "合いの手", "メルティングポイント", "Melting Point!"], ["SWEAT", "スウェット", "SWEAT!", "サビで一緒に", "スウェット", "Sweat!"], ["Sunday RIDE", "サンデーライド", "Sunday RIDE!", "合いの手", "サンデーライド", "Sunday Ride!"], ["BLUE", "ブルー", "BLUE!", "サビで一緒に", "ブルーブルー", "Blue blue!"], ["ICONIK", "アイコニック", "ICONIK!", "合いの手", "アイコニック", "ICONIK!"]], "ateez": [["Say My Name", "セイマイネーム", "Say My Name!", "合いの手", "セイマイネーム", "Say My Name!"], ["WONDERLAND", "ワンダーランド", "WONDERLAND!", "サビで一緒に", "ワンダーランド", "Wonderland!"], ["Answer", "アンサー", "Answer!", "合いの手", "アンサー", "Answer!"], ["HALAZIA", "ハラジア", "HALAZIA!", "サビで一緒に", "ハラジア", "Halazia!"], ["Lemon Drop", "レモンドロップ", "Lemon Drop!", "合いの手", "レモンドロップ", "Lemon Drop!"]], "nct": [["Cherry Bomb", "チェリーボム", "Cherry Bomb!", "合いの手", "チェリーボム", "Cherry Bomb!"], ["Regular", "レギュラー", "Regular!", "サビで一緒に", "レギュラー", "Regular!"], ["Simon Says", "サイモンセズ", "Simon Says!", "合いの手", "サイモンセズ", "Simon Says!"], ["Favorite (Vampire)", "フェイバリット", "Favorite!", "サビで一緒に", "フェイバリット", "Favorite!"], ["Ay-Yo", "エイヨー", "Ay-Yo!", "合いの手", "エイヨーエイヨー", "Ay-Yo Ay-Yo!"]], "exo": [["늑대와 미녀 (Wolf)", "ウルフ", "Wolf!", "合いの手", "ウルフ", "Wolf!"], ["중독 (Overdose)", "オーバードーズ", "Overdose!", "サビで一緒に", "オーバードーズ", "Overdose!"], ["LOVE ME RIGHT", "ラヴミーライト", "LOVE ME RIGHT!", "合いの手", "ラヴミーライト", "Love Me Right!"], ["Power", "パワー", "Power!", "サビで一緒に", "パワーパワー", "Power power!"], ["Obsession", "オブセッション", "Obsession!", "合いの手", "オブセッション", "Obsession!"]]};
   Object.keys(CHANT_EXTRA).forEach(function(k){
     var c=CHANTS[k]; if(!c) return;
-    // 既存曲の薄いものにも公式応援法の基本形（イントロの名前コール）を補う
-    (c.songs||[]).forEach(function(s){
-      if(s[1].indexOf("名前コール")<0 && s[1].indexOf("活動名コール")<0 && s[1].indexOf("フルコール")<0 && s[1].indexOf("略称コール")<0){
-        s[1]="イントロで名前コール | "+c.kana+" | 公式応援法の基本形・年齢順 | "+c.call+NL+s[1];
-      }
-      if(s[1].split(NL).length<3){
-        s[1]=s[1]+NL+"間奏／アウトロで名前コール再び | "+c.kana+" | 最後まで大きく | "+c.call;
-      }
-      if(s[1].split(NL).length<3){
-        s[1]=s[1]+NL+"サビのタイトルコール |  | タイトルを一緒に叫ぶ | "+s[0]+"!";
-      }
-    });
+    // 公式応援法に無い名前コールを全曲へ自動追加しない（曲ごとの合いの手だけ収録）
     CHANT_EXTRA[k].forEach(function(x){
-      var body="イントロで名前コール | "+c.kana+" | 公式応援法の基本形・年齢順 | "+c.call+NL
-        +"サビの合いの手 | "+x[1]+" | タイトル／決めフレーズを一緒に | "+x[2]+NL
-        +x[3]+" | "+x[4]+" |  | "+x[5]+NL
-        +"間奏／アウトロで名前コール再び | "+c.kana+" | 最後まで大きく | "+c.call;
+      var body="サビの合いの手 | "+x[1]+" | タイトル／決めフレーズを一緒に | "+x[2]+NL
+        +x[3]+" | "+x[4]+" |  | "+x[5];
       c.songs.push([x[0],body]);
     });
   });
@@ -3609,40 +3647,302 @@ body[data-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     return list;
   }
 
-  // 17. 掛け声・歌詞練習ビュー
+  // 代表曲の詳細カード（公式応援法を調べて作成。時刻は音源の目安、歌詞は短い断片のみ）
+  // [秒, 担当, 歌詞断片, カナルビ, 種別(shout/sing/clap), 掛け声, 掛け声カナルビ, 和訳]
+  var CHANT_CARDS={
+    bts:{
+      "Dynamite":{dur:"3:19",cards:[
+        [8,"JUNGKOOK","'Cause I, I, I'm in the stars tonight","コズ アイ アイ アイム イン ザ スターズ トゥナイト","shout","BTS!","ビーティーエス！","今夜、僕は星の中にいるから"],
+        [14,"JUNGKOOK","So watch me bring the fire","ソー ウォッチ ミー ブリング ザ ファイア","shout","BTS!","ビーティーエス！","炎を連れてくる僕を見て"],
+        [20,"JUNGKOOK","Shoes on, get up in the morn'","シューズ オン ゲット アップ イン ザ モーン","clap","（手拍子）","リズムに合わせて","靴を履いて朝起き上がる"],
+        [26,"JUNGKOOK","Cup of milk, let's rock and roll","カップ オブ ミルク レッツ ロックンロール","sing","Let's rock and roll!","レッツ ロックンロール！","ミルクを飲んで、さあ行こう"],
+        [38,"RM","King Kong, kick the drum","キングコング キック ザ ドラム","shout","King Kong! Sing song! Ding dong!","キングコング！シングソング！ディンドン！","キングコング、ドラムを蹴って"],
+        [52,"J-HOPE","Disco overload, I'm into that","ディスコ オーバーロード アイム イントゥ ザット","shout","Disco overload!","ディスコ オーバーロード！","ディスコの熱気に夢中"],
+        [58,"J-HOPE","I'm diamond, you know I glow up","アイム ダイヤモンド ユー ノウ アイ グロー アップ","shout","I'm diamond!","アイム ダイヤモンド！","僕はダイヤモンド、輝くんだ"],
+        [64,"全員","'Cause I, I, I'm in the stars tonight","コズ アイ アイ アイム イン ザ スターズ トゥナイト","shout","BTS!","ビーティーエス！","今夜、僕は星の中にいるから"],
+        [84,"JIMIN","So I'ma light it up like dynamite","ソー アイマ ライト イット アップ ライク ダイナマイト","sing","Like dynamite, woah!","ライク ダイナマイト ウォー！","ダイナマイトみたいに火をつける"],
+        [104,"全員","Dyn-na-na-na, life is dynamite","ダイナナナ ライフ イズ ダイナマイト","sing","Dyn-na-na-na!","ダイナナナ！","人生はダイナマイト"],
+        [150,"全員","Light it up like dynamite","ライト イット アップ ライク ダイナマイト","shout","BTS! BTS! Like dynamite!","ビーティーエス！ライク ダイナマイト！","ダイナマイトみたいに火をつけて"]]},
+      "DNA":{dur:"3:43",cards:[
+        [0,"全員","（イントロ）","名前コールを2回","shout","김남준! 김석진! 민윤기! 정호석! 박지민! 김태형! 전정국! BTS! ×2","キムナムジュン！キムソクジン！ミンユンギ！チョンホソク！パクジミン！キムテヒョン！チョンジョングク！BTS！","本名を年齢順に2回"],
+        [16,"V","우리 만남은 수학의 공식","ウリ マンナムン スハゲ コンシク","sing","우리 만남은! 수학의 공식!","ウリ マンナムン！スハゲ コンシク！","僕たちの出会いは数学の公式"],
+        [24,"J-HOPE","종교의 율법 우주의 섭리","チョンギョエ ユルボプ ウジュエ ソプリ","sing","율법! 우주의 섭리!","ユルボプ！ウジュエ ソプリ！","宗教の律法、宇宙の摂理"],
+        [32,"RM","Take it, take it","テイク イット テイク イット","sing","Take it! Take it!","テイク イット！","受け取って"],
+        [72,"全員","DNA","ディーエヌエー","shout","BTS! BTS! BTS!","ビーティーエス！×3","DNAのあとに3回"],
+        [150,"全員","La la la la la","ラララララ","sing","La la la la la!","ラララララ！","ブリッジを一緒に"]]},
+      "Boy With Luv":{dur:"3:49",cards:[
+        [8,"全員","（イントロ2周目）","前奏が1周してから入る","shout","김남준! 김석진! 민윤기! 정호석! 박지민! 김태형! 전정국! BTS!","キムナムジュン！キムソクジン！ミンユンギ！チョンホソク！パクジミン！キムテヒョン！チョンジョングク！BTS！","本名を年齢順に"],
+        [52,"全員","Oh my my my","オー マイ マイ マイ","sing","Oh my my my!","オー マイ マイ マイ！","サビのフックを一緒に"],
+        [70,"全員","널 알게 된 이후","ノル アルゲ ドゥェン イホゥ","sing","널 알게 된 이후!","ノル アルゲ ドゥェン イホゥ！","君を知ってから"],
+        [120,"全員","Oh my my my","オー マイ マイ マイ","shout","BTS!","ビーティーエス！","合いの手にBTS！"]]}
+    },
+    aespa:{
+      "Supernova":{dur:"2:58",cards:[
+        [4,"全員","Look at me go","ルック アット ミー ゴー","sing","Look at me go!","ルック アット ミー ゴー！","私を見て（名前コールは無い曲）"],
+        [18,"全員","So hot hot","ソー ホット ホット","shout","hot hot hot hot!","ホットホットホットホット！","熱い熱い"],
+        [34,"全員","너 누구야","ノ ヌグヤ","shout","Drop!","ドロップ！","君は誰？のあとに"],
+        [52,"全員","Su-su-su-Supernova","ススス スーパーノヴァ","sing","Su-su-su-Supernova! Nova!","ススス スーパーノヴァ！ノヴァ！","サビを会場全体で"]]},
+      "Whiplash":{dur:"3:03",cards:[
+        [30,"全員","Can you focus","キャン ユー フォーカス","shout","에스파!","エスパ！","プレコーラスのあとに"],
+        [46,"全員","One look give 'em","ワン ルック ギヴ ゼム","shout","Whiplash!","ウィップラッシュ！","一目で魅了する"],
+        [52,"全員","Beat drop with a big flash","ビート ドロップ ウィズ ア ビッグ フラッシュ","shout","big flash! Think fast!","ビッグフラッシュ！シンクファスト！","大きな閃光とともに"],
+        [58,"全員","Know I did that","ノウ アイ ディッド ザット","shout","did that! been bad!","ディッドザット！ビーンバッド！","追いかけコール"]]}
+    },
+    seventeen:{
+      "손오공 (Super)":{dur:"3:20",cards:[
+        [7,"全員","（イントロ）","姓なしの名前コール","shout","승철! 정한! 지수! 준휘! 순영! 원우! 지훈! 명호! 민규! 석민! 승관! 한솔! 찬! 세븐틴 Right Here!","スンチョル！ジョンハン！ジス！ジュンフィ！スニョン！ウォヌ！ジフン！ミョンホ！ミンギュ！ソクミン！スングァン！ハンソル！チャン！セブンティーン ライトヒア！","冒頭は名前だけ"],
+        [22,"S.COUPS","땅을 보고 계속 올랐지","ッタヌル ポゴ ケソク オルラッチ","shout","무대!","ムデ！（公演名を入れる）","地面を見て登り続けた"],
+        [30,"全員","보란 듯이","ボラン ドゥシ","shout","세븐틴!","セブンティーン！","見せつけるように"],
+        [52,"全員","DARUMDARIMDA","ダルムダリムダ","sing","DARUMDARIMDA! Ay!","ダルムダリムダ！エイ！","サビを一緒に"],
+        [84,"全員","마치 된 것 같아 손오공","マチ ドゥェン ゴッ ガッタ ソノゴン","shout","세븐틴! 세븐틴! 세븐틴!","セブンティーン！×3","まるで孫悟空になったみたい"],
+        [176,"全員","（アウトロ）","フルネームコール","shout","최승철! 윤정한! 홍지수! 문준휘! 권순영! 전원우! 이지훈! 서명호! 김민규! 이석민! 부승관! 최한솔! 이찬! 세븐틴! 손! 오! 공!","チェスンチョル！…イチャン！セブンティーン！ソン！オ！ゴン！","最後は本名＋孫・悟・空"]]}
+    },
+    twice:{
+      "FANCY":{dur:"3:33",cards:[
+        [6,"全員","（イントロ）","略称コール","shout","나정모! 사지미! 다채쯔! One in a million! T.W.I.C.E!","ナジョンモ！サジミ！ダチェツ！ワンインアミリオン！ティーダブリューアイシーイー！","頭文字を3人ずつ"],
+        [58,"全員","FANCY","ファンシー","sing","FANCY!","ファンシー！","サビを一緒に"]]},
+      "Feel Special":{dur:"3:26",cards:[
+        [4,"全員","Feel so special","フィール ソー スペシャル","shout","나정모! 사지미! 다채쯔! 함께여서 행복해! 원스! 트와이스! 잘하자!","ナジョンモ！サジミ！ダチェツ！ハムッケヨソ ヘンボッケ！ワンス！トゥワイス！チャラジャ！","一緒だから幸せ、がんばろう"],
+        [178,"全員","（アウトロ）","フルネームコール","shout","임나연! 유정연! 모모짱! 사나짱! 박지효! 미나짱! 김다현! 손채영! 조쯔위! One in a million! 눈부시게 사랑해! 트와이스!","イムナヨン！…チョツウィ！ワンインアミリオン！ヌンブシゲ サランヘ！トゥワイス！","眩しいほど愛してる"]]}
+    },
+    ive:{
+      "LOVE DIVE":{dur:"2:57",cards:[
+        [2,"全員","（冒頭）","最初に叫ぶ","shout","뛰어들게! 아이브!","トゥイオドゥルゲ！アイブ！","飛び込むよ！IVE！"],
+        [30,"全員","이론 놀이","イロン ノリ","sing","이론 놀이!","イロン ノリ！","追いかけっこみたいな遊び"],
+        [44,"全員","두고 보면 알겠지","ドゥゴ ボミョン アルゲッチ","sing","알겠지!","アルゲッチ！","見ていれば分かる"],
+        [66,"全員","서로를 비춘 밤","ソロルル ピチュン バム","shout","아이브!","アイブ！","互いを照らした夜"],
+        [74,"全員","넌 내게로 난 네게로","ノン ネゲロ ナン ネゲロ","sing","넌 내게로! 난 네게로!","ノン ネゲロ！ナン ネゲロ！","君は私へ、私は君へ"],
+        [88,"全員","어서 와서 love dive","オソ ワソ ラブ ダイブ","sing","어서 와서 love dive!","オソ ワソ ラブ ダイブ！","ようこそLOVE DIVE"],
+        [140,"全員","（ダンスブレイク）","2人ずつ名前コール","shout","유진! 가을! 숨 참고 love dive! 레이! 원영! 숨 참고 love dive! 리즈! 이서! 숨 참고 love dive! 아이브랑! 숨 참고 love dive!","ユジン！ガウル！スムチャムゴ ラブダイブ！レイ！ウォニョン！…アイブラン！スムチャムゴ ラブダイブ！","息を止めてLOVE DIVE"]]}
+    },
+    illit:{
+      "Magnetic":{dur:"2:40",cards:[
+        [34,"全員","We're magnetized 인정할게","ウィア マグネタイズ インジョンハルケ","shout","아일릿!","アイリッ！","惹かれ合ってる、認めるよ"],
+        [48,"全員","You you you you like it's magnetic","ユ ユ ユ ユ ライク イッツ マグネティック","sing","Like it's magnetic!","ライク イッツ マグネティック！","磁石みたいに惹かれる"],
+        [112,"全員","We're magnetized 인정할게","ウィア マグネタイズ インジョンハルケ","shout","아일릿!","アイリッ！","2番も同じタイミング"],
+        [138,"全員","Never holding back 직진해","ネバー ホールディング バック チクチネ","shout","마.그.네.틱!","マ・グ・ネ・ティッ！","ためらわず直進する"]]}
+    },
+    straykids:{
+      "神메뉴 (God's Menu)":{dur:"2:48",cards:[
+        [2,"全員","（イントロ）","グループ名を1音ずつ","shout","스.트.레.이.키.즈!","ス・トゥ・レ・イ・キ・ジュ！","Stray Kids"],
+        [8,"Felix","네 손님 어서 오십시오","ネ ソンニム オソ オシプシオ","sing","어서 오십시오!","オソ オシプシオ！","はいお客様、いらっしゃいませ"],
+        [62,"全員","DU DU DU DU DU DU","ドゥドゥドゥドゥドゥドゥ","sing","DU DU DU DU DU DU!","ドゥドゥドゥ！","サビを一緒に"],
+        [68,"全員","이게 우리 탕 탕 탕탕","イゲ ウリ タン タン タンタン","sing","탕 탕 탕탕!","タン タン タンタン！","これが俺たちの味"],
+        [76,"全員","make it hot","メイク イット ホット","shout","hot!","ホット！","熱くして"],
+        [102,"HAN","자물쇠 따 싹 다 unlock","チャムルソ ッタ ッサク タ アンロック","shout","따! 락!","ッタ！ラク！","鍵を開けて全部解錠"]]}
+    },
+    blackpink:{
+      "뚜두뚜두 (DDU-DU DDU-DU)":{dur:"3:31",cards:[
+        [58,"全員","뚜두뚜두","トゥドゥトゥドゥ","sing","뚜두뚜두!","トゥドゥトゥドゥ！","サビを一緒に"],
+        [72,"全員","BLACKPINK","ブラックピンク","shout","BLACKPINK!","ブラックピンク！","合いの手"]]}
+    },
+    lesserafim:{
+      "ANTIFRAGILE":{dur:"3:04",cards:[
+        [50,"全員","Anti-ti-ti-ti fragile","アンチティティティ フラジャイル","sing","Anti-ti-ti-ti fragile!","アンチティティティ フラジャイル！","サビを一緒に"],
+        [64,"全員","르세라핌","ルセラピム","shout","르.세.라.핌!","ル・セ・ラ・ピム！","1音ずつ叫ぶ"]]}
+    },
+    txt:{
+      "Sugar Rush Ride":{dur:"3:06",cards:[
+        [1,"全員","（イントロ）","名前コール","shout","최수빈! 최연준! 최범규! 강태현! 휴닝카이! Let's Go!","チェスビン！チェヨンジュン！チェボムギュ！カンテヒョン！ヒュニンカイ！レッツゴー！","本名を年齢順に"],
+        [56,"全員","Sugar rush-ush","シュガー ラッシュラッシュ","sing","Sugar rush-ush!","シュガー ラッシュラッシュ！","サビを一緒に"]]}
+    },
+    enhypen:{
+      "Bite Me":{dur:"2:37",cards:[
+        [44,"全員","Bite Me","バイト ミー","sing","Bite Me!","バイト ミー！","サビを一緒に"]]}
+    },
+    newjeans:{
+      "Super Shy":{dur:"2:34",cards:[
+        [40,"全員","Super Shy","スーパー シャイ","sing","Super Shy!","スーパー シャイ！","サビを一緒に"]]}
+    },
+    itzy:{
+      "WANNABE":{dur:"3:11",cards:[
+        [10,"全員","（イントロ）","活動名コール","shout","예지! 리아! 류진! 채령! 유나! 있지! WANNABE!","イェジ！リア！リュジン！チェリョン！ユナ！イッチ！ワナビー！","活動名を年齢順に"],
+        [58,"全員","I wanna be me","アイ ワナ ビー ミー","sing","WANNABE!","ワナビー！","私らしくなりたい"]]}
+    },
+    gidle:{
+      "TOMBOY":{dur:"2:54",cards:[
+        [52,"全員","TOMBOY","トムボーイ","shout","TOMBOY!","トムボーイ！","サビの合いの手"],
+        [140,"全員","（アウトロ）","活動名コール","shout","미연! 민니! 소연! 우기! 슈화! 아이들 TOMBOY!","ミヨン！ミンニ！ソヨン！ウギ！シュファ！アイドゥル トムボーイ！","最後に全員コール"]]}
+    },
+    ateez:{
+      "BOUNCY (K-HOT CHILLI PEPPERS)":{dur:"3:07",cards:[
+        [48,"全員","Bounce bounce","バウンス バウンス","sing","Bounce bounce! Fly fly!","バウンスバウンス！フライフライ！","サビを一緒に"],
+        [150,"全員","（終盤）","名前コール","shout","김홍중! 박성화! 정윤호! 강여상! 최산! 송민기! 정우영! 최종호!","キムホンジュン！…チェジョンホ！","本名を年齢順に"]]}
+    },
+    exo:{
+      "으르렁 (Growl)":{dur:"3:27",cards:[
+        [40,"全員","Sexy","セクシー","shout","Sexy! 잘 들어! So Dangerous!","セクシー！チャル トゥロ！ソー デンジャラス！","よく聞いて"],
+        [58,"全員","으르렁 으르렁 으르렁 대","ウルロン ウルロン ウルロンデ","sing","으르렁! 으르렁! 으르렁 대!","ウルロン！ウルロン！ウルロンデ！","うなり声"]]}
+    },
+    nct:{
+      "영웅 (Kick It)":{dur:"3:53",cards:[
+        [4,"全員","（イントロ）","カウントコール","shout","1, 2, 3, 4, 5, 6! N-C-T 일이칠 Kick It!","ワン トゥー スリー フォー ファイブ シックス！エヌシティ イリチル キックイット！","NCT 127"],
+        [70,"全員","new thangs","ニュータンズ","shout","new thangs! Bruce Lee!","ニュータンズ！ブルースリー！","合いの手"]]}
+    },
+    redvelvet:{
+      "Psycho":{dur:"3:30",cards:[
+        [4,"全員","（イントロ）","名前コール","shout","배주현! 강슬기! 손승완! 박수영! 김예림! 레.드.벨.벳!","ペジュヒョン！…キムイェリム！レ・ドゥ・ベル・ベット！","本名を年齢順に"],
+        [58,"全員","Psycho psycho","サイコ サイコ","sing","Psycho psycho!","サイコ サイコ！","サビを一緒に"]]}
+    },
+    riize:{
+      "Get A Guitar":{dur:"2:40",cards:[
+        [44,"全員","get a guitar","ゲット ア ギター","sing","get a guitar!","ゲット ア ギター！","ギターを手に取って"],
+        [140,"全員","（終盤）","グループ名コール","shout","라이즈! 라이즈! 라이즈! 라이즈! 라이즈! 라이즈!","ライズ！×6","RIIZEを6回"]]}
+    },
+    zerobaseone:{
+      "In Bloom":{dur:"2:58",cards:[
+        [92,"全員","（間奏）","名前コール","shout","성한빈! 김지웅! 장하오! 석매튜! 김태래! 리키! 김규빈! 박건욱! 한유진! In Bloom! 내 모든! 사랑을!","ソンハンビン！…ハンユジン！イン ブルーム！ネ モドゥン！サラウル！","私の全ての愛を"],
+        [110,"全員","I love you","アイ ラブ ユー","sing","I love you!","アイ ラブ ユー！","合いの手"]]}
+    }
+  };
+
+  var fcTimer=null, fcSeq=0;
+  function fcTime(sec){ sec=Math.max(0,Math.floor(sec||0)); var m=Math.floor(sec/60),s=sec%60; return m+":"+(s<10?"0":"")+s; }
+  function fcCardsFor(song,tk){
+    var det=tk&&CHANT_CARDS[tk]&&CHANT_CARDS[tk][song.title];
+    if(det) return {dur:det.dur,cards:det.cards.map(function(c){
+      return {sec:c[0],member:c[1],frag:c[2],kana:c[3],type:c[4],call:c[5],callKana:c[6],jp:c[7]}; })};
+    var colors=["shout","sing","clap"];
+    var cards=song.body.split(NL).filter(function(l){ return l.trim(); }).map(function(l,i){
+      var p=l.split("|").map(function(x){ return x.trim(); });
+      var sec=null; var tp=(p[0]||"").split(":");
+      if(tp.length>1&&!isNaN(parseInt(tp[0],10))&&!isNaN(parseInt(tp[1],10))) sec=parseInt(tp[0],10)*60+parseInt(tp[1],10);
+      var type=/手拍子|クラップ|박수/.test(l)?"clap":(/一緒に|サビ|合いの手/.test(p[0]||"")?"sing":"shout");
+      return {sec:sec,label:p[0]||"",member:"全員",frag:p[0]||"",kana:p[1]||"",type:type,
+        call:p[3]||"",callKana:"",jp:p[2]||""};
+    });
+    return {dur:"",cards:cards};
+  }
+  // 17. 掛け声練習（カード型・試聴プレイヤー付き）
   function lifeChant(){
+    if(fcTimer){ clearInterval(fcTimer); fcTimer=null; }
     var userSongs=loadJSON("krt_chant",[]);
     var songs=builtinChants().concat(userSongs);
     var builtinCount=songs.length-userSongs.length;
     var cur=+storeGet("krt_chant_cur")||0;
     if(cur>=songs.length) cur=0;
     var song=songs[cur];
-    var big=storeGet("krt_chant_big")==="1";
-    $("lifeBody").innerHTML=lifeTitle(oshiName()+" 掛け声・歌詞練習","1行に「歌詞 | カナルビ | 日本語訳 | 掛け声」で書くと縦に並ぶよ")
-      +(songs.length?"<div class='fx-chips'>"+songs.map(function(s,i){ return "<button type='button' class='fx-chip"+(i===cur?" on":"")+"' data-chantsong='"+i+"'>"+esc(s.title)+"</button>"; }).join("")
-        +"<button type='button' class='fx-chip"+(big?" on":"")+"' id='chantBig'>文字を大きく</button></div>":"")
-      +(song?"<div class='life-item fx-chant' style='font-size:"+(big?"19px":"15px")+"'>"+song.body.split(NL).filter(function(l){ return l.trim(); }).map(function(l){
-          var p=l.split("|").map(function(x){ return x.trim(); });
-          return "<div class='ln'><div class='kr'>"+esc(p[0]||"")+"</div>"
-            +(p[1]?"<div class='kana'>"+esc(p[1])+"</div>":"")
-            +(p[2]?"<div class='jp'>"+esc(p[2])+"</div>":"")
-            +(p[3]?"<div class='call'>✦ "+esc(p[3])+"</div>":"")+"</div>";
-        }).join("")+"</div>"
-        +(song.builtin?"<div class='note'>✦ 公式掛け声（内蔵）</div>":"<button type='button' class='btn btn-sub' id='chantDel'>この曲を削除</button>")
-        :"<div class='music-empty'>練習したい曲を追加してね</div>")
-      +"<div class='fx-form'><input id='chantTitle' type='text' maxlength='60' placeholder='曲名'>"
-      +"<textarea class='fx-ta' id='chantBody' style='min-height:150px' placeholder='歌詞 | カナルビ | 日本語訳 | 掛け声（1行ずつ）'></textarea>"
+    var tk=themeKeyOf(selectedOshi()||{name:""});
+    var show=loadJSON("krt_fc_show",{kana:true,kr:true,jp:true});
+    var callOnly=storeGet("krt_fc_callonly")==="1";
+    var weakOnly=storeGet("krt_fc_weakonly")==="1";
+    var stars=loadJSON("krt_chant_star",{});
+    var data=song?fcCardsFor(song,tk):{dur:"",cards:[]};
+    var palette=["#a855f7","#14b8a6","#f59e0b","#ec4899","#38bdf8","#f472b6"];
+    var badge={shout:"叫ぶ！",sing:"一緒に歌う",clap:"クラップ"};
+    function starKey(i){ return oshiName()+"|"+(song?song.title:"")+"|"+i; }
+    var visible=data.cards.map(function(c,i){ return {c:c,i:i}; })
+      .filter(function(x){ return !weakOnly||stars[starKey(x.i)]; });
+    $ ("lifeBody").innerHTML=lifeTitle(oshiName()+" 掛け声練習","公式応援法のカード練習。時刻は音源の目安だよ")
+      +"<div class='fc-wrap'>"
+      +"<div class='fc-head'><span class='fc-back'>‹</span><span>"+esc(oshiName())+" - "+esc(song?song.title:"")+" 掛け声練習</span></div>"
+      +(songs.length?"<div class='fc-songs'>"+songs.map(function(s,i){
+          return "<button type='button' class='fc-song"+(i===cur?" on":"")+"' data-chantsong='"+i+"'>"+esc(s.title)+"</button>";
+        }).join("")+"</div>":"")
+      +(song&&song.title!=="メンバーコール"
+        ?"<div class='fc-player'><img id='fcArt' alt=''><div class='fc-pmeta'><div class='fc-ptitle'>"+esc(oshiName())+" - "+esc(song.title)+"</div>"
+          +"<div class='fc-ptime'><span id='fcCur'>0:00</span> / <span id='fcDur'>"+esc(data.dur||"試聴30秒")+"</span>（試聴）</div>"
+          +"<div class='fc-bar'><i id='fcProg'></i></div></div>"
+          +"<button type='button' class='fc-play' id='fcPlay' disabled>▶</button></div>"
+          +"<audio id='fcAudio' preload='none'></audio>"
+        :"")
+      +"<div class='fc-toggles'>"
+      +"<button type='button' class='fc-tgl"+(show.kana?" on":"")+"' data-fctgl='kana'><span class='dot'></span>カナルビ</button>"
+      +"<button type='button' class='fc-tgl"+(show.kr?" on":"")+"' data-fctgl='kr'><span class='dot'></span>韓国語</button>"
+      +"<button type='button' class='fc-tgl"+(show.jp?" on":"")+"' data-fctgl='jp'><span class='dot'></span>和訳</button>"
+      +(song&&song.title!=="メンバーコール"?"<button type='button' class='fc-tgl' id='fcPlay2'>♪ 音声再生</button>":"")
+      +"</div>"
+      +(visible.length?visible.map(function(x){
+          var c=x.c,i=x.i;
+          return "<div class='fc-card' data-fccard='"+i+"' style='--fc-c:"+palette[i%palette.length]+"'>"
+            +"<div class='fc-top'><span class='fc-member'>"+esc(c.member)+" / "+esc(oshiName())+"</span>"
+            +"<button type='button' class='fc-star"+(stars[starKey(i)]?" on":"")+"' data-fcstar='"+i+"' aria-label='苦手マーク'>"+(stars[starKey(i)]?"★":"☆")+"</button>"
+            +"<span class='fc-time'>"+(c.sec!=null?fcTime(c.sec):esc(c.label||"サビ"))+"</span></div>"
+            +(!callOnly&&show.kr&&c.frag?"<div class='fc-frag'>"+esc(c.frag)+"</div>":"")
+            +(!callOnly&&show.kana&&c.kana?"<div class='fc-kana'>"+esc(c.kana)+"</div>":"")
+            +(c.call?"<div class='fc-callrow'><span class='fc-badge "+c.type+"'>"+badge[c.type]+"</span><div>"
+              +"<div class='fc-call'>"+esc(c.call)+"</div>"
+              +(show.kana&&c.callKana?"<div class='fc-callkana'>"+esc(c.callKana)+"</div>":"")
+              +"</div></div>":"")
+            +(!callOnly&&show.jp&&c.jp?"<div class='fc-jp'>"+esc(c.jp)+"</div>":"")
+            +"</div>";
+        }).join("")
+        :"<div class='fc-empty'>"+(weakOnly?"苦手マーク（★）を付けたカードがまだ無いよ":"練習したい曲を追加してね")+"</div>")
+      +"<div class='fc-note'>✦ 公式応援法をもとに作成（名前コールが無い曲には入れていません）。時刻は音源の目安で、公演・番組によって前後します。最新は公式の応援法案内も確認してね。</div>"
+      +"<div class='fc-bottom'>"
+      +"<button type='button' class='fc-bbtn"+(callOnly?" on":"")+"' id='fcCallOnly'>♪<br>掛け声だけ</button>"
+      +"<button type='button' class='fc-bbtn' id='fcAuto'>↕<br>自動スクロール</button>"
+      +"<button type='button' class='fc-bbtn"+(weakOnly?" on":"")+"' id='fcWeak'>★<br>苦手のみ</button>"
+      +"</div></div>"
+      +(song&&!song.builtin?"<button type='button' class='btn btn-sub' id='chantDel'>この曲を削除</button>":"")
+      +"<div class='fx-form'><input id='chantTitle' type='text' maxlength='60' placeholder='曲名（自分の練習用に追加）'>"
+      +"<textarea class='fx-ta' id='chantBody' style='min-height:120px' placeholder='タイミング | カナルビ | 日本語訳 | 掛け声（1行ずつ）'></textarea>"
       +"<button type='button' class='btn' id='chantAdd'>曲を追加して保存</button></div>";
-    Array.prototype.forEach.call(document.querySelectorAll("[data-chantsong]"),function(b){ b.addEventListener("click",function(){ storeSet("krt_chant_cur",b.getAttribute("data-chantsong")); lifeChant(); }); });
-    var bigBtn=$("chantBig");
-    if(bigBtn) bigBtn.addEventListener("click",function(){ storeSet("krt_chant_big",big?"0":"1"); lifeChant(); });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-chantsong]"),function(b){
+      b.addEventListener("click",function(){ storeSet("krt_chant_cur",b.getAttribute("data-chantsong")); lifeChant(); }); });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-fctgl]"),function(b){
+      b.addEventListener("click",function(){ var k=b.getAttribute("data-fctgl"); show[k]=!show[k]; saveJSON("krt_fc_show",show); lifeChant(); }); });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-fcstar]"),function(b){
+      b.addEventListener("click",function(){ var k=starKey(+b.getAttribute("data-fcstar"));
+        if(stars[k]) delete stars[k]; else stars[k]=1; saveJSON("krt_chant_star",stars); lifeChant(); }); });
+    $("fcCallOnly").addEventListener("click",function(){ storeSet("krt_fc_callonly",callOnly?"0":"1"); lifeChant(); });
+    $("fcWeak").addEventListener("click",function(){ storeSet("krt_fc_weakonly",weakOnly?"0":"1"); lifeChant(); });
+    $("fcAuto").addEventListener("click",function(){
+      var btn=this;
+      if(fcTimer){ clearInterval(fcTimer); fcTimer=null; btn.classList.remove("on");
+        Array.prototype.forEach.call(document.querySelectorAll(".fc-card.now"),function(e){ e.classList.remove("now"); }); return; }
+      var cards=Array.prototype.slice.call(document.querySelectorAll(".fc-card"));
+      if(!cards.length) return;
+      btn.classList.add("on");
+      var idx=0;
+      function step(){
+        if(!document.body.contains(cards[0])){ clearInterval(fcTimer); fcTimer=null; return; }
+        cards.forEach(function(e){ e.classList.remove("now"); });
+        if(idx>=cards.length){ clearInterval(fcTimer); fcTimer=null; btn.classList.remove("on"); return; }
+        cards[idx].classList.add("now");
+        cards[idx].scrollIntoView({behavior:"smooth",block:"center"});
+        idx++;
+      }
+      step(); fcTimer=setInterval(step,3600);
+    });
     var delBtn=$("chantDel");
     if(delBtn) delBtn.addEventListener("click",function(){ userSongs.splice(cur-builtinCount,1); saveJSON("krt_chant",userSongs); storeSet("krt_chant_cur","0"); lifeChant(); });
     $("chantAdd").addEventListener("click",function(){
-      if(!$("chantTitle").value.trim()||!$("chantBody").value.trim()){ alert("曲名と歌詞を入れてね"); return; }
+      if(!$("chantTitle").value.trim()||!$("chantBody").value.trim()){ alert("曲名と掛け声を入れてね"); return; }
       userSongs.push({title:$("chantTitle").value.trim(),body:$("chantBody").value});
       saveJSON("krt_chant",userSongs); storeSet("krt_chant_cur",String(builtinCount+userSongs.length-1)); lifeChant();
     });
+    // 試聴プレイヤー（公式音源の30秒プレビュー）
+    var playBtn=$("fcPlay"), audioEl=$("fcAudio");
+    if(playBtn&&audioEl&&song){
+      var seq=++fcSeq;
+      var q=((GROUP_SEARCH[tk]||oshiName())+" "+song.title.split("(")[0]).trim();
+      fetch("/api/music?term="+encodeURIComponent(q),{headers:{"Accept":"application/json"}})
+        .then(function(r){ return r.ok?r.json():null; })
+        .then(function(d){
+          if(seq!==fcSeq||!document.body.contains(playBtn)) return;
+          var rs=(d&&d.results?d.results:[]).filter(function(r){ return r.previewUrl; });
+          if(!rs.length){ playBtn.disabled=true; var pd=$("fcDur"); if(pd) pd.textContent="試聴なし"; return; }
+          var want=song.title.split("(")[0].trim().toLowerCase();
+          var best=rs.filter(function(r){ return String(r.trackName||"").trim().toLowerCase()===want; })[0]||rs[0];
+          audioEl.src=best.previewUrl;
+          if(best.artworkUrl100&&$("fcArt")) $("fcArt").src=best.artworkUrl100;
+          playBtn.disabled=false;
+        }).catch(function(){});
+      function toggle(){
+        if(audioEl.paused){ var pr=audioEl.play(); if(pr&&pr.catch) pr.catch(function(){}); }
+        else audioEl.pause();
+      }
+      playBtn.addEventListener("click",toggle);
+      var p2=$("fcPlay2"); if(p2) p2.addEventListener("click",toggle);
+      audioEl.addEventListener("play",function(){ playBtn.textContent="❚❚"; });
+      audioEl.addEventListener("pause",function(){ playBtn.textContent="▶"; });
+      audioEl.addEventListener("timeupdate",function(){
+        var curEl=$("fcCur"),prog=$("fcProg");
+        if(curEl) curEl.textContent=fcTime(audioEl.currentTime);
+        if(prog&&audioEl.duration) prog.style.width=Math.min(100,audioEl.currentTime/audioEl.duration*100)+"%";
+      });
+    }
   }
 
   // 18. SNSシェア画像ジェネレーター
