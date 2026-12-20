@@ -677,7 +677,7 @@ const server = http.createServer(async (req, res) => {
     const UA_DESK = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36";
     const UA_MOB = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1";
     const fetchText = async (u, ua, ref) => {
-      const res = await fetch(u, { headers: { "User-Agent": ua, "Accept-Language": "ja,en;q=0.8", ...(ref ? { Referer: ref } : {}) }, signal: AbortSignal.timeout(8000) });
+      const res = await fetch(u, { headers: { "User-Agent": ua, "Accept-Language": "ja,en;q=0.8", ...(ref ? { Referer: ref } : {}) }, signal: AbortSignal.timeout(5000) });
       if (!res.ok) throw new Error("http " + res.status);
       return res.text();
     };
@@ -691,14 +691,24 @@ const server = http.createServer(async (req, res) => {
       }
     };
     const fetchBing = async (query, target = 24) => {
+      const before = results.length;
       for (const [u, ua] of [
         ["https://www.bing.com/images/async?q=" + encodeURIComponent(query) + "&first=1&count=50&mmasync=1", UA_DESK],
         ["https://www.bing.com/images/search?q=" + encodeURIComponent(query) + "&form=HDRSC2&first=1&count=50", UA_DESK],
         ["https://www.bing.com/images/search?q=" + encodeURIComponent(query) + "&form=HDRSC2&first=1&count=50", UA_MOB],
       ]) {
         if (results.length >= target) break;
+        if (results.length - before >= 8) break; // 1回目で十分取れたら次を叩かない
         try { parseBing(await fetchText(u, ua)); } catch {}
       }
+    };
+    // クエリを少しずつ並行実行する（直列だとメンバー写真が何十秒も出ない）
+    const runQueries = async (list, fn, concurrency = 3) => {
+      let i = 0;
+      const workers = Array.from({ length: Math.min(concurrency, list.length) }, async () => {
+        while (i < list.length) { const q = list[i++]; await fn(q); }
+      });
+      await Promise.all(workers);
     };
     const fetchYahoo = async (query) => {
       try {
@@ -770,13 +780,12 @@ const server = http.createServer(async (req, res) => {
         base + " 2025 concept photo official",
         base + " kpop profile photo",
       ];
-      for (let qi = 0; qi < queries.length; qi++) {
-        if (results.length >= 56) break;
-        if (qi >= 4 && results.length >= 40) break;
-        addLimit = results.length + 16;
-        await Promise.all([fetchBing(queries[qi], addLimit), fetchYahoo(queries[qi])]);
-        if (results.length < addLimit - 4) await fetchDDG(queries[qi]);
-      }
+      addLimit = 64;
+      await runQueries(queries, async (query) => {
+        if (results.length >= 56) return;
+        await Promise.all([fetchBing(query, 64), fetchYahoo(query)]);
+      });
+      if (results.length < 12) await fetchDDG(queries[0]);
       addLimit = Infinity;
     } else if (kind === "photocard") {
       // メンバー名だけでも当たるよう日本語ニックネーム→グループ+英名に寄せる
@@ -785,11 +794,13 @@ const server = http.createServer(async (req, res) => {
       if (ALIAS[base]) base = ALIAS[base];
       else for (const k of Object.keys(ALIAS)) { if (base === k || base.endsWith(" " + k)) { base = ALIAS[k]; break; } }
       const queries = [base + " photocard", base + " トレカ", base + " 포카", base + " photocard -template -wishlist", base + " poca"];
-      for (const query of queries) {
-        if (results.length >= 48) break;
-        await Promise.all([fetchYahoo(query), fetchBing(query)]);
-        if (results.length < 20) await fetchDDG(query);
-      }
+      addLimit = 64;
+      await runQueries(queries, async (query) => {
+        if (results.length >= 48) return;
+        await Promise.all([fetchYahoo(query), fetchBing(query, 64)]);
+      });
+      if (results.length < 20) await fetchDDG(queries[0]);
+      addLimit = Infinity;
     } else if (isJungkookCandid) {
       // グク写真全部選び直し用: 1クエリだけだと旧写真中心の候補になりやすいので、
       // かっこいい高画質・顔が枠内に収まるポートレート系の関連クエリも集める
@@ -797,12 +808,12 @@ const server = http.createServer(async (req, res) => {
         "BTS Jungkook 2026 handsome portrait selfie",
         "BTS Jungkook cool fansite stage portrait",
         "BTS Jungkook handsome mirror selfie"];
-      for (const query of jkQueries) {
-        if (results.length >= 48) break;
-        addLimit = results.length + 20;
-        await Promise.all([fetchBing(query, addLimit), fetchYahoo(query)]);
-        if (results.length < addLimit - 4) await fetchDDG(query);
-      }
+      addLimit = 64;
+      await runQueries(jkQueries, async (query) => {
+        if (results.length >= 48) return;
+        await Promise.all([fetchBing(query, 64), fetchYahoo(query)]);
+      });
+      if (results.length < 16) await fetchDDG(jkQueries[0]);
       addLimit = Infinity;
     } else {
       await Promise.all([fetchBing(q, 64), fetchYahoo(q)]);
