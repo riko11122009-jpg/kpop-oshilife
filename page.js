@@ -2606,7 +2606,7 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
   }
   function imgSearchStoreGet(key){
     try {
-      var raw = localStorage.getItem("krt_imgsearch_v1:" + key);
+      var raw = localStorage.getItem("krt_imgsearch_v2:" + key);
       if(!raw) return null;
       var obj = JSON.parse(raw);
       if(!obj || !obj.at || Date.now() - obj.at > 24 * 60 * 60 * 1000) return null;
@@ -2615,12 +2615,12 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
   }
   function imgSearchStoreSet(key, results){
     try {
-      localStorage.setItem("krt_imgsearch_v1:" + key,
+      localStorage.setItem("krt_imgsearch_v2:" + key,
         JSON.stringify({ at: Date.now(), results: results.slice(0, 48) }));
       var keys = [];
       for(var i = 0; i < localStorage.length; i++){
         var k = localStorage.key(i);
-        if(k && k.indexOf("krt_imgsearch_v1:") === 0) keys.push(k);
+        if(k && k.indexOf("krt_imgsearch_v2:") === 0) keys.push(k);
       }
       // 固定写真等の保存領域を圧迫しないよう古い順に間引く
       if(keys.length > 48){
@@ -8264,7 +8264,7 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
           if(!res||!res.ok) throw new Error("reset failed");
           var keep=function(k){
             return k.indexOf("krt_photo_")===0
-              || k.indexOf("krt_imgsearch_v1")===0
+              || k.indexOf("krt_imgsearch_v2")===0
               || k==="krt_jungkook_member_banned_keys";
           };
           var keys=[];
