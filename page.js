@@ -6119,7 +6119,7 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
   function leftLabel(n){ if(n==null) return ""; if(n===0) return "今日！"; if(n>0) return "あと"+n+"日"; return (-n)+"日前"; }
 
 
-  // 実データ内蔵（2026-12-21確認分）
+  // 実データ内蔵（2026-12-22確認分）
   var BUILTIN_EVENTS=[
     {group:"bts",title:"BTS シンガポール公演",dt:"2026-12-17",tag:"ライブ",member:""},
     {group:"bts",title:"BTS シンガポール公演",dt:"2026-12-19",tag:"ライブ",member:""},
@@ -6282,7 +6282,52 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     {group:"illit",title:"CDTVライブ！ライブ！春の大感謝祭 出演（Kアリーナ横浜）",dt:"2027-03-27",tag:"音楽",member:""},
     {group:"andteam",title:"CDTVライブ！ライブ！春の大感謝祭 出演（Kアリーナ横浜）",dt:"2027-03-28",tag:"音楽",member:""},
     {group:"aespa",title:"aespa 大阪公演（京セラドーム）",dt:"2027-04-03 18:30",tag:"ライブ",member:""},
-    {group:"aespa",title:"aespa 大阪公演（京セラドーム）",dt:"2027-04-04 16:00",tag:"ライブ",member:""}
+    {group:"aespa",title:"aespa 大阪公演（京セラドーム）",dt:"2027-04-04 16:00",tag:"ライブ",member:""},
+    {group:"nct",title:"SBS歌謡大典 NCT WISH出演",dt:"2026-12-24 16:30",tag:"音楽",member:""},
+    {group:"nct",title:"MBC歌謡大祭典 NCT WISH出演",dt:"2026-12-31 20:50",tag:"音楽",member:""},
+    {group:"bts",title:"BTS CD購入者先行 当落発表・入金開始",dt:"2027-01-29 18:00",tag:"締切",member:""},
+    {group:"bts",title:"BTS FC先行 当落発表・入金開始",dt:"2027-02-12 18:00",tag:"締切",member:""},
+    {group:"bts",title:"BTS MOBILE先行 受付開始",dt:"2027-02-10 13:00",tag:"締切",member:""},
+    {group:"bts",title:"BTS MOBILE先行 受付締切",dt:"2027-02-15 23:59",tag:"締切",member:""},
+    {group:"bts",title:"BTS ARMY MEMBERSHIP先行 エントリー開始（Weverse）",dt:"2027-02-15 13:00",tag:"締切",member:""},
+    {group:"bts",title:"BTS ARMY MEMBERSHIP先行 エントリー締切（Weverse）",dt:"2027-02-18 23:59",tag:"締切",member:""},
+    {group:"bts",title:"BTS ARMY MEMBERSHIP先行 抽選受付開始",dt:"2027-02-25 13:00",tag:"締切",member:""},
+    {group:"bts",title:"BTS ARMY MEMBERSHIP先行 抽選受付締切",dt:"2027-02-28 23:59",tag:"締切",member:""},
+    {group:"txt",title:"TXT 名古屋公演（バンテリンドーム）",dt:"2027-02-20 17:00",tag:"ライブ",member:""},
+    {group:"txt",title:"TXT 名古屋公演（バンテリンドーム）",dt:"2027-02-21 17:00",tag:"ライブ",member:""},
+    {group:"txt",title:"TXT 高雄公演",dt:"2027-03-05",tag:"ライブ",member:""},
+    {group:"txt",title:"TXT 高雄公演",dt:"2027-03-06",tag:"ライブ",member:""},
+    {group:"txt",title:"TXT 高雄公演",dt:"2027-03-07",tag:"ライブ",member:""},
+    {group:"txt",title:"TXT クアラルンプール公演",dt:"2027-03-13",tag:"ライブ",member:""},
+    {group:"txt",title:"TXT ジャカルタ公演",dt:"2027-03-20",tag:"ライブ",member:""},
+    {group:"enhypen",title:"ENHYPEN ミラノ公演",dt:"2027-02-24",tag:"ライブ",member:""},
+    {group:"enhypen",title:"ENHYPEN パリ公演",dt:"2027-02-27",tag:"ライブ",member:""},
+    {group:"enhypen",title:"ENHYPEN アムステルダム公演",dt:"2027-03-02",tag:"ライブ",member:""},
+    {group:"enhypen",title:"ENHYPEN ベルリン公演",dt:"2027-03-05",tag:"ライブ",member:""},
+    {group:"enhypen",title:"ENHYPEN ベルリン公演",dt:"2027-03-06",tag:"ライブ",member:""},
+    {group:"enhypen",title:"ENHYPEN ロンドン公演（The O2）",dt:"2027-03-08",tag:"ライブ",member:""},
+    {group:"enhypen",title:"ENHYPEN ロンドン公演（The O2）",dt:"2027-03-09",tag:"ライブ",member:""},
+    {group:"zerobaseone",title:"ZEROBASEONE 高雄公演（INTO THE V）",dt:"2027-02-13",tag:"ライブ",member:""},
+    {group:"zerobaseone",title:"ZEROBASEONE シンガポール公演（INTO THE V）",dt:"2027-02-27",tag:"ライブ",member:""},
+    {group:"zerobaseone",title:"ZEROBASEONE 東京公演（有明アリーナ）",dt:"2027-03-12 19:00",tag:"ライブ",member:""},
+    {group:"zerobaseone",title:"ZEROBASEONE 東京公演（有明アリーナ）",dt:"2027-03-13 18:00",tag:"ライブ",member:""},
+    {group:"zerobaseone",title:"ZEROBASEONE 東京公演（有明アリーナ）",dt:"2027-03-14 16:00",tag:"ライブ",member:""},
+    {group:"zerobaseone",title:"ZEROBASEONE シアトル公演（INTO THE V）",dt:"2027-03-31",tag:"ライブ",member:""},
+    {group:"zerobaseone",title:"ZEROBASEONE サンフランシスコ公演（INTO THE V）",dt:"2027-04-02",tag:"ライブ",member:""},
+    {group:"zerobaseone",title:"ZEROBASEONE ロサンゼルス公演（INTO THE V）",dt:"2027-04-03",tag:"ライブ",member:""},
+    {group:"zerobaseone",title:"ZEROBASEONE ダラス公演（INTO THE V）",dt:"2027-04-06",tag:"ライブ",member:""},
+    {group:"zerobaseone",title:"ZEROBASEONE シカゴ公演（INTO THE V）",dt:"2027-04-08",tag:"ライブ",member:""},
+    {group:"zerobaseone",title:"ZEROBASEONE ニューヨーク公演（INTO THE V）",dt:"2027-04-11",tag:"ライブ",member:""},
+    {group:"ateez",title:"ATEEZ ロンドン公演（The O2）",dt:"2027-03-31",tag:"ライブ",member:""},
+    {group:"ateez",title:"ATEEZ ロンドン公演（The O2）",dt:"2027-04-01",tag:"ライブ",member:""},
+    {group:"ateez",title:"ATEEZ リヨン公演",dt:"2027-04-04",tag:"ライブ",member:""},
+    {group:"ateez",title:"ATEEZ リヨン公演",dt:"2027-04-05",tag:"ライブ",member:""},
+    {group:"ateez",title:"ATEEZ ベルリン公演",dt:"2027-04-07",tag:"ライブ",member:""},
+    {group:"ateez",title:"ATEEZ ベルリン公演",dt:"2027-04-08",tag:"ライブ",member:""},
+    {group:"ateez",title:"ATEEZ クラクフ公演",dt:"2027-04-10",tag:"ライブ",member:""},
+    {group:"ateez",title:"ATEEZ アムステルダム公演",dt:"2027-04-12",tag:"ライブ",member:""},
+    {group:"ateez",title:"ATEEZ ケルン公演",dt:"2027-04-15",tag:"ライブ",member:""},
+    {group:"ateez",title:"ATEEZ アントワープ公演",dt:"2027-04-17",tag:"ライブ",member:""}
   ];
   var BUILTIN_DEADLINES=[
     {group:"itzy",show:"ITZY ALL IN Pre-saveキャンペーン",apply:"2026-12-21",note:"締切 2026/12/21 23:59"},
@@ -6290,7 +6335,9 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     {group:"twice",show:"2027 SHOW! 音楽中心 in JAPAN 1次先行（NAYEON出演）",apply:"2027-01-03",note:"受付 2026/12/26 12:00〜2027/1/3 23:59"},
     {group:"nct",show:"2027 SHOW! 音楽中心 in JAPAN 1次先行（NCT JNJM出演）",apply:"2027-01-03",note:"受付 2026/12/26 12:00〜2027/1/3 23:59"},
     {group:"bts",show:"BTS CD購入者先行",apply:"2027-01-14",note:"受付 2027/1/7 13:00〜1/14 23:59"},
-    {group:"bts",show:"BTS FC先行",apply:"2027-02-01",note:"受付 2027/1/27 13:00〜2/1 23:59"}
+    {group:"bts",show:"BTS FC先行",apply:"2027-02-01",note:"受付 2027/1/27 13:00〜2/1 23:59"},
+    {group:"bts",show:"BTS MOBILE先行",apply:"2027-02-15",note:"受付 2027/2/10 13:00〜2/15 23:59"},
+    {group:"bts",show:"BTS ARMY MEMBERSHIP先行",apply:"2027-02-28",note:"Weverseエントリー 2027/2/15 13:00〜2/18 23:59、抽選受付 2/25 13:00〜2/28 23:59"}
   ];
   // 12. JST自動変換カムバカレンダー＋メンバー/活動フィルター
   function lifeComeback(){
@@ -6305,7 +6352,7 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       .concat(builtinEv).concat(bdays)
       .filter(function(e){ return filter==="すべて"||e.tag===filter||e.member===filter; })
       .sort(function(a,b){ var av=a.left==null?9999:(a.left<0?10000-a.left:a.left); var bv=b.left==null?9999:(b.left<0?10000-b.left:b.left); return av-bv; });
-    $("lifeBody").innerHTML=lifeTitle(oshiName()+" カムバカレンダー","確認済みの予定は最初から入れてあるよ（2026-12-21確認）。海外時間の告知を貼るとJSTに直して追加もできるよ")
+    $("lifeBody").innerHTML=lifeTitle(oshiName()+" カムバカレンダー","確認済みの予定は最初から入れてあるよ（2026-12-22確認）。海外時間の告知を貼るとJSTに直して追加もできるよ")
       +"<div class='fx-chips'>"+tags.map(function(t){ return "<button type='button' class='fx-chip"+(t===filter?" on":"")+"' data-evfilter='"+esc(t)+"'>"+esc(t)+"</button>"; }).join("")+"</div>"
       +(list.length?list.map(function(e){
           return "<div class='life-item'><span class='fx-tag'>"+esc(e.tag||"予定")+"</span>"+(e.member?"<span class='fx-tag'>"+esc(e.member)+"</span>":"")
