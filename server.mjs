@@ -81,6 +81,148 @@ function canonicalGroup(oshi) {
 }
 
 const polls = new Map(); // artist -> {votes, custom}
+
+// ---- 共有投稿の永続化 (Cloudflare D1) ----
+// 掲示板/投票/ポール/共有掛け声/共有神パート/共有カレンダー/取引ルームDMを
+// D1の oshilife_kv テーブルに保存し、再デプロイ/再起動/スリープ復帰で消えないようにする。
+// HANGUL LIFEと同じD1データベースを再利用できる(テーブル名が違うので衝突しない)。
+// 必要な環境変数(Renderに設定): CLOUDFLARE_ACCOUNT_ID,
+// CLOUDFLARE_D1_DATABASE_ID, CLOUDFLARE_API_TOKEN (Account > D1 > Edit のみ)。
+// 未設定時は従来どおりメモリ保持(ローカル確認用に OSHILIFE_STATE_FILE で
+// JSONファイル保存も可能)。保存に失敗した投稿は成功として返さず、
+// メモリ側も元に戻して503を返す(静かに消える事故を防ぐ)。
+const D1_ACCOUNT_ID = process.env.CLOUDFLARE_ACCOUNT_ID || "";
+const D1_DATABASE_ID = process.env.CLOUDFLARE_D1_DATABASE_ID || "";
+const D1_API_TOKEN = process.env.CLOUDFLARE_API_TOKEN || "";
+const D1_API_BASE = (process.env.OSHILIFE_D1_API_BASE || process.env.BOARD_D1_API_BASE || "https://api.cloudflare.com/client/v4").replace(/\/$/, "");
+const SHARED_STATE_FILE = process.env.OSHILIFE_STATE_FILE || "";
+const sharedPersistEnabled = Boolean(D1_ACCOUNT_ID && D1_DATABASE_ID && D1_API_TOKEN);
+let sharedLoaded = false;
+let sharedLoadError = "";
+
+function sharedStateObject() {
+  return {
+    boards: globalThis.__boards || { trade: [], checkin: [], question: [], ticket: [] },
+    vote: globalThis.__vote || null,
+    tradeRooms: globalThis.__tradeRooms || [],
+    chants: globalThis.__chants || [],
+    godparts: globalThis.__godparts || [],
+    sharedCal: globalThis.__sharedCal || [],
+    polls: Object.fromEntries(polls),
+  };
+}
+function applySharedState(obj) {
+  if (!obj || typeof obj !== "object") return;
+  if (obj.boards && typeof obj.boards === "object") {
+    globalThis.__boards = { trade: [], checkin: [], question: [], ticket: [] };
+    for (const t of Object.keys(globalThis.__boards)) {
+      if (Array.isArray(obj.boards[t])) globalThis.__boards[t] = obj.boards[t];
+    }
+  }
+  if (obj.vote && typeof obj.vote === "object") globalThis.__vote = obj.vote;
+  if (Array.isArray(obj.tradeRooms)) globalThis.__tradeRooms = obj.tradeRooms;
+  if (Array.isArray(obj.chants)) globalThis.__chants = obj.chants;
+  if (Array.isArray(obj.godparts)) globalThis.__godparts = obj.godparts;
+  if (Array.isArray(obj.sharedCal)) globalThis.__sharedCal = obj.sharedCal;
+  if (obj.polls && typeof obj.polls === "object") {
+    polls.clear();
+    for (const [k, v] of Object.entries(obj.polls)) {
+      if (v && typeof v === "object") polls.set(k, { votes: v.votes || {}, custom: Array.isArray(v.custom) ? v.custom : [] });
+    }
+  }
+}
+function snapshotShared() {
+  return JSON.parse(JSON.stringify(sharedStateObject()));
+}
+async function d1Query(sql, params = []) {
+  const r = await fetch(`${D1_API_BASE}/accounts/${D1_ACCOUNT_ID}/d1/database/${D1_DATABASE_ID}/query`, {
+    method: "POST",
+    signal: AbortSignal.timeout(10000),
+    headers: { "Authorization": `Bearer ${D1_API_TOKEN}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ sql, params }),
+  });
+  const data = await r.json().catch(() => null);
+  if (!r.ok || !data?.success) {
+    const msg = data?.errors?.map((e) => e.message).join("; ") || `HTTP ${r.status}`;
+    throw new Error(`D1 query failed: ${msg}`);
+  }
+  return data.result?.[0]?.results || [];
+}
+// 書き込みは直列化し、最新の全状態を1回のupsertで保存してから成功を返す。
+let sharedWriteQueue = Promise.resolve();
+function persistShared() {
+  if (!sharedPersistEnabled && !SHARED_STATE_FILE) return Promise.resolve();
+  if (sharedPersistEnabled && !sharedLoaded) return Promise.reject(new Error("shared state not loaded yet"));
+  const state = sharedStateObject();
+  const run = async () => {
+    if (SHARED_STATE_FILE) {
+      const tmp = SHARED_STATE_FILE + ".tmp";
+      await fs.promises.writeFile(tmp, JSON.stringify(state));
+      await fs.promises.rename(tmp, SHARED_STATE_FILE);
+    }
+    if (sharedPersistEnabled) {
+      const entries = Object.entries(state);
+      const now = Date.now();
+      const placeholders = entries.map(() => "(?, ?, ?)").join(", ");
+      const params = [];
+      for (const [k, v] of entries) params.push(k, JSON.stringify(v), now);
+      await d1Query(
+        `INSERT INTO oshilife_kv (k, v, updated_at) VALUES ${placeholders} ON CONFLICT(k) DO UPDATE SET v=excluded.v, updated_at=excluded.updated_at`,
+        params
+      );
+    }
+  };
+  sharedWriteQueue = sharedWriteQueue.then(run, run);
+  return sharedWriteQueue;
+}
+async function loadShared() {
+  if (SHARED_STATE_FILE) {
+    try {
+      const raw = await fs.promises.readFile(SHARED_STATE_FILE, "utf8");
+      applySharedState(JSON.parse(raw));
+      console.log("[shared] loaded from state file");
+    } catch (e) {
+      if (e.code !== "ENOENT") throw e;
+    }
+  }
+  if (sharedPersistEnabled) {
+    await d1Query("CREATE TABLE IF NOT EXISTS oshilife_kv (k TEXT PRIMARY KEY, v TEXT NOT NULL, updated_at INTEGER NOT NULL)");
+    const rows = await d1Query("SELECT k, v FROM oshilife_kv");
+    const obj = {};
+    for (const row of rows) {
+      try { obj[row.k] = JSON.parse(row.v); } catch { /* 壊れた行は飛ばす */ }
+    }
+    applySharedState(obj);
+    const counts = Object.entries(sharedStateObject()).map(([k, v]) =>
+      k + "=" + (Array.isArray(v) ? v.length : v && typeof v === "object" ? Object.keys(v).length : 0)).join(" ");
+    console.log("[shared] loaded from D1: " + counts);
+  }
+  sharedLoaded = true;
+  sharedLoadError = "";
+}
+const sharedReady = (async () => {
+  if (!sharedPersistEnabled && !SHARED_STATE_FILE) {
+    console.log("[shared] D1 env vars not set (CLOUDFLARE_ACCOUNT_ID / CLOUDFLARE_D1_DATABASE_ID / CLOUDFLARE_API_TOKEN): shared posts are in-memory only and will disappear on restart.");
+    sharedLoaded = true;
+    return;
+  }
+  try {
+    await loadShared();
+  } catch (e) {
+    sharedLoadError = e.message;
+    console.error("[shared] initial load failed; shared APIs return 503 until load succeeds (site itself stays up):", e.message);
+    const retry = async () => {
+      try { await loadShared(); console.log("[shared] load retry succeeded"); }
+      catch (err) {
+        sharedLoadError = err.message;
+        console.error("[shared] load retry failed:", err.message);
+        setTimeout(retry, 30000).unref?.();
+      }
+    };
+    setTimeout(retry, 30000).unref?.();
+  }
+})();
+const SHARED_PATHS = new Set(["/api/reset-mine", "/api/board", "/api/vote", "/api/trade-room", "/api/chant", "/api/godpart", "/api/calendar", "/api/poll"]);
 function containsPersonalInfo(text) {
   const t = text.replace(/[\s　]/g, "");
   if (/https?:\/\//i.test(t) || /www\./i.test(t)) return true;
@@ -4592,7 +4734,32 @@ const TWICE_USER_PHOTOS = {
 // ---------- HTTP ----------
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://localhost");
+  const isSharedPath = SHARED_PATHS.has(url.pathname) || url.pathname === "/api/admin/import-shared";
+  let sharedSnapshot = null;
+  if (isSharedPath) {
+    await Promise.race([sharedReady, new Promise((r) => setTimeout(r, 12000))]);
+    if (sharedPersistEnabled && !sharedLoaded) {
+      res.writeHead(503, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+      res.end(JSON.stringify({ error: "保存先に接続できていないよ。少し待ってからもう一度試してね" }));
+      return;
+    }
+    if (req.method === "POST") sharedSnapshot = snapshotShared();
+  }
   const json = (obj, status = 200) => {
+    // 共有データの変更は、保存が終わってから成功を返す。失敗したら元に戻して503。
+    if (isSharedPath && req.method === "POST" && status < 400 && !(obj && obj.error) && !req.__sharedPersisted
+        && (sharedPersistEnabled || SHARED_STATE_FILE)) {
+      persistShared().then(() => json(obj, status)).catch((e) => {
+        console.error("[shared] persist failed, rolling back:", e.message);
+        if (sharedSnapshot) applySharedState(sharedSnapshot);
+        res.writeHead(503, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+        res.end(JSON.stringify({ error: "保存できなかったよ。少し待ってからもう一度試してね" }));
+      });
+      // 再帰呼び出しで二重に保存しないよう、次回は素通しにする
+      sharedSnapshot = null;
+      Object.defineProperty(req, "__sharedPersisted", { value: true });
+      return;
+    }
     const body = Buffer.from(JSON.stringify(obj));
     const cacheable = status === 200 && req.method === "GET" && CACHEABLE_GET.has(url.pathname);
     const headers = {
@@ -4643,6 +4810,62 @@ const server = http.createServer(async (req, res) => {
     headers["Content-Length"] = body.length;
     res.writeHead(200, headers);
     res.end(req.method === "HEAD" ? undefined : body);
+    return;
+  }
+  // 移行用: デプロイ前に公開APIから取得したバックアップを取り込む。
+  // OSHILIFE_ADMIN_TOKEN 環境変数と x-admin-token ヘッダが一致した時だけ。
+  // 既存データは消さず、idが無いものだけ追加する(投稿者トークンは
+  // 公開APIに出ないため、取り込んだ投稿は削除/リセット対象にならない)。
+  if (url.pathname === "/api/admin/import-shared") {
+    if (req.method !== "POST") { json({ error: "bad method" }, 405); return; }
+    const adminToken = process.env.OSHILIFE_ADMIN_TOKEN || "";
+    const given = String(req.headers["x-admin-token"] || "");
+    const ok = adminToken.length >= 16 && given.length === adminToken.length
+      && crypto.timingSafeEqual(Buffer.from(given), Buffer.from(adminToken));
+    if (!ok) { json({ error: "forbidden" }, 403); return; }
+    let body = {};
+    try { let raw = ""; for await (const ch of req) { raw += ch; if (raw.length > 2000000) break; } body = JSON.parse(raw || "{}"); } catch {}
+    const mergeById = (cur, add) => {
+      const ids = new Set((cur || []).map((it) => it && it.id));
+      const out = [...(cur || [])];
+      let added = 0;
+      for (const it of Array.isArray(add) ? add : []) {
+        if (it && it.id && !ids.has(it.id)) { out.push(it); ids.add(it.id); added++; }
+      }
+      return { out, added };
+    };
+    const counts = {};
+    if (!globalThis.__boards) globalThis.__boards = { trade: [], checkin: [], question: [], ticket: [] };
+    for (const t of Object.keys(globalThis.__boards)) {
+      const r = mergeById(globalThis.__boards[t], body.boards && body.boards[t]);
+      globalThis.__boards[t] = r.out.slice(0, 200); counts["board_" + t] = r.added;
+    }
+    for (const [key, globalKey, cap] of [["chants", "__chants", 500], ["godparts", "__godparts", 500], ["sharedCal", "__sharedCal", 500], ["tradeRooms", "__tradeRooms", 500]]) {
+      const r = mergeById(globalThis[globalKey] || [], body[key]);
+      globalThis[globalKey] = r.out.slice(0, cap); counts[key] = r.added;
+    }
+    if (body.vote && typeof body.vote === "object" && body.vote.votes) {
+      const cur = globalThis.__vote;
+      if (!cur || (body.vote.week || 0) >= (cur.week || 0)) {
+        const votes = { ...(cur && cur.week === body.vote.week ? cur.votes : {}) };
+        for (const [k, v] of Object.entries(body.vote.votes)) votes[k] = Math.max(votes[k] || 0, Number(v) || 0);
+        globalThis.__vote = { week: body.vote.week, votes };
+      }
+      counts.vote = 1;
+    }
+    if (body.polls && typeof body.polls === "object") {
+      let n = 0;
+      for (const [artist, p] of Object.entries(body.polls)) {
+        if (!p || typeof p !== "object") continue;
+        const cur = polls.get(artist) || { votes: {}, custom: [] };
+        for (const [k, v] of Object.entries(p.votes || {})) cur.votes[k] = Math.max(cur.votes[k] || 0, Number(v) || 0);
+        const r = mergeById(cur.custom, p.custom);
+        cur.custom = r.out.slice(0, 10);
+        polls.set(artist, cur); n++;
+      }
+      counts.polls = n;
+    }
+    json({ ok: true, imported: counts });
     return;
   }
   // 公開前リセット：投稿者トークンが一致する自分の共有データだけを消す。
