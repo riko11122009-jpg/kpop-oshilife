@@ -6327,7 +6327,26 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     {group:"ateez",title:"ATEEZ クラクフ公演",dt:"2027-04-10",tag:"ライブ",member:""},
     {group:"ateez",title:"ATEEZ アムステルダム公演",dt:"2027-04-12",tag:"ライブ",member:""},
     {group:"ateez",title:"ATEEZ ケルン公演",dt:"2027-04-15",tag:"ライブ",member:""},
-    {group:"ateez",title:"ATEEZ アントワープ公演",dt:"2027-04-17",tag:"ライブ",member:""}
+    {group:"ateez",title:"ATEEZ アントワープ公演",dt:"2027-04-17",tag:"ライブ",member:""},
+    {group:"illit",title:"ILLIT PRESS START ENCORE 千葉公演（LaLa arena TOKYO-BAY）",dt:"2026-12-23 18:30",tag:"ライブ",member:""},
+    {group:"illit",title:"ILLIT PRESS START ENCORE 千葉公演（LaLa arena TOKYO-BAY）",dt:"2026-12-24 18:30",tag:"ライブ",member:""},
+    {group:"illit",title:"ILLIT PRESS START ENCORE 千葉公演（LaLa arena TOKYO-BAY）",dt:"2026-12-26 17:00",tag:"ライブ",member:""},
+    {group:"illit",title:"ILLIT PRESS START ENCORE 千葉公演（LaLa arena TOKYO-BAY）",dt:"2026-12-27 17:00",tag:"ライブ",member:""},
+    {group:"illit",title:"ILLIT 日テレ 年間ミュージックアワード2026出演",dt:"2026-12-28",tag:"音楽",member:""},
+    {group:"illit",title:"ILLIT 第68回 日本レコード大賞出演（TBS）",dt:"2026-12-30 17:30",tag:"音楽",member:""},
+    {group:"illit",title:"ILLIT NHK紅白歌合戦出演（It's Me）",dt:"2026-12-31 19:20",tag:"音楽",member:""},
+    {group:"andteam",title:"&TEAM NHK紅白歌合戦出演（We on Fire）",dt:"2026-12-31 19:20",tag:"音楽",member:""},
+    {group:"bts",title:"Run BTS 2.0 サンパウロ編 Part1 公開（BANGTANTV／Weverse）",dt:"2026-12-25 20:00",tag:"バラエティ",member:""},
+    {group:"bts",title:"Run BTS 2.0 サンパウロ編 Part2 公開（BANGTANTV／Weverse）",dt:"2027-01-01 20:00",tag:"バラエティ",member:""},
+    {group:"enhypen",title:"ENHYPEN COUNTDOWN JAPAN 26/27出演（幕張メッセ）",dt:"2026-12-30",tag:"音楽",member:""},
+    {group:"enhypen",title:"ENHYPEN アブダビ公演（Etihad Arena）",dt:"2027-04-02",tag:"ライブ",member:""},
+    {group:"enhypen",title:"ENHYPEN Mad Cool 2027出演（マドリード）",dt:"2027-07-09",tag:"音楽",member:""},
+    {group:"straykids",title:"Stray Kids シンガポール公演",dt:"2027-03-06",tag:"ライブ",member:""},
+    {group:"straykids",title:"Stray Kids シンガポール公演",dt:"2027-03-07",tag:"ライブ",member:""},
+    {group:"straykids",title:"Stray Kids 横浜公演（日産スタジアム）",dt:"2027-04-24 17:30",tag:"ライブ",member:""},
+    {group:"straykids",title:"Stray Kids 横浜公演（日産スタジアム）",dt:"2027-04-25 17:00",tag:"ライブ",member:""},
+    {group:"straykids",title:"Stray Kids 大阪公演（ヤンマースタジアム長居）",dt:"2027-05-04 17:00",tag:"ライブ",member:""},
+    {group:"straykids",title:"Stray Kids 大阪公演（ヤンマースタジアム長居）",dt:"2027-05-05 16:30",tag:"ライブ",member:""}
   ];
   var BUILTIN_DEADLINES=[
     {group:"itzy",show:"ITZY ALL IN Pre-saveキャンペーン",apply:"2026-12-21",note:"締切 2026/12/21 23:59"},
@@ -6352,7 +6371,7 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       .concat(builtinEv).concat(bdays)
       .filter(function(e){ return filter==="すべて"||e.tag===filter||e.member===filter; })
       .sort(function(a,b){ var av=a.left==null?9999:(a.left<0?10000-a.left:a.left); var bv=b.left==null?9999:(b.left<0?10000-b.left:b.left); return av-bv; });
-    $("lifeBody").innerHTML=lifeTitle(oshiName()+" カムバカレンダー","確認済みの予定は最初から入れてあるよ（2026-12-22確認）。海外時間の告知を貼るとJSTに直して追加もできるよ")
+    $("lifeBody").innerHTML=lifeTitle(oshiName()+" カムバカレンダー","確認済みの予定は最初から入れてあるよ（2026-12-23確認）。海外時間の告知を貼るとJSTに直して追加もできるよ")
       +"<div class='fx-chips'>"+tags.map(function(t){ return "<button type='button' class='fx-chip"+(t===filter?" on":"")+"' data-evfilter='"+esc(t)+"'>"+esc(t)+"</button>"; }).join("")+"</div>"
       +(list.length?list.map(function(e){
           return "<div class='life-item'><span class='fx-tag'>"+esc(e.tag||"予定")+"</span>"+(e.member?"<span class='fx-tag'>"+esc(e.member)+"</span>":"")
