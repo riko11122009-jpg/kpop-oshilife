@@ -6346,7 +6346,23 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     {group:"straykids",title:"Stray Kids 横浜公演（日産スタジアム）",dt:"2027-04-24 17:30",tag:"ライブ",member:""},
     {group:"straykids",title:"Stray Kids 横浜公演（日産スタジアム）",dt:"2027-04-25 17:00",tag:"ライブ",member:""},
     {group:"straykids",title:"Stray Kids 大阪公演（ヤンマースタジアム長居）",dt:"2027-05-04 17:00",tag:"ライブ",member:""},
-    {group:"straykids",title:"Stray Kids 大阪公演（ヤンマースタジアム長居）",dt:"2027-05-05 16:30",tag:"ライブ",member:""}
+    {group:"straykids",title:"Stray Kids 大阪公演（ヤンマースタジアム長居）",dt:"2027-05-05 16:30",tag:"ライブ",member:""},
+    {group:"straykids",title:"Stray Kids VR Season2 新宿LUMINE 0 開幕（〜2027/1/17）",dt:"2026-12-24 11:00",tag:"グッズ",member:""},
+    {group:"straykids",title:"Stray Kids WINTER POPUP STORE 2027 FC抽選結果発表",dt:"2026-12-25 18:00",tag:"締切",member:""},
+    {group:"straykids",title:"Stray Kids WINTER POPUP STORE 2027 一般先着予約開始",dt:"2026-12-29 13:00",tag:"締切",member:""},
+    {group:"zerobaseone",title:"ZEROBASEONE ソウル公演 FC先行チケット販売開始（Melon Ticket）",dt:"2026-12-29 20:00",tag:"締切",member:""},
+    {group:"zerobaseone",title:"ZEROBASEONE ソウル公演 一般チケット販売開始（Melon Ticket）",dt:"2026-12-30 20:00",tag:"締切",member:""},
+    {group:"straykids",title:"Stray Kids WINTER POPUP STORE 2027 東京・大阪・愛知 開店",dt:"2027-01-02",tag:"グッズ",member:""},
+    {group:"ive",title:"IVE MUFGスタジアム公演 DIVE JAPAN長期会員先行 締切",dt:"2027-01-07 23:59",tag:"締切",member:""},
+    {group:"ive",title:"IVE MUFGスタジアム公演 DIVE JAPAN 2次先行 受付開始（全会員）",dt:"2027-01-08 18:00",tag:"締切",member:""},
+    {group:"ive",title:"IVE MUFGスタジアム公演 長期会員先行 当落発表・入金開始",dt:"2027-01-15 15:00",tag:"締切",member:""},
+    {group:"ive",title:"IVE MUFGスタジアム公演 長期会員先行 入金締切",dt:"2027-01-18 23:00",tag:"締切",member:""},
+    {group:"straykids",title:"Lee Know ソロデビューアルバム KNOW リリース",dt:"2027-01-19 14:00",tag:"カムバ",member:"Lee Know"},
+    {group:"ive",title:"IVE MUFGスタジアム公演 DIVE JAPAN 2次先行 締切",dt:"2027-01-19 23:59",tag:"締切",member:""},
+    {group:"ive",title:"IVE MUFGスタジアム公演 DIVE JAPAN 3次先行 受付開始（全会員）",dt:"2027-01-20 12:00",tag:"締切",member:""},
+    {group:"ive",title:"IVE MUFGスタジアム公演 DIVE JAPAN 3次先行 締切",dt:"2027-01-27 23:59",tag:"締切",member:""},
+    {group:"ive",title:"IVE 東京公演（MUFGスタジアム）",dt:"2027-07-03 17:00",tag:"ライブ",member:""},
+    {group:"ive",title:"IVE 東京公演（MUFGスタジアム）",dt:"2027-07-04 17:00",tag:"ライブ",member:""}
   ];
   var BUILTIN_DEADLINES=[
     {group:"itzy",show:"ITZY ALL IN Pre-saveキャンペーン",apply:"2026-12-21",note:"締切 2026/12/21 23:59"},
@@ -6356,7 +6372,10 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
     {group:"bts",show:"BTS CD購入者先行",apply:"2027-01-14",note:"受付 2027/1/7 13:00〜1/14 23:59"},
     {group:"bts",show:"BTS FC先行",apply:"2027-02-01",note:"受付 2027/1/27 13:00〜2/1 23:59"},
     {group:"bts",show:"BTS MOBILE先行",apply:"2027-02-15",note:"受付 2027/2/10 13:00〜2/15 23:59"},
-    {group:"bts",show:"BTS ARMY MEMBERSHIP先行",apply:"2027-02-28",note:"Weverseエントリー 2027/2/15 13:00〜2/18 23:59、抽選受付 2/25 13:00〜2/28 23:59"}
+    {group:"bts",show:"BTS ARMY MEMBERSHIP先行",apply:"2027-02-28",note:"Weverseエントリー 2027/2/15 13:00〜2/18 23:59、抽選受付 2/25 13:00〜2/28 23:59"},
+    {group:"ive",show:"IVE MUFGスタジアム DIVE JAPAN長期会員先行",apply:"2027-01-07",note:"受付 2026/12/23 18:00〜2027/1/7 23:59（3年以上継続会員）"},
+    {group:"ive",show:"IVE MUFGスタジアム DIVE JAPAN 2次先行",apply:"2027-01-19",note:"受付 2027/1/8 18:00〜1/19 23:59（全会員）"},
+    {group:"ive",show:"IVE MUFGスタジアム DIVE JAPAN 3次先行",apply:"2027-01-27",note:"受付 2027/1/20 12:00〜1/27 23:59（全会員）"}
   ];
   // 12. JST自動変換カムバカレンダー＋メンバー/活動フィルター
   function lifeComeback(){
@@ -6371,7 +6390,7 @@ body[data-home-layout="midzy"] .arch .ph{border-radius:24px 24px 80px 80px}
       .concat(builtinEv).concat(bdays)
       .filter(function(e){ return filter==="すべて"||e.tag===filter||e.member===filter; })
       .sort(function(a,b){ var av=a.left==null?9999:(a.left<0?10000-a.left:a.left); var bv=b.left==null?9999:(b.left<0?10000-b.left:b.left); return av-bv; });
-    $("lifeBody").innerHTML=lifeTitle(oshiName()+" カムバカレンダー","確認済みの予定は最初から入れてあるよ（2026-12-23確認）。海外時間の告知を貼るとJSTに直して追加もできるよ")
+    $("lifeBody").innerHTML=lifeTitle(oshiName()+" カムバカレンダー","確認済みの予定は最初から入れてあるよ（2026-12-24確認）。海外時間の告知を貼るとJSTに直して追加もできるよ")
       +"<div class='fx-chips'>"+tags.map(function(t){ return "<button type='button' class='fx-chip"+(t===filter?" on":"")+"' data-evfilter='"+esc(t)+"'>"+esc(t)+"</button>"; }).join("")+"</div>"
       +(list.length?list.map(function(e){
           return "<div class='life-item'><span class='fx-tag'>"+esc(e.tag||"予定")+"</span>"+(e.member?"<span class='fx-tag'>"+esc(e.member)+"</span>":"")
